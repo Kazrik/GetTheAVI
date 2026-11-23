@@ -24,7 +24,12 @@
   .overlay { position: fixed; inset: 0; background: rgba(2,2,10,0.82);
              display: none; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
   .panneau { background: #12122a; border: 2px solid #ff2d78; border-radius: 14px;
-             padding: 22px; max-width: 560px; width: 100%; box-shadow: 0 0 30px rgba(255,45,120,0.35); }
+             padding: 22px; max-width: 560px; width: 100%; box-shadow: 0 0 30px rgba(255,45,120,0.35);
+             transition: max-width 0.2s; }
+  /* The Vault : l'image fournie est assez nette pour être montrée bien plus grande (demande
+     explicite 2026-11-24 : "n'hésite pas à placer l'image en plein écran") -- le panneau
+     s'élargit juste pour cette manche plutôt que de forcer la même largeur partout. */
+  .panneau-large { max-width: min(96vw, 1100px); }
   .panneau h2 { margin: 0 0 12px; text-align: center; font-size: 18px; color: #ff2d78; }
   .consigne { text-align: center; font-size: 16px; margin: 6px 0 14px; color: #fff; }
   .mugshots { display: flex; gap: 6px; justify-content: center; }
@@ -66,8 +71,8 @@
   .coffre-texte { position: absolute; inset: 6%; font-family: "Courier New", monospace;
                   color: #39ff6a; text-shadow: 0 0 4px #39ff6a; line-height: 1.35;
                   display: flex; flex-direction: column; gap: 4%; }
-  .coffre-ligne { font-size: clamp(6px, 1.7vw, 12px); white-space: pre; }
-  .coffre-code { font-size: clamp(8px, 2.3vw, 16px); letter-spacing: 0.15em; }
+  .coffre-ligne { font-size: clamp(6px, 1.6vw, 15px); overflow-wrap: break-word; }
+  .coffre-code { font-size: clamp(8px, 2.1vw, 20px); letter-spacing: 0.15em; white-space: pre; }
   .coffre-statut { margin-top: auto; opacity: 0.85; }
   .coffre-saisie { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0;
                    border: 0; padding: 0; cursor: text; }
@@ -97,7 +102,7 @@
 </div>
 
 <div class="overlay" id="overlay">
-  <div class="panneau">
+  <div class="panneau" id="panneau">
     <h2 id="titreJeu"></h2>
     <div id="zoneJeu"></div>
     <div class="feedback" id="feedbackJeu"></div>
@@ -546,6 +551,7 @@ function finMiniJeu() {
   captures++;
   majHud();
   document.getElementById("overlay").style.display = "none";
+  document.getElementById("panneau").classList.remove("panneau-large");
   miniJeuActif = null;
   mapActive = true;
   if (stations.every(s => s.queue.length === 0)) {
@@ -920,6 +926,7 @@ function prochainRoleCoffre() {
   const r = restants[0];
   coffreAttendu = r.value.toLowerCase();
   document.getElementById("titreJeu").textContent = `🔐 The Vault — TO ${verbeCourant.base.toUpperCase()}`;
+  document.getElementById("panneau").classList.add("panneau-large");
   const idTerminal = `${10 + Math.floor(Math.random() * 89)}-${100 + Math.floor(Math.random() * 899)}`;
   document.getElementById("zoneJeu").innerHTML =
     `<div class="coffre-cadre"><div class="coffre-ecran"><div class="coffre-texte">
