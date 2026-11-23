@@ -27,15 +27,23 @@
              padding: 22px; max-width: 560px; width: 100%; box-shadow: 0 0 30px rgba(255,45,120,0.35); }
   .panneau h2 { margin: 0 0 12px; text-align: center; font-size: 18px; color: #ff2d78; }
   .consigne { text-align: center; font-size: 16px; margin: 6px 0 14px; color: #fff; }
-  .mugshots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .mugshot { background: #0f0f26; border: 2px solid #334; border-radius: 10px;
-             padding: 10px 4px; text-align: center; cursor: pointer; transition: 0.15s; }
+  .mugshots { display: flex; gap: 6px; justify-content: center; }
+  .mugshot { flex: 1 1 0; min-width: 0; background: #0f0f26; border: 2px solid #334;
+             border-radius: 10px; padding: 6px 3px; text-align: center; cursor: pointer;
+             transition: 0.15s; }
   .mugshot:hover { border-color: #00eaff; }
-  .surnom { font-size: 11px; color: #888; font-style: italic; }
+  .surnom { font-size: 10px; color: #888; font-style: italic; overflow: hidden;
+            white-space: nowrap; text-overflow: ellipsis; }
+  .visage { position: relative; }
   .visage svg { width: 36px; height: 36px; }
-  .visage img { width: 72px; height: auto; border-radius: 6px; margin: 2px 0; }
-  .etiquette { margin-top: 2px; font-size: 13px; font-weight: bold; color: #ddd;
-               word-break: break-word; }
+  .visage img { width: 100%; height: auto; display: block; border-radius: 6px; margin-top: 2px; }
+  /* Mot à deviner écrit sur la pancarte tenue par le suspect (demande explicite 2026-11-24)
+     plutôt qu'en étiquette séparée -- la pancarte occupe toujours la même zone (bas-centre)
+     sur ces 24 portraits, détourés depuis le même gabarit. */
+  .mot-pancarte { position: absolute; left: 14%; right: 12%; top: 79%; bottom: 4%;
+                  display: flex; align-items: center; justify-content: center;
+                  color: #fff; font-weight: bold; font-size: 10px; line-height: 1.05;
+                  overflow: hidden; word-break: break-word; text-align: center; }
   input[type=text] { width: 100%; padding: 12px; font-size: 16px; border-radius: 10px;
                       border: 2px solid #334; background: #0f0f26; color: #eee;
                       margin-bottom: 12px; text-align: center; letter-spacing: 1px; }
@@ -850,8 +858,8 @@ function prochainRolePolice() {
      <div class="mugshots">${options.map((o, i) =>
         `<div class="mugshot" onclick="repondrePolice(this.dataset.v)" data-v="${o.replace(/"/g, '&quot;')}">
            <div class="surnom">${surnoms[i]}</div>
-           <div class="visage"><img src="${visages[i]}" alt=""></div>
-           <div class="etiquette">${o}</div></div>`
+           <div class="visage"><img src="${visages[i]}" alt=""><span class="mot-pancarte">${o}</span></div>
+         </div>`
       ).join("")}</div>`;
   document.getElementById("feedbackJeu").textContent = "";
 }
