@@ -283,6 +283,11 @@ function reconstruireStations() {
 reconstruireStations();
 
 let captures = 0;
+// Verbes déjà comptés dans `captures` (clé = base verbale). Nécessaire car reconstruireStations()
+// réutilise un verbe déjà distribué pour remplir un lieu resté sans verbe (moins de verbes que
+// de lieux) -- sans ça, rejouer ce verbe via le lieu "doublon" comptait une 2e fois et affichait
+// "4/3" en fin de partie (signalé 2026-11-24).
+let versCaptures = new Set();
 let vies = VIES_DEPART;
 // Pièce/argent ramassés dans La Poursuite (demande explicite 2026-11-18) -- juste un compteur
 // de performance, aucun effet sur les vies ni la capture des verbes.
@@ -554,7 +559,10 @@ function tenterEntrer() {
 }
 
 function finMiniJeu() {
-  captures++;
+  if (!versCaptures.has(verbeCourant.base)) {
+    versCaptures.add(verbeCourant.base);
+    captures++;
+  }
   majHud();
   document.getElementById("overlay").style.display = "none";
   document.getElementById("panneau").classList.remove("panneau-large");
@@ -1382,6 +1390,7 @@ function basculerPleinEcran() {
 // toujours visible, même pendant un mini-jeu).
 function reinitialiserPartie() {
   captures = 0;
+  versCaptures = new Set();
   vies = VIES_DEPART;
   score = 0;
   partieTerminee = false;
