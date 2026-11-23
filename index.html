@@ -33,6 +33,7 @@
   .mugshot:hover { border-color: #00eaff; }
   .surnom { font-size: 11px; color: #888; font-style: italic; }
   .visage svg { width: 36px; height: 36px; }
+  .visage img { width: 72px; height: auto; border-radius: 6px; margin: 2px 0; }
   .etiquette { margin-top: 2px; font-size: 13px; font-weight: bold; color: #ddd;
                word-break: break-word; }
   input[type=text] { width: 100%; padding: 12px; font-size: 16px; border-radius: 10px;
@@ -282,6 +283,13 @@ function melanger(arr) {
 const SVG_MUGSHOT =
   '<svg viewBox="0 0 40 40"><rect x="5" y="24" width="30" height="13" rx="5" fill="#5a6378"/>' +
   '<circle cx="20" cy="14" r="10" fill="#7b86a0"/></svg>';
+// 24 portraits (fournis par l'utilisateur, 2026-11-24) remplaçant le buste vectoriel générique
+// -- un sous-ensemble tiré au sort et sans répétition à chaque manche de la foule de suspects.
+const N_MUGSHOTS = 24;
+function _mugshotsAléatoires(n) {
+  const indices = Array.from({ length: N_MUGSHOTS }, (_, i) => i);
+  return melanger(indices).slice(0, n).map(i => `assets/mugshots/mugshot_${String(i).padStart(2, "0")}.png`);
+}
 const SURNOMS = [
   "Le Discret", "Dédé la Combine", "Mystère n°1", "L'Ombre", "Suspect Alpha",
   "Toto", "Suspect Bêta", "Le Fantôme", "Nino", "La Frite", "Riri", "Suspect Gamma",
@@ -836,12 +844,13 @@ function prochainRolePolice() {
   )).slice(0, 5);
   const options = melanger([r.value, ...decoys]);
   const surnoms = melanger(SURNOMS).slice(0, options.length);
+  const visages = _mugshotsAléatoires(options.length);
   document.getElementById("zoneJeu").innerHTML =
     `<p class="consigne">Qui est <b>${r.label.toUpperCase()}</b> ?</p>
      <div class="mugshots">${options.map((o, i) =>
         `<div class="mugshot" onclick="repondrePolice(this.dataset.v)" data-v="${o.replace(/"/g, '&quot;')}">
            <div class="surnom">${surnoms[i]}</div>
-           <div class="visage">${SVG_MUGSHOT}</div>
+           <div class="visage"><img src="${visages[i]}" alt=""></div>
            <div class="etiquette">${o}</div></div>`
       ).join("")}</div>`;
   document.getElementById("feedbackJeu").textContent = "";
