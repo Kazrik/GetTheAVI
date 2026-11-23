@@ -76,6 +76,12 @@
   .coffre-statut { margin-top: auto; opacity: 0.85; }
   .coffre-saisie { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0;
                    border: 0; padding: 0; cursor: text; }
+  /* Animation d'ouverture une fois les 3 codes trouvés (demande explicite 2026-11-24 : "la
+     porte s'ouvre avec une petite animation") -- fondu enchaîné entre les deux photos fournies
+     (porte fermée/ouverte), mêmes dimensions que l'écran du terminal. */
+  .coffre-anim { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .coffre-anim-ouvert { opacity: 0; transition: opacity 1s ease-in; }
+  .coffre-anim-ouvert.visible { opacity: 1; }
   .barre-controles { position: fixed; top: 10px; right: 10px; display: flex; gap: 6px; z-index: 50; }
   .btn-ctrl { background: #12122a; border: 2px solid #334; color: #eee; border-radius: 8px;
               width: 38px; height: 38px; font-size: 17px; cursor: pointer; }
@@ -570,6 +576,7 @@ function afficherVictoire() {
      <p style="text-align:center;font-size:40px;margin:10px 0;">${captures} / ${N_TOTAL}</p>
      <p style="text-align:center;">Tous les verbes irréguliers du jour ont été capturés.</p>
      <p style="text-align:center;font-size:22px;">⏱️ Temps : <strong>${_formatChrono(tempsFinal)}</strong></p>
+     <p style="text-align:center;font-size:18px;">🪙 Gains de la partie : <strong>${score}</strong></p>
      <button class="bouton" onclick="reinitialiserPartie()">🔄 Recommencer</button>`;
   document.getElementById("feedbackJeu").textContent = "";
 }
@@ -920,9 +927,24 @@ function _affichageCoffre(saisie) {
   return `>[ ${lettres.split("").join(" ")} ]`;
 }
 
+function _animationOuvertureCoffre() {
+  document.getElementById("titreJeu").textContent = "🔓 The Vault — UNLOCKED";
+  document.getElementById("zoneJeu").innerHTML =
+    `<div class="coffre-cadre">
+       <img class="coffre-anim" src="assets/tiles/closed_vault.jpg" alt="">
+       <img class="coffre-anim coffre-anim-ouvert" id="coffreOuvert" src="assets/tiles/open_vault.jpg" alt="">
+     </div>`;
+  document.getElementById("feedbackJeu").textContent = "";
+  setTimeout(() => {
+    const img = document.getElementById("coffreOuvert");
+    if (img) img.classList.add("visible");
+  }, 500);
+  setTimeout(finMiniJeu, 2200);
+}
+
 function prochainRoleCoffre() {
   const restants = coffreRoles.filter(f => !coffreRolesFaits.has(f.role));
-  if (restants.length === 0) { finMiniJeu(); return; }
+  if (restants.length === 0) { _animationOuvertureCoffre(); return; }
   const r = restants[0];
   coffreAttendu = r.value.toLowerCase();
   document.getElementById("titreJeu").textContent = `🔐 The Vault — TO ${verbeCourant.base.toUpperCase()}`;

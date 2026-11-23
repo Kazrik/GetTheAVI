@@ -13,5 +13,5 @@ Planche de sprites fournie par l'auteur du projet (2026-11-23).
 ## Portraits "The Precinct" (mini-jeu mugshots)
 Fournis par l'auteur du projet (2026-11-24).
 
-## Terminal "The Vault" (Bank.jpg)
-Fourni par l'auteur du projet (2026-11-24).
+## Terminal et animation d'ouverture "The Vault" (Bank.jpg, closed_vault.jpg, open_vault.jpg)
+Fournis par l'auteur du projet (2026-11-24).
