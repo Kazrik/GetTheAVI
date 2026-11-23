@@ -62,6 +62,7 @@
   <div class="sous-titre">Explore la ville, entre dans un lieu (⏎) et capture les formes de chaque verbe.</div>
   <div class="hud">
     <div id="hud-score">🎯 Capturés : 0 / 0</div>
+    <div id="hud-chrono">⏱️ 0:00</div>
     <div class="vies" id="hud-vies"></div>
   </div>
   <div id="info-action"></div>
@@ -117,7 +118,7 @@ const VIES_DEPART = 5;
 // Sprites fournis par l'utilisateur (silhouettes originales découpées depuis une planche
 // nettoyée de toute marque/violence, 2026-11-18) -- {} si le dossier assets_verbquest/ est
 // vide, auquel cas tout le rendu retombe sur les formes vectorielles déjà en place.
-const SPRITES = {"heros": {"assomme": "assets/heros_assomme.png", "attraper": "assets/heros_attraper.png", "course_left": "assets/heros_course_left.png", "course_right": "assets/heros_course_right.png", "essouffle": "assets/heros_essouffle.png", "marche_left": "assets/heros_marche_left.png", "marche_right": "assets/heros_marche_right.png", "recule_left": "assets/heros_recule_left.png", "recule_right": "assets/heros_recule_right.png", "repos": "assets/heros_repos.png"}, "heroine": {"assomme": "assets/heroine_assomme.png", "attraper": "assets/heroine_attraper.png", "course_left": "assets/heroine_course_left.png", "course_right": "assets/heroine_course_right.png", "essouffle": "assets/heroine_essouffle.png", "marche_left": "assets/heroine_marche_left.png", "marche_right": "assets/heroine_marche_right.png", "recule_left": "assets/heroine_recule_left.png", "recule_right": "assets/heroine_recule_right.png", "repos": "assets/heroine_repos.png"}, "policiers": {"policier1": "assets/policier1_marche.png", "policier2": "assets/policier2_marche.png"}, "mechants": {"gangster1": "assets/gangster1_marche.png", "gangster2": "assets/gangster2_marche.png", "mobster1": "assets/mobster1_marche.png", "mobster2": "assets/mobster2_marche.png", "thug1": "assets/thug1_marche.png", "thug2": "assets/thug2_marche.png", "rival1": "assets/rival1_marche.png", "rival2": "assets/rival2_marche.png", "gangs_chief1": "assets/gangs_chief1_marche.png", "gangs_chief2": "assets/gangs_chief2_marche.png"}, "objets": {"coeur": "assets/coeur.png", "full_life": "assets/full_life.png", "speed": "assets/speed.png", "jump": "assets/jump.png", "coin": "assets/coin.png", "money": "assets/money.png"}, "tuiles": {"fond": "assets/tiles/fond.png", "route": "assets/tiles/route.png", "route_connecteur": "assets/tiles/route_connecteur.png", "mur_haut_gauche": "assets/tiles/mur_haut_gauche.png", "mur_haut_fenetre": "assets/tiles/mur_haut_fenetre.png", "mur_haut_droite": "assets/tiles/mur_haut_droite.png", "mur_bas_gauche": "assets/tiles/mur_bas_gauche.png", "porte": "assets/tiles/porte.png", "mur_bas_droite": "assets/tiles/mur_bas_droite.png", "arbre_vert_haut": "assets/tiles/arbre_vert_haut.png", "arbre_vert_bas": "assets/tiles/arbre_vert_bas.png", "arbre_orange_haut": "assets/tiles/arbre_orange_haut.png", "arbre_orange_bas": "assets/tiles/arbre_orange_bas.png"}};
+const SPRITES = {"heros": {"assomme": "assets/heros_assomme.png", "attraper": "assets/heros_attraper.png", "course_left": "assets/heros_course_left.png", "course_right": "assets/heros_course_right.png", "essouffle": "assets/heros_essouffle.png", "marche_left": "assets/heros_marche_left.png", "marche_right": "assets/heros_marche_right.png", "recule_left": "assets/heros_recule_left.png", "recule_right": "assets/heros_recule_right.png", "repos": "assets/heros_repos.png"}, "heroine": {"assomme": "assets/heroine_assomme.png", "attraper": "assets/heroine_attraper.png", "course_left": "assets/heroine_course_left.png", "course_right": "assets/heroine_course_right.png", "essouffle": "assets/heroine_essouffle.png", "marche_left": "assets/heroine_marche_left.png", "marche_right": "assets/heroine_marche_right.png", "recule_left": "assets/heroine_recule_left.png", "recule_right": "assets/heroine_recule_right.png", "repos": "assets/heroine_repos.png"}, "policiers": {"policier1": "assets/policier1_marche.png", "policier2": "assets/policier2_marche.png"}, "mechants": {"gangster1": "assets/gangster1_marche.png", "gangster2": "assets/gangster2_marche.png", "mobster1": "assets/mobster1_marche.png", "mobster2": "assets/mobster2_marche.png", "thug1": "assets/thug1_marche.png", "thug2": "assets/thug2_marche.png", "rival1": "assets/rival1_marche.png", "rival2": "assets/rival2_marche.png", "gangs_chief1": "assets/gangs_chief1_marche.png", "gangs_chief2": "assets/gangs_chief2_marche.png"}, "objets": {"coeur": "assets/coeur.png", "full_life": "assets/full_life.png", "speed": "assets/speed.png", "jump": "assets/jump.png", "coin": "assets/coin.png", "money": "assets/money.png"}, "tuiles": {"fond_ville": "assets/tiles/fond_ville.png", "porte_disponible": "assets/tiles/porte_disponible.png", "porte_verrouillee": "assets/tiles/porte_verrouillee.png"}, "vehicule_heros": {"voiture_cote": "assets/tiles/voiture_cote_heros.png", "voiture_haut": "assets/tiles/voiture_haut_heros.png", "moto_cote": "assets/tiles/moto_cote_heros.png", "moto_haut": "assets/tiles/moto_haut_heros.png"}, "vehicule_heroine": {"voiture_cote": "assets/tiles/voiture_cote_heroine.png", "voiture_haut": "assets/tiles/voiture_haut_heroine.png", "moto_cote": "assets/tiles/moto_cote_heroine.png", "moto_haut": "assets/tiles/moto_haut_heroine.png"}, "pnj": {"police_cote": "assets/tiles/police_cote.png"}};
 const IMAGES = {};
 Object.keys(SPRITES).forEach(perso => {
   IMAGES[perso] = {};
@@ -224,10 +225,10 @@ function aAnimationReelle(perso, base) {
 let personnage = "heros";
 
 const stations = [
-  { id: "foule",     nom: "La Foule",     emoji: "🌀", x: 110, y: 230, queue: [] },
-  { id: "police",    nom: "Le Poste",     emoji: "🚓", x: 480, y: 110, queue: [] },
-  { id: "coffre",    nom: "Le Coffre",    emoji: "🔐", x: 480, y: 330, queue: [] },
-  { id: "poursuite", nom: "La Poursuite", emoji: "🚨", x: 300, y: 340, queue: [] },
+  { id: "foule",     nom: "La Foule",     emoji: "🌀", x: 310, y: 875, queue: [] },
+  { id: "police",    nom: "Le Poste",     emoji: "🚓", x: 1185, y: 298, queue: [] },
+  { id: "coffre",    nom: "Le Coffre",    emoji: "🔐", x: 860, y: 298, queue: [] },
+  { id: "poursuite", nom: "La Poursuite", emoji: "🚨", x: 560, y: 875, queue: [] },
 ];
 
 function reconstruireStations() {
@@ -286,6 +287,19 @@ const SURNOMS = [
   "Toto", "Suspect Bêta", "Le Fantôme", "Nino", "La Frite", "Riri", "Suspect Gamma",
 ];
 
+// Chrono de résolution (demande explicite 2026-11-23 : "jouer sur le temps pour un record de
+// vitesse de résolution des énigmes" -- rendu possible par les véhicules, plus rapides qu'à
+// pied). Démarre à chaque nouvelle partie, se fige à la victoire.
+let tempsDebut = null, tempsFinal = null;
+function _formatChrono(ms) {
+  const s = Math.floor(ms / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+function _majChrono() {
+  if (!tempsDebut || tempsFinal) return;
+  document.getElementById("hud-chrono").textContent = `⏱️ ${_formatChrono(Date.now() - tempsDebut)}`;
+}
+
 function majHud() {
   document.getElementById("hud-score").textContent =
     `🎯 Capturés : ${captures} / ${N_TOTAL}` + (score > 0 ? `  ·  🪙 ${score}` : "");
@@ -328,10 +342,40 @@ function afficherDefaite() {
 // --- CARTE PRINCIPALE ---
 const canvas = document.getElementById("carte");
 const ctx = canvas.getContext("2d");
-const joueur = { x: 336, y: 208, r: 10 };
-const VITESSE = 3;
+const joueur = { x: 600, y: 290, r: 10, vehicule: null };
+const VITESSE = 3; // piéton
 const touches = new Set();
 let faceGaucheMap = false;
+let faceBasMap = false; // direction verticale (bas/haut) -- utile pour les sprites véhicule vus du dessus
+let derniereHorizontale = true; // dernier axe de déplacement REEL (pas la touche instantanée,
+// qui vaut 0/0 dès qu'on relâche -- sinon le sprite retombe en vue côté à l'arrêt)
+
+// Véhicules garés sur la carte (demande explicite 2026-11-22 : "pouvoir prendre des voitures
+// ou moto", vitesses différenciées pietons/voitures/motos demande du 2026-11-23). Un seul
+// exemplaire de chaque, repris sur un point de route proche du spawn.
+const VEHICULES = [
+  { id: "voiture", nom: "🚗 Voiture", x: 650, y: 300, vitesse: 5 },
+  { id: "moto",    nom: "🏍️ Moto",    x: 550, y: 300, vitesse: 6.5 },
+];
+const RAYON_VEHICULE = 26;
+
+// Véhicule de police qui patrouille (demande explicite 2026-11-23), aller-retour sur la
+// grande rue horizontale -- purement décoratif/ambiance pour l'instant, aucune interaction
+// avec le joueur (pas de pénalité ni d'esquive demandée).
+const POLICE = { x: 180, y: 585, dir: 1, vitesse: 2.2, min: 180, max: 1280 };
+function _majPolice() {
+  POLICE.x += POLICE.dir * POLICE.vitesse;
+  if (POLICE.x >= POLICE.max) { POLICE.x = POLICE.max; POLICE.dir = -1; }
+  if (POLICE.x <= POLICE.min) { POLICE.x = POLICE.min; POLICE.dir = 1; }
+}
+
+function vehiculeProche() {
+  if (joueur.vehicule) return null;
+  for (const v of VEHICULES) {
+    if (Math.hypot(joueur.x - v.x, joueur.y - v.y) <= RAYON_VEHICULE) return v;
+  }
+  return null;
+}
 
 document.addEventListener("keydown", e => {
   const k = e.key.toLowerCase();
@@ -341,15 +385,25 @@ document.addEventListener("keydown", e => {
     if (mapActive) tenterEntrer();
     else if (miniJeuActif === "foule") captureProcheFoule();
   }
+  if (k === "v" && mapActive) {
+    if (joueur.vehicule) {
+      // Descend : le véhicule reste garé là où le joueur s'arrête.
+      const v = VEHICULES.find(v => v.id === joueur.vehicule);
+      v.x = joueur.x; v.y = joueur.y;
+      joueur.vehicule = null;
+    } else {
+      const v = vehiculeProche();
+      if (v) joueur.vehicule = v.id;
+    }
+  }
 });
 document.addEventListener("keyup", e => touches.delete(e.key.toLowerCase()));
 
 function stationProche() {
-  // Détection par case de grille (le héros doit être SUR la porte, pas juste "à proximité" --
-  // cohérent avec des déplacements désormais contraints aux chemins).
-  const col = Math.floor(joueur.x / TAILLE_TUILE_MAP), ligne = Math.floor(joueur.y / TAILLE_TUILE_MAP);
-  if (GRILLE[ligne] && GRILLE[ligne][col] === "P") {
-    return stations.find(s => s._colPorte === col && s._lignePorte === ligne) || null;
+  // Détection par distance au point de porte (image de fond fixe, pas de grille de tuiles).
+  for (const s of stations) {
+    const d = Math.hypot(joueur.x - s.x, joueur.y - s.y);
+    if (d <= RAYON_STATION) return s;
   }
   return null;
 }
@@ -381,6 +435,7 @@ function finMiniJeu() {
 
 function afficherVictoire() {
   mapActive = false;
+  if (tempsDebut && !tempsFinal) tempsFinal = Date.now() - tempsDebut;
   _enregistrerSessionSupabase();
   document.getElementById("overlay").style.display = "flex";
   document.getElementById("titreJeu").textContent = "🏁 Mission accomplie !";
@@ -388,6 +443,7 @@ function afficherVictoire() {
     `${_imgTagPerso(personnage, "attraper", 90)}
      <p style="text-align:center;font-size:40px;margin:10px 0;">${captures} / ${N_TOTAL}</p>
      <p style="text-align:center;">Tous les verbes irréguliers du jour ont été capturés.</p>
+     <p style="text-align:center;font-size:22px;">⏱️ Temps : <strong>${_formatChrono(tempsFinal)}</strong></p>
      <button class="bouton" onclick="reinitialiserPartie()">🔄 Recommencer</button>`;
   document.getElementById("feedbackJeu").textContent = "";
 }
@@ -402,113 +458,128 @@ function roundRect(c, x, y, w, h, r) {
   c.closePath();
 }
 
-// --- CARTE DU MONDE À CHEMINS CONTRAINTS (façon carte Mario : la route relie les 4 "donjons",
-// impossible de traverser le terrain librement -- demande explicite 2026-11-18). Tuiles réelles
-// "Tiny City" de Kenney.nl (CC0, voir CREDITS.md). ------------------------------------------
-const TAILLE_TUILE_MAP = 32;
-const GRILLE_COLS = 20, GRILLE_LIGNES = 12;
-// 'F' = infranchissable (terrain/bâtiment), 'R' = route/allée, 'P' = porte (liée à une station).
-const GRILLE = Array.from({ length: GRILLE_LIGNES }, () => Array(GRILLE_COLS).fill("F"));
-const COLS_BATIMENTS = [2, 7, 12, 16]; // même ordre que `stations`
-const LIGNE_ROUTE = 6, LIGNE_MUR_HAUT = 3, LIGNE_PORTE = 4, LIGNE_CONNECTEUR = 5;
+// --- CARTE DU MONDE : fond fixe illustré (image unique générée par IA, voir CREDITS.md),
+// déplacement libre contraint aux routes (demande explicite 2026-11-22 : "le personnage ne
+// peut circuler que sur les routes") via un masque de praticabilité pré-calculé hors-ligne à
+// partir de la couleur de l'asphalte, caméra qui suit le héros car l'image dépasse le canvas.
+const MAP_LARGEUR = 1480, MAP_HAUTEUR = 941;
 
-for (let c = 1; c < GRILLE_COLS - 1; c++) GRILLE[LIGNE_ROUTE][c] = "R";
-stations.forEach((s, i) => {
-  const col0 = COLS_BATIMENTS[i];
-  const colPorte = col0 + 1;
-  GRILLE[LIGNE_PORTE][colPorte] = "P";
-  GRILLE[LIGNE_CONNECTEUR][colPorte] = "R";
-  s._colPorte = colPorte;
-  s._lignePorte = LIGNE_PORTE;
-  s._col0 = col0;
-  // Repositionne la station sur les coordonnées écran réelles de sa porte (remplace les
-  // x/y fixes d'origine, pensés pour l'ancienne carte en libre déplacement).
-  s.x = colPorte * TAILLE_TUILE_MAP + TAILLE_TUILE_MAP / 2;
-  s.y = LIGNE_PORTE * TAILLE_TUILE_MAP + TAILLE_TUILE_MAP / 2;
-});
-
-function _caseGrille(px, py) {
-  const col = Math.floor(px / TAILLE_TUILE_MAP), ligne = Math.floor(py / TAILLE_TUILE_MAP);
-  if (ligne < 0 || ligne >= GRILLE_LIGNES || col < 0 || col >= GRILLE_COLS) return "F";
-  return GRILLE[ligne][col];
+// Masque de route : grille grossière (cases de 8px) encodée en 1 bit/case, empaquetée en
+// base64 -- générée une fois par analyse de couleur + composante connexe sur l'image de fond
+// (voir assets_verbquest/_masque_route.npy pour la méthode). 185x118 cases.
+const ROUTE_COLS = 185, ROUTE_LIGNES = 118, ROUTE_CELL = 8;
+const ROUTE_B64 = "AAAAAAAAAAAAAAAAAAAB/4AAAAAD/wAAAAAAAAAAAAAAAAAAAAB/wAAAAAH/gAAAAAAAAAAAAAAAAAAAAB/gAAAAAH/AAAAAAAAAAAAAAAAAAAAAD/AAAAAAH8AAAAAAAAAAAAAAAAAAAAAD+AAAAAAP4AAAAAAAAAAAAAAAAAAAAAH8AAAAAA/wAAAAAAAAAAAAAAAAAAAAAP4AAAAAB/gAAAAAAAAAAAAAAAAAAAAAfwAAAAAD/AAAAAAAAAAAAAAAAAAAAAA/gAAAAAD+AAAAAAAAAAAAAAAAAAAAAB/AAAAAAH8AAAAAAAAAAAAAAAAAAAAAD+AAAAAAP4AAAAAAAAAAAAAAAAAAAAAH8AAAAAAfwAAAAAAAAAAAAAAAAAAAAAP4AAAAAA/gAAAAAAAAAAAAAAAAAAAAAfwAAAAAB/AAAAAAAAAAAAAAAAAAAAAA/gAAAAAD+AAAAAAAAAAAAAAAAAAAAAB/AAAAAAD8AAAAAAAAAAAAAAAAAAAAAD8AAAAAAD4AAAAAAAAAAAAAAAAAAAAAH8AAAAAADwAAAAAAAAAAAAAAAAAAAAAP4AAAAAAPgAAAAAAAAAAAAAAAAAAAAAfwAAAAAAfAAAAAAAAAAAAAAAAAAAAAA/gAAAAAA+AAAAAAAAAAAAAAAAAAAAAB/AAAAAAD8AAAAAAAAAAAAAAAAAAAAAD+AAAAAAH4AAAAAAAAAAAAAAAAAAAAAH8AAAAAAPwAAAAAAAAAAAAAAAAAAAAAP4AAAAAAfwAAAAAAAAAAAAAAAAAAAAAfwAAAAAA/AAAAAAAAAAAAAAAAAAAAAA/gAAAAAB/AAAAAAAAAAAAAAAAAAAAAB/AAAAAAD+AAAAAAAAAAAAAAAAAAAAAD+AAAAAAH4AAAAAAAAAAAAAAAAAAAAAH8AAAAAAPwAAAAAAAAAAAAAAAAAAAAAP4AAAAAAfgAAAAAAAAAAAAAAAAAAAAAfwAAAAAA/gAAAAAAAAAAAAHvAAAAAAA/gAAAAAB/AAAAAAAAAAAAAP+AAAAAAB/AAAAAAD8AAAAAAAAAAAAAf8AAAAAAD+AAAAAAH8AAAAAAAAAAAAA/8AAAAAAH8AAAAAAP4AAAAAAAAAAAAD/4AAAAAAf8AAAAAA/gAAAAP/////////f////////////v//AAAAAf////////////////////////+AAAAA/////////////////////////8AAAAB/////////////////////////4AAAAD////////////9////////////wAAAAH////t///////4//h/////////gAAAAPwAAAAAAAAAD+AAAA/wAAAH+AAAAAAAfAAAAAAAAAAH+AAAB/gAAAH8AAAAAAA+AAAAAAAAAAP4AAAD/AAAAf4AAAAAAAAAAAAAAAAAAfwAAAH+AAAAfwAAAAAAAAAAAAAAAAAA/gAAAH8AAAA/gAAAAAAAAAAAAAAAAAB/AAAAP4AAAB/AAAAAAAAAAAAAAAAAAD+AAAAfwAAAD+AAAAAAAAAAAAAAAAAAH8AAAA/gAAAH8AAAAAAAAAAAAAAAAAAP4AAAB/AAAAP4AAAAAAAAAAAAAAAAAAfwAAAD+AAAAf4AAAAAAAAAAAAAAAAAA/gAAAH8AAAA/4AAAAAAAAAAAAAAAAAB/AAAAP4AAAB/AAAAAAAAAAAAAAAAAAD+AAAAfwAAAB+AAAAAAAAAAAAAAAAAAH8AAAA/gAAAD8AAAAAAAAAAAAAAAAAAP4AAAB/AAAAB4AAAAAAAAAAAAAAAAAAfwAAAD+AAAAPwAAAAAAAAAAAAAAAAAA/gAAAH8AAAAP4AAAAAAAAAAAAAAAAAB/AAAAP4AAAAfAAAAAAAAAAAAAAAAAAD+AAAAfwAAAD8AAAAAAAAAAAAAAAAAAH8AAAA/gAAAH4AAAAAAAAAAAAAAAAAAP4AAAB/AAAAPwAAAAAAAAAAAAAAAAAAfwAAAD+AAAAfgAAAAAAAAAAAAAAAAAA/gAAAH8AAAAfAAAAAAAAAAAAAAAAAAB/AAAAP4AAAA+AAAAAAAAAAAAAAAAAAD/AAAAfwAAAB8AAAAAAAAAAAAAAAAAAH8AAAA/gAAAD4AAAAAAAAAAAAAAAAAAGwAAAC2AAAAEgAAAAAAAAAAAAAAAAAANgAAAFkAAAAJAAAAAAAAAAAAAAAAAAB/wAAAP8AAAAfAAAAAAAH//////////3/j////8f//x+AAAAAAAF//////////v/P//9/9////8AAAAAAAB//////////f/f//7/7////4AAAAAAAD/////////+/+/////3////wAAAAAAAH////5f+v8t/9///v/v//+bgAAAAAAAH4Af/w/8P4T/5//+f/L//4HAAAAAAAAAAAAAAAAAAH/wAAA/8AAAAAAAAAAAAAAAAAAAAAAAD/AAAA/wAAAAAAAAAAAAAAAAAAAAAAAH+AAAB/gAAAAAAAAAAAAAAAAAAAAAAAP4AAAB/AAAAAAAAAAAAAAAAAAAAAAAANoAAAFsAAAAAAAAAAAAAAAAAAAAAAAAbAAAALYAAAAAAAAAAAAAAAAAAAAAAAB/AAAAf4AAAAAAAAAAAAAAAAAAAAAAAD+AAAAfwAAAAAAAAAAAAAAAAAAAAAAAH8AAAA/gAAAAAAAAAAAAAAAAAAAAAAAP4AAAB/AAAAAAAAAAAAAAAAAAAAAAAAfwAAAD+AAAAAAAAAAAAAAAAAAAAAAAA/gAAAH8AAAAAAAAAAAAAAAAAAAAAAAB/AAAAP4AAAAAAAAAAAAAAAAAAAAAAAD+AAAAfwAAAAAAAAAAAAAAAAAAAAAAAH8AAAA/gAAAAAAAAAAAAAAAAAAAAAAAP4AAAB/AAAAAAAAAAAAAAAAAAAAAAAAfwAAAD+AAAAAAAAAAAAAAAAAAAAAAAA/gAAAH8AAAAAAAAAAAAAAAAAAAAAAAB/AAAAP4AAAAAAAAAAAAAAAAAAAAAAAD+AAAAfwAAAAAAAAAAAAAAAAAAAAAAAH8AAAA/gAAAAAAAAAAAAAAAAAAAAAAAP4AAAB/AAAAAAAAAAAAAAAAAAAAAAAAfwAAAD+AAAAAAAAAAAAAAAAAAAAAAAA/gAAAH8AAAAAAAAAAAAAAAAAAAAAAAB/AAAAP4AAAAAAAAAAAAAAAAAAAAAAAD+AAAAfwAAAAAAAAAAAAAAAAAAAAAAAH8AAAA/gAAAAAAAAAAAAAAAAAAAAAAAP4AAAB/AAAAAAAAAAAAAAAAAAAAAAAAfwAAAD+AAAAAAAAAAAAAAAAAAAAAAAB/gAAAP8AAAAAAAAAAAAAAH//////////AAAAf4AAAAAAAAAAAAAAP/////////+AAAA/wAAAAAAAAAAAAAA//////////+AAAB/gAAAAAAAAAAAAAD//////////+AAAH/wAAAAAAAAAAAAAH//////////////////////+AAAAAAAP////////////////h/////8AAAAAAAf//7/9v//2//////+D/////4AAAAAAAAAAAAAAAAAA/////8D/////wAAAAAAAAAAAAAAAAAAf////8P/////gAAAAAAAAAAAAAAAAAA/////wP/////AAA=";
+function _decoderMasqueRoute(b64) {
+  const brut = atob(b64);
+  const octets = new Uint8Array(brut.length);
+  for (let i = 0; i < brut.length; i++) octets[i] = brut.charCodeAt(i);
+  const bits = new Uint8Array(ROUTE_COLS * ROUTE_LIGNES);
+  for (let i = 0; i < bits.length; i++) {
+    const octet = octets[i >> 3];
+    bits[i] = (octet >> (7 - (i & 7))) & 1;
+  }
+  return bits;
 }
+const MASQUE_ROUTE = _decoderMasqueRoute(ROUTE_B64);
 function _franchissable(px, py) {
-  return _caseGrille(px, py) !== "F";
+  if (px < 0 || py < 0 || px >= MAP_LARGEUR || py >= MAP_HAUTEUR) return false;
+  const col = Math.floor(px / ROUTE_CELL), ligne = Math.floor(py / ROUTE_CELL);
+  return MASQUE_ROUTE[ligne * ROUTE_COLS + col] === 1;
 }
 
-const ARBRES_MAP = [
-  { col: 0, ligne: 0, haut: "arbre_vert_haut", bas: "arbre_vert_bas" },
-  { col: GRILLE_COLS - 1, ligne: 0, haut: "arbre_orange_haut", bas: "arbre_orange_bas" },
-  { col: 0, ligne: GRILLE_LIGNES - 2, haut: "arbre_vert_haut", bas: "arbre_vert_bas" },
-  { col: GRILLE_COLS - 1, ligne: GRILLE_LIGNES - 2, haut: "arbre_orange_haut", bas: "arbre_orange_bas" },
-];
+// Caméra : suit le héros, bornée pour ne jamais montrer en dehors de l'image de fond.
+const camera = { x: 0, y: 0 };
+function _majCamera() {
+  camera.x = Math.max(0, Math.min(MAP_LARGEUR - canvas.width, joueur.x - canvas.width / 2));
+  camera.y = Math.max(0, Math.min(MAP_HAUTEUR - canvas.height, joueur.y - canvas.height / 2));
+}
 
-function dessinerImmeuble(c, s) {
+const RAYON_STATION = 28; // distance (px) sous laquelle le héros est "devant" une porte
+
+function dessinerStation(c, s) {
   const fait = s.queue.length === 0;
-  const accent = fait ? "#2ecc71" : "#ff2d78";
-  const T = TAILLE_TUILE_MAP;
-  const cx = (c0, l0) => c0 * T + T / 2;
-  const cy = (l0) => l0 * T + T / 2;
-  const col0 = s._col0;
-  const hautTuiles = ["mur_haut_gauche", "mur_haut_fenetre", "mur_haut_droite"];
-  const basTuiles = ["mur_bas_gauche", "porte", "mur_bas_droite"];
-  hautTuiles.forEach((nom, i) => dessinerPersonnage(c, cx(col0 + i), cy(LIGNE_MUR_HAUT), "tuiles", nom, false, T));
-  basTuiles.forEach((nom, i) => dessinerPersonnage(c, cx(col0 + i), cy(LIGNE_PORTE), "tuiles", nom, false, T));
-
-  c.save();
-  c.shadowColor = accent;
-  c.shadowBlur = 12;
-  c.strokeStyle = accent;
-  c.lineWidth = 3;
-  c.strokeRect(col0 * T, LIGNE_MUR_HAUT * T, 3 * T, 2 * T);
-  c.restore();
-
-  c.font = "22px sans-serif";
+  const nom = fait ? "porte_verrouillee" : "porte_disponible";
+  const sx = s.x - camera.x, sy = s.y - camera.y;
+  if (!dessinerPersonnage(c, sx, sy - 28, "tuiles", nom, false, 64)) {
+    c.fillStyle = fait ? "#2ecc71" : "#ff2d78";
+    c.fillRect(sx - 16, sy - 44, 32, 32);
+  }
+  c.font = "20px sans-serif";
   c.textAlign = "center";
-  c.fillText(s.emoji, s.x, LIGNE_MUR_HAUT * T - 10);
+  c.fillStyle = "#000";
+  c.fillText(s.emoji, sx, sy - 58);
   c.font = "bold 13px sans-serif";
   c.fillStyle = "#fff";
-  c.fillText(s.nom, s.x, (LIGNE_PORTE + 1) * T + 16);
-  c.fillStyle = accent;
-  c.fillText(fait ? "✓ fait" : `${s.queue.length} restant(s)`, s.x, (LIGNE_PORTE + 1) * T + 32);
+  c.shadowColor = "#000"; c.shadowBlur = 4;
+  c.fillText(s.nom, sx, sy + 14);
+  c.fillStyle = fait ? "#2ecc71" : "#ff2d78";
+  c.fillText(fait ? "✓ fait" : `${s.queue.length} restant(s)`, sx, sy + 30);
+  c.shadowBlur = 0;
 }
 
 function dessinerMap() {
-  const T = TAILLE_TUILE_MAP;
-  for (let l = 0; l < GRILLE_LIGNES; l++) {
-    for (let c = 0; c < GRILLE_COLS; c++) {
-      const tuile = GRILLE[l][c] === "F" ? "fond"
-        : (GRILLE[l][c] === "R" && l === LIGNE_CONNECTEUR ? "route_connecteur" : "route");
-      dessinerPersonnage(ctx, c * T + T / 2, l * T + T / 2, "tuiles", tuile, false, T);
-    }
+  _majCamera();
+  const fond = IMAGES.tuiles && IMAGES.tuiles.fond_ville;
+  if (fond && fond.complete && fond.naturalWidth > 0) {
+    ctx.drawImage(fond, camera.x, camera.y, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
+  } else {
+    ctx.fillStyle = "#2b2f3a";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
   }
 
-  ARBRES_MAP.forEach(a => {
-    dessinerPersonnage(ctx, a.col * T + T / 2, a.ligne * T + T / 2, "tuiles", a.haut, false, T);
-    dessinerPersonnage(ctx, a.col * T + T / 2, (a.ligne + 1) * T + T / 2, "tuiles", a.bas, false, T);
+  stations.forEach(s => dessinerStation(ctx, s));
+
+  // Véhicules garés (sauf celui actuellement monté, dessiné à part sur le héros).
+  VEHICULES.forEach(v => {
+    if (v.id === joueur.vehicule) return;
+    const vx = v.x - camera.x, vy = v.y - camera.y;
+    dessinerPersonnage(ctx, vx, vy, `vehicule_${personnage}`, `${v.id}_cote`, false, 36);
   });
 
-  stations.forEach(s => dessinerImmeuble(ctx, s));
+  // Police en patrouille.
+  const px = POLICE.x - camera.x, py = POLICE.y - camera.y;
+  dessinerPersonnage(ctx, px, py, "pnj", "police_cote", POLICE.dir < 0, 36);
+  ctx.font = "16px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("🚓", px, py - 24);
 
+  const jx = joueur.x - camera.x, jy = joueur.y - camera.y;
   const enMouvementMap = touches.has("arrowleft") || touches.has("q") || touches.has("arrowright") ||
     touches.has("d") || touches.has("arrowup") || touches.has("z") || touches.has("arrowdown") ||
     touches.has("s");
-  const poseMap = enMouvementMap ? poseAnimee(personnage, "marche", 0) : "repos";
-  if (!dessinerPersonnage(ctx, joueur.x, joueur.y, personnage, poseMap, faceGaucheMap, 40)) {
+
+  let dessine = false;
+  if (joueur.vehicule) {
+    // Modulation façon Fake_City (vue cote sur route horizontale, vue du dessus sur route
+    // verticale, demande explicite 2026-11-23) -- axe dominant du dernier déplacement.
+    const horizontal = derniereHorizontale;
+    const pose = horizontal ? `${joueur.vehicule}_cote` : `${joueur.vehicule}_haut`;
+    ctx.save();
+    if (!horizontal && faceBasMap) { ctx.translate(jx, jy); ctx.scale(1, -1); ctx.translate(-jx, -jy); }
+    dessine = dessinerPersonnage(ctx, jx, jy, `vehicule_${personnage}`, pose, horizontal && faceGaucheMap, 44);
+    ctx.restore();
+  } else {
+    const poseMap = enMouvementMap ? poseAnimee(personnage, "marche", 0) : "repos";
+    dessine = dessinerPersonnage(ctx, jx, jy, personnage, poseMap, faceGaucheMap, 40);
+  }
+  if (!dessine) {
     ctx.save();
     ctx.shadowColor = "#00eaff";
     ctx.shadowBlur = 14;
     ctx.fillStyle = "#00eaff";
     ctx.beginPath();
-    ctx.arc(joueur.x, joueur.y, joueur.r, 0, Math.PI * 2);
+    ctx.arc(jx, jy, joueur.r, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
 
   const prox = stationProche();
+  const vProx = vehiculeProche();
   const info = document.getElementById("info-action");
-  if (prox && prox.queue.length) info.textContent = `⏎ Entrée pour entrer dans « ${prox.nom} »`;
+  if (joueur.vehicule) info.textContent = "⌨️ V pour descendre";
+  else if (prox && prox.queue.length) info.textContent = `⏎ Entrée pour entrer dans « ${prox.nom} »`;
   else if (prox) info.textContent = `✅ ${prox.nom} — terminé`;
+  else if (vProx) info.textContent = `⌨️ V pour monter sur : ${vProx.nom}`;
   else info.textContent = "";
 }
 
@@ -1040,6 +1111,7 @@ function dessinerPoursuite() {
 // --- BOUCLE PRINCIPALE ---
 function boucle() {
   _tempsAnim++;
+  _majChrono();
   let dx = 0, dy = 0;
   if (touches.has("arrowleft") || touches.has("q")) dx -= 1;
   if (touches.has("arrowright") || touches.has("d")) dx += 1;
@@ -1051,15 +1123,21 @@ function boucle() {
     // Déplacement contraint aux chemins (route/porte) -- façon carte du monde Mario, demande
     // explicite : "il ne peut pas traverser librement la map". Collision par axe (le héros
     // glisse le long d'un mur plutôt que de se bloquer net en diagonale).
+    const vehiculeActif = joueur.vehicule && VEHICULES.find(v => v.id === joueur.vehicule);
+    const vitesse = vehiculeActif ? vehiculeActif.vitesse : VITESSE;
     if (dx) {
-      const nx = joueur.x + (dx / norme) * VITESSE;
+      const nx = joueur.x + (dx / norme) * vitesse;
       if (_franchissable(nx, joueur.y)) joueur.x = nx;
       faceGaucheMap = dx < 0;
+      derniereHorizontale = true;
     }
     if (dy) {
-      const ny = joueur.y + (dy / norme) * VITESSE;
+      const ny = joueur.y + (dy / norme) * vitesse;
       if (_franchissable(joueur.x, ny)) joueur.y = ny;
+      faceBasMap = dy > 0;
+      if (!dx) derniereHorizontale = false;
     }
+    _majPolice();
     dessinerMap();
   } else if (miniJeuActif === "foule" && foule) {
     if (dx || dy) {
@@ -1100,8 +1178,13 @@ function reinitialiserPartie() {
   miniJeuActif = null;
   foule = null;
   poursuite = null;
-  joueur.x = 300;
-  joueur.y = 200;
+  joueur.x = 600;
+  joueur.y = 290;
+  joueur.vehicule = null;
+  tempsDebut = Date.now();
+  tempsFinal = null;
+  VEHICULES[0].x = 650; VEHICULES[0].y = 300;
+  VEHICULES[1].x = 550; VEHICULES[1].y = 300;
   reconstruireStations();
   document.getElementById("overlay").style.display = "none";
   mapActive = true;
@@ -1260,6 +1343,8 @@ function choisirDifficulte(d) {
   difficulte = d;
   document.getElementById("overlay").style.display = "none";
   mapActive = true;
+  tempsDebut = Date.now();
+  tempsFinal = null;
 }
 
 function afficherChoixDifficulte() {
