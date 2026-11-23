@@ -118,7 +118,7 @@ const VIES_DEPART = 5;
 // Sprites fournis par l'utilisateur (silhouettes originales découpées depuis une planche
 // nettoyée de toute marque/violence, 2026-11-18) -- {} si le dossier assets_verbquest/ est
 // vide, auquel cas tout le rendu retombe sur les formes vectorielles déjà en place.
-const SPRITES = {"heros": {"assomme": "assets/heros_assomme.png", "attraper": "assets/heros_attraper.png", "course_left": "assets/heros_course_left.png", "course_right": "assets/heros_course_right.png", "essouffle": "assets/heros_essouffle.png", "marche_left": "assets/heros_marche_left.png", "marche_right": "assets/heros_marche_right.png", "recule_left": "assets/heros_recule_left.png", "recule_right": "assets/heros_recule_right.png", "repos": "assets/heros_repos.png"}, "heroine": {"assomme": "assets/heroine_assomme.png", "attraper": "assets/heroine_attraper.png", "course_left": "assets/heroine_course_left.png", "course_right": "assets/heroine_course_right.png", "essouffle": "assets/heroine_essouffle.png", "marche_left": "assets/heroine_marche_left.png", "marche_right": "assets/heroine_marche_right.png", "recule_left": "assets/heroine_recule_left.png", "recule_right": "assets/heroine_recule_right.png", "repos": "assets/heroine_repos.png"}, "policiers": {"policier1": "assets/policier1_marche.png", "policier2": "assets/policier2_marche.png"}, "mechants": {"gangster1": "assets/gangster1_marche.png", "gangster2": "assets/gangster2_marche.png", "mobster1": "assets/mobster1_marche.png", "mobster2": "assets/mobster2_marche.png", "thug1": "assets/thug1_marche.png", "thug2": "assets/thug2_marche.png", "rival1": "assets/rival1_marche.png", "rival2": "assets/rival2_marche.png", "gangs_chief1": "assets/gangs_chief1_marche.png", "gangs_chief2": "assets/gangs_chief2_marche.png"}, "objets": {"coeur": "assets/coeur.png", "full_life": "assets/full_life.png", "speed": "assets/speed.png", "jump": "assets/jump.png", "coin": "assets/coin.png", "money": "assets/money.png"}, "tuiles": {"fond_ville": "assets/tiles/fond_ville.png", "porte_disponible": "assets/tiles/porte_disponible.png", "porte_verrouillee": "assets/tiles/porte_verrouillee.png"}, "vehicule_heros": {"voiture_cote": "assets/tiles/voiture_cote_heros.png", "voiture_haut": "assets/tiles/voiture_haut_heros.png", "moto_cote": "assets/tiles/moto_cote_heros.png", "moto_haut": "assets/tiles/moto_haut_heros.png"}, "vehicule_heroine": {"voiture_cote": "assets/tiles/voiture_cote_heroine.png", "voiture_haut": "assets/tiles/voiture_haut_heroine.png", "moto_cote": "assets/tiles/moto_cote_heroine.png", "moto_haut": "assets/tiles/moto_haut_heroine.png"}, "pnj": {"police_cote": "assets/tiles/police_cote.png"}};
+const SPRITES = {"heros": {"assomme": "assets/heros_assomme.png", "attraper": "assets/heros_attraper.png", "course_left": "assets/heros_course_left.png", "course_right": "assets/heros_course_right.png", "essouffle": "assets/heros_essouffle.png", "marche_left": "assets/heros_marche_left.png", "marche_right": "assets/heros_marche_right.png", "recule_left": "assets/heros_recule_left.png", "recule_right": "assets/heros_recule_right.png", "repos": "assets/heros_repos.png"}, "heroine": {"assomme": "assets/heroine_assomme.png", "attraper": "assets/heroine_attraper.png", "course_left": "assets/heroine_course_left.png", "course_right": "assets/heroine_course_right.png", "essouffle": "assets/heroine_essouffle.png", "marche_left": "assets/heroine_marche_left.png", "marche_right": "assets/heroine_marche_right.png", "recule_left": "assets/heroine_recule_left.png", "recule_right": "assets/heroine_recule_right.png", "repos": "assets/heroine_repos.png"}, "policiers": {"policier1": "assets/policier1_marche.png", "policier2": "assets/policier2_marche.png"}, "mechants": {"gangster1": "assets/gangster1_marche.png", "gangster2": "assets/gangster2_marche.png", "mobster1": "assets/mobster1_marche.png", "mobster2": "assets/mobster2_marche.png", "thug1": "assets/thug1_marche.png", "thug2": "assets/thug2_marche.png", "rival1": "assets/rival1_marche.png", "rival2": "assets/rival2_marche.png", "gangs_chief1": "assets/gangs_chief1_marche.png", "gangs_chief2": "assets/gangs_chief2_marche.png"}, "objets": {"coeur": "assets/coeur.png", "full_life": "assets/full_life.png", "speed": "assets/speed.png", "jump": "assets/jump.png", "coin": "assets/coin.png", "money": "assets/money.png"}, "tuiles": {"fond_ville": "assets/tiles/fond_ville.png", "porte_disponible": "assets/tiles/porte_disponible.png", "porte_verrouillee": "assets/tiles/porte_verrouillee.png"}, "vehicule_heros": {"voiture_cote": "assets/tiles/voiture_cote_heros.png", "voiture_haut": "assets/tiles/voiture_haut_heros.png", "moto_cote": "assets/tiles/moto_cote_heros.png", "moto_haut": "assets/tiles/moto_haut_heros.png"}, "vehicule_heroine": {"voiture_cote": "assets/tiles/voiture_cote_heroine.png", "voiture_haut": "assets/tiles/voiture_haut_heroine.png", "moto_cote": "assets/tiles/moto_cote_heroine.png", "moto_haut": "assets/tiles/moto_haut_heroine.png"}, "pnj": {"police_cote": "assets/tiles/police_cote.png", "police_haut": "assets/tiles/police_haut.png", "moto_vide": "assets/tiles/moto_vide.png"}};
 const IMAGES = {};
 Object.keys(SPRITES).forEach(perso => {
   IMAGES[perso] = {};
@@ -225,10 +225,10 @@ function aAnimationReelle(perso, base) {
 let personnage = "heros";
 
 const stations = [
-  { id: "foule",     nom: "La Foule",     emoji: "🌀", x: 310, y: 875, queue: [] },
-  { id: "police",    nom: "Le Poste",     emoji: "🚓", x: 1185, y: 298, queue: [] },
-  { id: "coffre",    nom: "Le Coffre",    emoji: "🔐", x: 860, y: 298, queue: [] },
-  { id: "poursuite", nom: "La Poursuite", emoji: "🚨", x: 560, y: 875, queue: [] },
+  { id: "foule",     nom: "La Foule",     emoji: "🌀", x: 270, y: 711, queue: [] },
+  { id: "police",    nom: "Le Poste",     emoji: "🚓", x: 995, y: 242, queue: [] },
+  { id: "coffre",    nom: "Le Coffre",    emoji: "🔐", x: 710, y: 243, queue: [] },
+  { id: "poursuite", nom: "La Poursuite", emoji: "🚨", x: 480, y: 711, queue: [] },
 ];
 
 function reconstruireStations() {
@@ -342,7 +342,7 @@ function afficherDefaite() {
 // --- CARTE PRINCIPALE ---
 const canvas = document.getElementById("carte");
 const ctx = canvas.getContext("2d");
-const joueur = { x: 600, y: 290, r: 10, vehicule: null };
+const joueur = { x: 600, y: 480, r: 10, vehicule: null };
 const VITESSE = 3; // piéton
 const touches = new Set();
 let faceGaucheMap = false;
@@ -354,19 +354,51 @@ let derniereHorizontale = true; // dernier axe de déplacement REEL (pas la touc
 // ou moto", vitesses différenciées pietons/voitures/motos demande du 2026-11-23). Un seul
 // exemplaire de chaque, repris sur un point de route proche du spawn.
 const VEHICULES = [
-  { id: "voiture", nom: "🚗 Voiture", x: 650, y: 300, vitesse: 5 },
-  { id: "moto",    nom: "🏍️ Moto",    x: 550, y: 300, vitesse: 6.5 },
+  { id: "voiture", nom: "🚗 Voiture", x: 650, y: 490, vitesse: 5 },
+  { id: "moto",    nom: "🏍️ Moto",    x: 550, y: 490, vitesse: 6.5 },
 ];
 const RAYON_VEHICULE = 26;
 
-// Véhicule de police qui patrouille (demande explicite 2026-11-23), aller-retour sur la
-// grande rue horizontale -- purement décoratif/ambiance pour l'instant, aucune interaction
-// avec le joueur (pas de pénalité ni d'esquive demandée).
-const POLICE = { x: 180, y: 585, dir: 1, vitesse: 2.2, min: 180, max: 1280 };
+// Tailles de rendu par véhicule/vue (hauteur passée à dessinerPersonnage). Les sprites "vue du
+// dessus" sont des images hautes et étroites où la hauteur EST la longueur du véhicule, alors
+// que pour la "vue côté" la longueur est portée par la largeur -- utiliser la même hauteur pour
+// les deux vues donnait un véhicule bien plus petit vu de dessus que vu de côté (signalé
+// 2026-11-23). On calibre donc la hauteur "dessus" pour que la longueur apparente reste la
+// même que vue de côté : hauteur_dessus = hauteur_cote * (largeur/hauteur du sprite côté).
+const TAILLE_VEHICULE = {
+  voiture: { cote: 36, haut: 92 },
+  moto:    { cote: 32, haut: 37 },
+};
+
+// Tous les sprites véhicule (voiture/moto/police) de la planche fournie font nativement face à
+// GAUCHE -- l'inverse du héros (face à droite par défaut). Sans correction la voiture semblait
+// "rouler en marche arrière" (signalé 2026-11-23) : il faut donc retourner le sprite (faceGauche
+// = true) quand on va vers la DROITE, et le laisser tel quel vers la gauche -- logique inversée
+// par rapport au héros, qui lui fait face à droite nativement.
+
+// Véhicule de police qui patrouille (demande explicite 2026-11-23 : "devrait faire un
+// circuit"), boucle rectangulaire sur 4 points de route confirmés praticables -- purement
+// décoratif/ambiance pour l'instant, aucune interaction avec le joueur.
+const CIRCUIT_POLICE = [
+  { x: 140, y: 245 }, { x: 830, y: 245 }, { x: 830, y: 490 }, { x: 140, y: 490 },
+];
+const POLICE = {
+  x: CIRCUIT_POLICE[0].x, y: CIRCUIT_POLICE[0].y, cible: 1, vitesse: 2.2,
+  horizontale: true, dx: 1, dy: 0,
+};
 function _majPolice() {
-  POLICE.x += POLICE.dir * POLICE.vitesse;
-  if (POLICE.x >= POLICE.max) { POLICE.x = POLICE.max; POLICE.dir = -1; }
-  if (POLICE.x <= POLICE.min) { POLICE.x = POLICE.min; POLICE.dir = 1; }
+  const but = CIRCUIT_POLICE[POLICE.cible];
+  const ddx = but.x - POLICE.x, ddy = but.y - POLICE.y;
+  const dist = Math.hypot(ddx, ddy);
+  if (dist < POLICE.vitesse) {
+    POLICE.x = but.x; POLICE.y = but.y;
+    POLICE.cible = (POLICE.cible + 1) % CIRCUIT_POLICE.length;
+  } else {
+    POLICE.x += (ddx / dist) * POLICE.vitesse;
+    POLICE.y += (ddy / dist) * POLICE.vitesse;
+    POLICE.horizontale = Math.abs(ddx) >= Math.abs(ddy);
+    POLICE.dx = ddx; POLICE.dy = ddy;
+  }
 }
 
 function vehiculeProche() {
@@ -393,7 +425,9 @@ document.addEventListener("keydown", e => {
       joueur.vehicule = null;
     } else {
       const v = vehiculeProche();
-      if (v) joueur.vehicule = v.id;
+      if (v) { joueur.vehicule = v.id; derniereHorizontale = true; } // on démarre vu de côté,
+      // jamais vu du dessus "sans raison" juste parce que la dernière marche à pied était
+      // verticale (signalé 2026-11-23)
     }
   }
 });
@@ -462,13 +496,13 @@ function roundRect(c, x, y, w, h, r) {
 // déplacement libre contraint aux routes (demande explicite 2026-11-22 : "le personnage ne
 // peut circuler que sur les routes") via un masque de praticabilité pré-calculé hors-ligne à
 // partir de la couleur de l'asphalte, caméra qui suit le héros car l'image dépasse le canvas.
-const MAP_LARGEUR = 1480, MAP_HAUTEUR = 941;
+const MAP_LARGEUR = 1220, MAP_HAUTEUR = 768;
 
 // Masque de route : grille grossière (cases de 8px) encodée en 1 bit/case, empaquetée en
 // base64 -- générée une fois par analyse de couleur + composante connexe sur l'image de fond
 // (voir assets_verbquest/_masque_route.npy pour la méthode). 185x118 cases.
-const ROUTE_COLS = 185, ROUTE_LIGNES = 118, ROUTE_CELL = 8;
-const ROUTE_B64 = "AAAAAAAAAAAAAAAAAAAB/4AAAAAD/wAAAAAAAAAAAAAAAAAAAAB/wAAAAAH/gAAAAAAAAAAAAAAAAAAAAB/gAAAAAH/AAAAAAAAAAAAAAAAAAAAAD/AAAAAAH8AAAAAAAAAAAAAAAAAAAAAD+AAAAAAP4AAAAAAAAAAAAAAAAAAAAAH8AAAAAA/wAAAAAAAAAAAAAAAAAAAAAP4AAAAAB/gAAAAAAAAAAAAAAAAAAAAAfwAAAAAD/AAAAAAAAAAAAAAAAAAAAAA/gAAAAAD+AAAAAAAAAAAAAAAAAAAAAB/AAAAAAH8AAAAAAAAAAAAAAAAAAAAAD+AAAAAAP4AAAAAAAAAAAAAAAAAAAAAH8AAAAAAfwAAAAAAAAAAAAAAAAAAAAAP4AAAAAA/gAAAAAAAAAAAAAAAAAAAAAfwAAAAAB/AAAAAAAAAAAAAAAAAAAAAA/gAAAAAD+AAAAAAAAAAAAAAAAAAAAAB/AAAAAAD8AAAAAAAAAAAAAAAAAAAAAD8AAAAAAD4AAAAAAAAAAAAAAAAAAAAAH8AAAAAADwAAAAAAAAAAAAAAAAAAAAAP4AAAAAAPgAAAAAAAAAAAAAAAAAAAAAfwAAAAAAfAAAAAAAAAAAAAAAAAAAAAA/gAAAAAA+AAAAAAAAAAAAAAAAAAAAAB/AAAAAAD8AAAAAAAAAAAAAAAAAAAAAD+AAAAAAH4AAAAAAAAAAAAAAAAAAAAAH8AAAAAAPwAAAAAAAAAAAAAAAAAAAAAP4AAAAAAfwAAAAAAAAAAAAAAAAAAAAAfwAAAAAA/AAAAAAAAAAAAAAAAAAAAAA/gAAAAAB/AAAAAAAAAAAAAAAAAAAAAB/AAAAAAD+AAAAAAAAAAAAAAAAAAAAAD+AAAAAAH4AAAAAAAAAAAAAAAAAAAAAH8AAAAAAPwAAAAAAAAAAAAAAAAAAAAAP4AAAAAAfgAAAAAAAAAAAAAAAAAAAAAfwAAAAAA/gAAAAAAAAAAAAHvAAAAAAA/gAAAAAB/AAAAAAAAAAAAAP+AAAAAAB/AAAAAAD8AAAAAAAAAAAAAf8AAAAAAD+AAAAAAH8AAAAAAAAAAAAA/8AAAAAAH8AAAAAAP4AAAAAAAAAAAAD/4AAAAAAf8AAAAAA/gAAAAP/////////f////////////v//AAAAAf////////////////////////+AAAAA/////////////////////////8AAAAB/////////////////////////4AAAAD////////////9////////////wAAAAH////t///////4//h/////////gAAAAPwAAAAAAAAAD+AAAA/wAAAH+AAAAAAAfAAAAAAAAAAH+AAAB/gAAAH8AAAAAAA+AAAAAAAAAAP4AAAD/AAAAf4AAAAAAAAAAAAAAAAAAfwAAAH+AAAAfwAAAAAAAAAAAAAAAAAA/gAAAH8AAAA/gAAAAAAAAAAAAAAAAAB/AAAAP4AAAB/AAAAAAAAAAAAAAAAAAD+AAAAfwAAAD+AAAAAAAAAAAAAAAAAAH8AAAA/gAAAH8AAAAAAAAAAAAAAAAAAP4AAAB/AAAAP4AAAAAAAAAAAAAAAAAAfwAAAD+AAAAf4AAAAAAAAAAAAAAAAAA/gAAAH8AAAA/4AAAAAAAAAAAAAAAAAB/AAAAP4AAAB/AAAAAAAAAAAAAAAAAAD+AAAAfwAAAB+AAAAAAAAAAAAAAAAAAH8AAAA/gAAAD8AAAAAAAAAAAAAAAAAAP4AAAB/AAAAB4AAAAAAAAAAAAAAAAAAfwAAAD+AAAAPwAAAAAAAAAAAAAAAAAA/gAAAH8AAAAP4AAAAAAAAAAAAAAAAAB/AAAAP4AAAAfAAAAAAAAAAAAAAAAAAD+AAAAfwAAAD8AAAAAAAAAAAAAAAAAAH8AAAA/gAAAH4AAAAAAAAAAAAAAAAAAP4AAAB/AAAAPwAAAAAAAAAAAAAAAAAAfwAAAD+AAAAfgAAAAAAAAAAAAAAAAAA/gAAAH8AAAAfAAAAAAAAAAAAAAAAAAB/AAAAP4AAAA+AAAAAAAAAAAAAAAAAAD/AAAAfwAAAB8AAAAAAAAAAAAAAAAAAH8AAAA/gAAAD4AAAAAAAAAAAAAAAAAAGwAAAC2AAAAEgAAAAAAAAAAAAAAAAAANgAAAFkAAAAJAAAAAAAAAAAAAAAAAAB/wAAAP8AAAAfAAAAAAAH//////////3/j////8f//x+AAAAAAAF//////////v/P//9/9////8AAAAAAAB//////////f/f//7/7////4AAAAAAAD/////////+/+/////3////wAAAAAAAH////5f+v8t/9///v/v//+bgAAAAAAAH4Af/w/8P4T/5//+f/L//4HAAAAAAAAAAAAAAAAAAH/wAAA/8AAAAAAAAAAAAAAAAAAAAAAAD/AAAA/wAAAAAAAAAAAAAAAAAAAAAAAH+AAAB/gAAAAAAAAAAAAAAAAAAAAAAAP4AAAB/AAAAAAAAAAAAAAAAAAAAAAAANoAAAFsAAAAAAAAAAAAAAAAAAAAAAAAbAAAALYAAAAAAAAAAAAAAAAAAAAAAAB/AAAAf4AAAAAAAAAAAAAAAAAAAAAAAD+AAAAfwAAAAAAAAAAAAAAAAAAAAAAAH8AAAA/gAAAAAAAAAAAAAAAAAAAAAAAP4AAAB/AAAAAAAAAAAAAAAAAAAAAAAAfwAAAD+AAAAAAAAAAAAAAAAAAAAAAAA/gAAAH8AAAAAAAAAAAAAAAAAAAAAAAB/AAAAP4AAAAAAAAAAAAAAAAAAAAAAAD+AAAAfwAAAAAAAAAAAAAAAAAAAAAAAH8AAAA/gAAAAAAAAAAAAAAAAAAAAAAAP4AAAB/AAAAAAAAAAAAAAAAAAAAAAAAfwAAAD+AAAAAAAAAAAAAAAAAAAAAAAA/gAAAH8AAAAAAAAAAAAAAAAAAAAAAAB/AAAAP4AAAAAAAAAAAAAAAAAAAAAAAD+AAAAfwAAAAAAAAAAAAAAAAAAAAAAAH8AAAA/gAAAAAAAAAAAAAAAAAAAAAAAP4AAAB/AAAAAAAAAAAAAAAAAAAAAAAAfwAAAD+AAAAAAAAAAAAAAAAAAAAAAAA/gAAAH8AAAAAAAAAAAAAAAAAAAAAAAB/AAAAP4AAAAAAAAAAAAAAAAAAAAAAAD+AAAAfwAAAAAAAAAAAAAAAAAAAAAAAH8AAAA/gAAAAAAAAAAAAAAAAAAAAAAAP4AAAB/AAAAAAAAAAAAAAAAAAAAAAAAfwAAAD+AAAAAAAAAAAAAAAAAAAAAAAB/gAAAP8AAAAAAAAAAAAAAH//////////AAAAf4AAAAAAAAAAAAAAP/////////+AAAA/wAAAAAAAAAAAAAA//////////+AAAB/gAAAAAAAAAAAAAD//////////+AAAH/wAAAAAAAAAAAAAH//////////////////////+AAAAAAAP////////////////h/////8AAAAAAAf//7/9v//2//////+D/////4AAAAAAAAAAAAAAAAAA/////8D/////wAAAAAAAAAAAAAAAAAAf////8P/////gAAAAAAAAAAAAAAAAAA/////wP/////AAA=";
+const ROUTE_COLS = 153, ROUTE_LIGNES = 96, ROUTE_CELL = 8;
+const ROUTE_B64 = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf//n4+f8AAAAAAAAAAAAAAAAAD///////AAAAAAAAAAAAAAAAAAf//////4AAAAAAAAAAAAAAAAAD///////gAAAAAAAAAAAAAAAAAf//////8AAAAAAAAAAAAAAAAAD///////gAAAAAAAAAAAAAAAAAfwf/P/P8AAAAAAAAAAAAAAAAAD8A8APg/gAAAAAAAAAAAAAAAAAfgHAB8H8AAAAAAAAAAAAAAAAAD8A4AOA/gAAAAAAAAAAAAAAAAAfgBwBgH8AAAAAAAAAAAAAAAAAD8AGAMAfgAAAAAAAAAAAAAAAAAfgAAAAB8AAAAAAAAAAAAAAAAAD8AAAAAPgAAAAAAAAAAAAAAAAAfgAAAAB8AAAAAAAAAAAAAAAAAD+AAAAA/gAAAAAAAAAAAAAAAAAfwAAAAH8AAAAAAAAAAAAAAAAAD+AAAAA/wAAAAAAAAAAAAAAAAAfgAAAAH+AAAAAAAAAAAAAAAAAD8AAAAA/gAAAAAAAAAAAAAAAAAfgAAAAH8AAAAAAAAAAAAAAAAAH8AAAAA/wAAAAAAAAAAAAAAAAAfgAAAAH+AAAAAAAABAAAAAAAAD8AAAAA/wAAAAAAAAcAAAAAAAAfgAAAAH+AAAAAAAAHgD/wAAAAD8AAAAA/wAAAAAAAA8A/+AAAAA/+AAAAH+AAAAAgAAAAH/wAAAAH/wAAAB/wAAfAf4AH+D/+AAAAB/8GwP0f4AAD//////////////////////HAAA/////////////////////48AAD/////////////////////HwAAf/////////////////////+AAD//////////8/+f////////wAAf///AYX//H/D/h/+P/////+AAD/8D4CAf/4f4Dwf/x///8AfwAAf/AfgAA//j/AcD//APH/AB+AAD/8DgAAH/8/8Dhz8AAAf4ADwAAf/gcAAA/gf/AcAfgAAD+AAeAAD/gD8ABH8CfgDgD8AAB/wABgAAf4AHgAA/gD8AeAfgAAD+AAAAAD+AAEAAGAAfgHwD8AAAf4AAAAAfwAAgAAQAD8AfgfwAAD/AAAAAD+AAEAAAAA/gD4D8AAAfxgAAAAfwAAgAAAAH8AfAfgAAB/fwAAAD+AAEAAAAAfgDAD8AAAP//wAAAfwABgAAAAT8AAAfwAAB//+AAAD+AAMAAAAAfgAAD+AAAP//wAAAfwADAAAAAD8AAAfwAAB//+AAAD+EAYAAAAAfgAAD8AAAPwAAAAAf4/iAAAAAD8AAB/gAAD4AAAAAD/+fwAAAAAf4AAD+AAAfAAAAAB//j+AAAAAD8AAAfwAAD4AAAAAP/4cwAAAAAfwAAD8AAAfAAAAAAfwDgGAAAOf/AAAfgAAB4AAAAAD8AcAQAABz/8AAP8AAAPAAAAAAfgHwDgAAeH/gAB/gAAB8AAAAAD////////8/////+AAAfgAAAAAf//////////////////8AAAAAD///////////////////gAAAAAf//////////////////8AAAAAD///////////////////gAAAAAf/w//D+H4/////////wcAAAAAD8YHgAAAAB//8QP/AAQDwAAAAAfiAcAAAAAD+AwA/4AAAeAAAAAD8QDgAAAAAfgHAD+AAAD98AAAAfmAcAAAAAD8D/gfwAAA//gAAAD8QD8AAAAAfw/+D+AAAH/8AAAAfDAfgAAAAD8H/wfgAAD//gAAAH4YB+AAAAAfgfxH8AAAf/8AAAA/DAPwAAAAD8B/A/gAAD//gAAAD4QA+IAAAAfwH4D8AAAYP8AAAAfAAHhAAAAD+AJAfgAADB/gAAAD4AA8AAAAAfgAAD8AAA+f8AAAAfAADAAAAAD8AAAfgAAGeP/AAAD4AAAAAAAAfgAAD8AAAzw/gAAAfAAAAAAAAH8AAAfgAADMH4AAAD4AAAAAAAA/gAAD8AAAYD/CAAAfAAAAAAAAH8AAAfgAAAAfgQAAD4AAAAAAAAfwAAD8AAAAD8fAAAfgAAAAAAAD+AAAfgAAAAfjwAAD8AAAAAAAA/4AAD8AEAAD/4AAAfgAAAAAAAD/gAAfgAgAAf/AAAH+AAAAAAAAf4AAD8AOAAD//ABg/gAAAAAAAD8AAAfgDwAEf88AMH8AAAAAAAA/gAAD8BzHjj/mAD4fBiAAAAAAP/AAAfgOAAQf8gAfD4H/AACAAx/8AAf8BwAAD+EAH8fA/////////gAH/gPgAA/wAA/zwP////////8AD/+BwYAH+AAB+eH/////////45//8P/+D/wAAP+////////////////////+AAAfgf/////////////8f////wAAB8AP/4HwP/4D/////j////+AAAAAAAAAAAAAAAAAAAAAAAAAAA";
 function _decoderMasqueRoute(b64) {
   const brut = atob(b64);
   const octets = new Uint8Array(brut.length);
@@ -529,16 +563,24 @@ function dessinerMap() {
 
   stations.forEach(s => dessinerStation(ctx, s));
 
-  // Véhicules garés (sauf celui actuellement monté, dessiné à part sur le héros).
+  // Véhicules garés (sauf celui actuellement monté, dessiné à part sur le héros) -- vides de
+  // conducteur (demande explicite 2026-11-23 : "les motos disponibles doivent être vides").
   VEHICULES.forEach(v => {
     if (v.id === joueur.vehicule) return;
     const vx = v.x - camera.x, vy = v.y - camera.y;
-    dessinerPersonnage(ctx, vx, vy, `vehicule_${personnage}`, `${v.id}_cote`, false, 36);
+    const h = TAILLE_VEHICULE[v.id].cote;
+    if (v.id === "moto") dessinerPersonnage(ctx, vx, vy, "pnj", "moto_vide", false, h);
+    else dessinerPersonnage(ctx, vx, vy, `vehicule_${personnage}`, "voiture_cote", false, h);
   });
 
   // Police en patrouille.
   const px = POLICE.x - camera.x, py = POLICE.y - camera.y;
-  dessinerPersonnage(ctx, px, py, "pnj", "police_cote", POLICE.dir < 0, 36);
+  const poseP = POLICE.horizontale ? "police_cote" : "police_haut";
+  const hP = POLICE.horizontale ? TAILLE_VEHICULE.voiture.cote : TAILLE_VEHICULE.voiture.haut;
+  ctx.save();
+  if (!POLICE.horizontale && POLICE.dy > 0) { ctx.translate(px, py); ctx.scale(1, -1); ctx.translate(-px, -py); }
+  dessinerPersonnage(ctx, px, py, "pnj", poseP, POLICE.horizontale && POLICE.dx > 0, hP);
+  ctx.restore();
   ctx.font = "16px sans-serif";
   ctx.textAlign = "center";
   ctx.fillText("🚓", px, py - 24);
@@ -554,9 +596,10 @@ function dessinerMap() {
     // verticale, demande explicite 2026-11-23) -- axe dominant du dernier déplacement.
     const horizontal = derniereHorizontale;
     const pose = horizontal ? `${joueur.vehicule}_cote` : `${joueur.vehicule}_haut`;
+    const h = TAILLE_VEHICULE[joueur.vehicule][horizontal ? "cote" : "haut"];
     ctx.save();
     if (!horizontal && faceBasMap) { ctx.translate(jx, jy); ctx.scale(1, -1); ctx.translate(-jx, -jy); }
-    dessine = dessinerPersonnage(ctx, jx, jy, `vehicule_${personnage}`, pose, horizontal && faceGaucheMap, 44);
+    dessine = dessinerPersonnage(ctx, jx, jy, `vehicule_${personnage}`, pose, horizontal && !faceGaucheMap, h);
     ctx.restore();
   } else {
     const poseMap = enMouvementMap ? poseAnimee(personnage, "marche", 0) : "repos";
@@ -1179,12 +1222,12 @@ function reinitialiserPartie() {
   foule = null;
   poursuite = null;
   joueur.x = 600;
-  joueur.y = 290;
+  joueur.y = 480;
   joueur.vehicule = null;
   tempsDebut = Date.now();
   tempsFinal = null;
-  VEHICULES[0].x = 650; VEHICULES[0].y = 300;
-  VEHICULES[1].x = 550; VEHICULES[1].y = 300;
+  VEHICULES[0].x = 650; VEHICULES[0].y = 490;
+  VEHICULES[1].x = 550; VEHICULES[1].y = 490;
   reconstruireStations();
   document.getElementById("overlay").style.display = "none";
   mapActive = true;
