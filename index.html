@@ -674,7 +674,14 @@ function dessinerMap() {
     const pose = horizontal ? `${joueur.vehicule}_cote` : `${joueur.vehicule}_haut`;
     const h = TAILLE_VEHICULE[joueur.vehicule][horizontal ? "cote" : "haut"];
     ctx.save();
-    if (!horizontal && faceBasMap) { ctx.translate(jx, jy); ctx.scale(1, -1); ctx.translate(-jx, -jy); }
+    // Le retournement vertical (vers le bas) est correct pour la voiture (pas de "haut/bas" sur
+    // un corps de voiture vu du dessus), mais sur la moto il retourne aussi le pilote la tête en
+    // bas -- lu comme "la moto part en marche arrière" (signalé 2026-11-24). On ne l'applique
+    // donc qu'à la voiture ; pas d'asset "pilote de face" disponible pour la moto, on garde la
+    // vue de dos dans les deux sens plutôt qu'un rendu cassé.
+    if (!horizontal && faceBasMap && joueur.vehicule === "voiture") {
+      ctx.translate(jx, jy); ctx.scale(1, -1); ctx.translate(-jx, -jy);
+    }
     dessine = dessinerPersonnage(ctx, jx, jy, `vehicule_${personnage}`, pose, horizontal && !faceGaucheMap, h);
     ctx.restore();
   } else {
