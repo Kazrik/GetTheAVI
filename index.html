@@ -54,6 +54,23 @@
   .feedback { min-height: 20px; text-align: center; font-weight: bold; font-size: 14px; margin-top: 10px; }
   .feedback .ok { color: #2ecc71; }
   .feedback .ko { color: #ff5d7a; }
+  /* The Vault : terminal "Victor" années 80, écran masqué en noir (le texte gravé dans l'image
+     est recouvert) puis redessiné en vert phosphore par-dessus (demande explicite 2026-11-24).
+     Le cadre garde le ratio de l'image (1376x768) quelle que soit la largeur du panneau, pour
+     que les % de positionnement de l'écran restent exacts. */
+  .coffre-cadre { position: relative; width: 100%; aspect-ratio: 1376 / 768;
+                  background: url("assets/tiles/bank_vault.jpg") center / cover; border-radius: 8px;
+                  overflow: hidden; }
+  .coffre-ecran { position: absolute; left: 37.06%; top: 44.40%; width: 24.13%; height: 27.86%;
+                  background: #000; }
+  .coffre-texte { position: absolute; inset: 6%; font-family: "Courier New", monospace;
+                  color: #39ff6a; text-shadow: 0 0 4px #39ff6a; line-height: 1.35;
+                  display: flex; flex-direction: column; gap: 4%; }
+  .coffre-ligne { font-size: clamp(6px, 1.7vw, 12px); white-space: pre; }
+  .coffre-code { font-size: clamp(8px, 2.3vw, 16px); letter-spacing: 0.15em; }
+  .coffre-statut { margin-top: auto; opacity: 0.85; }
+  .coffre-saisie { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0;
+                   border: 0; padding: 0; cursor: text; }
   .barre-controles { position: fixed; top: 10px; right: 10px; display: flex; gap: 6px; z-index: 50; }
   .btn-ctrl { background: #12122a; border: 2px solid #334; color: #eee; border-radius: 8px;
               width: 38px; height: 38px; font-size: 17px; cursor: pointer; }
@@ -234,10 +251,10 @@ function aAnimationReelle(perso, base) {
 let personnage = "heros";
 
 const stations = [
-  { id: "foule",     nom: "La Foule",     emoji: "🌀", x: 270, y: 711, queue: [] },
-  { id: "police",    nom: "Le Poste",     emoji: "🚓", x: 995, y: 242, queue: [] },
-  { id: "coffre",    nom: "Le Coffre",    emoji: "🔐", x: 710, y: 243, queue: [] },
-  { id: "poursuite", nom: "La Poursuite", emoji: "🚨", x: 480, y: 711, queue: [] },
+  { id: "foule",     nom: "The Crowd",    emoji: "🌀", x: 270, y: 711, queue: [] },
+  { id: "police",    nom: "The Precinct", emoji: "🚓", x: 995, y: 242, queue: [] },
+  { id: "coffre",    nom: "The Vault",    emoji: "🔐", x: 710, y: 243, queue: [] },
+  { id: "poursuite", nom: "The Chase",    emoji: "🚨", x: 480, y: 711, queue: [] },
 ];
 
 function reconstruireStations() {
@@ -731,7 +748,7 @@ let foule = null;
 
 function demarrerFoule() {
   document.getElementById("titreJeu").textContent =
-    `🌀 La Foule — capture les formes de "${verbeCourant.base.toUpperCase()}"`;
+    `🌀 The Crowd — capture les formes de "${verbeCourant.base.toUpperCase()}"`;
   document.getElementById("zoneJeu").innerHTML =
     `<canvas id="foule-canvas" width="440" height="280"></canvas>
      <p class="aide">Flèches/ZQSD pour te déplacer, Entrée au contact d'un mot pour le capturer.</p>`;
@@ -845,7 +862,7 @@ function prochainRolePolice() {
   if (restants.length === 0) { finMiniJeu(); return; }
   const r = restants[0];
   policeAttendu = r.value.toLowerCase();
-  document.getElementById("titreJeu").textContent = `🚓 Le Poste — TO ${verbeCourant.base.toUpperCase()}`;
+  document.getElementById("titreJeu").textContent = `🚓 The Precinct — TO ${verbeCourant.base.toUpperCase()}`;
   const valeursUniquesP = new Set(policeRoles.map(f => f.value.toLowerCase()));
   const decoys = melanger((verbeCourant.decoys[r.role] || []).filter(
     d => !valeursUniquesP.has(d.toLowerCase())
@@ -887,21 +904,41 @@ function demarrerCoffre() {
   prochainRoleCoffre();
 }
 
+// Affiche la saisie en cours sous forme de tirets bas façon terminal rétro (demande explicite
+// 2026-11-24 : "des tirets du bas verts avec le nombre de lettres à taper") -- une lettre par
+// tiret, dans l'ordre tapé, sans validation (ce n'est pas un mot masqué type pendu, juste
+// l'écho visuel de la frappe).
+function _affichageCoffre(saisie) {
+  const cible = coffreAttendu.length;
+  const lettres = saisie.toUpperCase().replace(/[^A-Z]/g, "").slice(0, cible).padEnd(cible, "_");
+  return `>[ ${lettres.split("").join(" ")} ]`;
+}
+
 function prochainRoleCoffre() {
   const restants = coffreRoles.filter(f => !coffreRolesFaits.has(f.role));
   if (restants.length === 0) { finMiniJeu(); return; }
   const r = restants[0];
   coffreAttendu = r.value.toLowerCase();
-  document.getElementById("titreJeu").textContent = `🔐 Le Coffre — TO ${verbeCourant.base.toUpperCase()}`;
+  document.getElementById("titreJeu").textContent = `🔐 The Vault — TO ${verbeCourant.base.toUpperCase()}`;
+  const idTerminal = `${10 + Math.floor(Math.random() * 89)}-${100 + Math.floor(Math.random() * 899)}`;
   document.getElementById("zoneJeu").innerHTML =
-    `<p class="consigne">Code attendu : <b>${r.label.toUpperCase()}</b></p>
-     <input type="text" id="codeCoffre" autocomplete="off" placeholder="Tape le code...">
-     <button class="bouton" onclick="validerCoffre()">🔓 Déverrouiller</button>`;
+    `<div class="coffre-cadre"><div class="coffre-ecran"><div class="coffre-texte">
+       <div class="coffre-ligne">&gt;ENTER CODE: ${r.label.toUpperCase()}</div>
+       <div class="coffre-ligne coffre-code" id="coffreAffichage">${_affichageCoffre("")}</div>
+       <div class="coffre-ligne coffre-statut">ACCESS TERMINAL: ${idTerminal}</div>
+       <div class="coffre-ligne">SYSTEM STATUS: ONLINE</div>
+     </div>
+     <input type="text" id="codeCoffre" class="coffre-saisie" autocomplete="off"
+            autocapitalize="off" spellcheck="false"></div></div>
+     <button class="bouton" onclick="validerCoffre()">🔓 UNLOCK</button>`;
   document.getElementById("feedbackJeu").textContent = "";
   setTimeout(() => {
     const inp = document.getElementById("codeCoffre");
     if (inp) {
       inp.focus();
+      inp.addEventListener("input", () => {
+        document.getElementById("coffreAffichage").textContent = _affichageCoffre(inp.value);
+      });
       inp.addEventListener("keydown", e => { if (e.key === "Enter") validerCoffre(); });
     }
   }, 30);
@@ -942,7 +979,7 @@ const POURSUITE_SEUIL_SAUT = 26; // hauteur au-dessus du sol = considéré comme
 
 function demarrerPoursuite() {
   document.getElementById("titreJeu").textContent =
-    `🚨 La Poursuite — attrape les formes de "${verbeCourant.base.toUpperCase()}"`;
+    `🚨 The Chase — attrape les formes de "${verbeCourant.base.toUpperCase()}"`;
   document.getElementById("zoneJeu").innerHTML =
     `<canvas id="poursuite-canvas" width="${POURSUITE_LARGEUR}" height="${POURSUITE_HAUTEUR}"></canvas>
      <p class="aide">Haut/Espace/Z pour sauter (esquiver) — reste au sol pour attraper la bonne forme, mais gare aux pièges !</p>`;

@@ -10,5 +10,8 @@ Générés par IA par l'auteur du projet (2026-11-22), remplace l'ancien décor 
 ## Véhicules (voitures, motos, police)
 Planche de sprites fournie par l'auteur du projet (2026-11-23).
 
-## Portraits "Le Poste" (mini-jeu mugshots)
+## Portraits "The Precinct" (mini-jeu mugshots)
 Fournis par l'auteur du projet (2026-11-24).
+
+## Terminal "The Vault" (Bank.jpg)
+Fourni par l'auteur du projet (2026-11-24).
