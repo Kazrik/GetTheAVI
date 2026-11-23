@@ -354,8 +354,8 @@ let derniereHorizontale = true; // dernier axe de déplacement REEL (pas la touc
 // ou moto", vitesses différenciées pietons/voitures/motos demande du 2026-11-23). Un seul
 // exemplaire de chaque, repris sur un point de route proche du spawn.
 const VEHICULES = [
-  { id: "voiture", nom: "🚗 Voiture", x: 650, y: 490, vitesse: 5 },
-  { id: "moto",    nom: "🏍️ Moto",    x: 550, y: 490, vitesse: 6.5 },
+  { id: "voiture", nom: "🚗 Voiture", x: 650, y: 490, vitesse: 5, rayon: 16 },
+  { id: "moto",    nom: "🏍️ Moto",    x: 550, y: 490, vitesse: 6.5, rayon: 10 },
 ];
 const RAYON_VEHICULE = 26;
 
@@ -376,28 +376,81 @@ const TAILLE_VEHICULE = {
 // = true) quand on va vers la DROITE, et le laisser tel quel vers la gauche -- logique inversée
 // par rapport au héros, qui lui fait face à droite nativement.
 
-// Véhicule de police qui patrouille (demande explicite 2026-11-23 : "devrait faire un
-// circuit"), boucle rectangulaire sur 4 points de route confirmés praticables -- purement
-// décoratif/ambiance pour l'instant, aucune interaction avec le joueur.
-const CIRCUIT_POLICE = [
-  { x: 140, y: 245 }, { x: 830, y: 245 }, { x: 830, y: 490 }, { x: 140, y: 490 },
+// Véhicule de police qui patrouille (demande explicite 2026-11-23/24). Plusieurs circuits
+// rectangulaires possibles (4 points de route confirmés praticables chacun), tiré au sort à
+// chaque partie -- "circuits aléatoires" -- plutôt qu'un seul trajet toujours identique.
+const CIRCUITS_POLICE = [
+  [{ x: 140, y: 245 }, { x: 830, y: 245 }, { x: 830, y: 490 }, { x: 140, y: 490 }],   // haut
+  [{ x: 150, y: 490 }, { x: 830, y: 490 }, { x: 830, y: 740 }, { x: 150, y: 740 }],   // bas
+  [{ x: 150, y: 245 }, { x: 830, y: 245 }, { x: 830, y: 740 }, { x: 150, y: 740 }],   // grand tour
 ];
+
+// Détection : la police ne "voit" le joueur que s'il est globalement DEVANT elle (dans son
+// sens de marche, pas derrière ni de l'autre côté de la rue) et à COURTE distance -- un bloc
+// de rue faisant ~290px sur cette carte, on considère "court" environ un demi-bloc (150px),
+// un peu plus en difficile. Repéré = perd des gains en continu tant qu'elle le voit ; oublié
+// au bout de 5s sans contact visuel (possibilité de la semer en sortant de son couloir/sa
+// portée) ; percutée = pénalité ponctuelle en plus (demande explicite 2026-11-24).
+const COULOIR_DETECTION = 36;
+const DISTANCE_PERCUSSION = 22;
+const DRAIN_REPERE = 1; // points perdus par tick de drain pendant qu'on est repéré
+const PENALITE_PERCUSSION = 10;
+const OUBLI_MS = 5000;
+
 const POLICE = {
-  x: CIRCUIT_POLICE[0].x, y: CIRCUIT_POLICE[0].y, cible: 1, vitesse: 2.2,
+  x: 0, y: 0, cible: 1, vitesse: 1.3,
   horizontale: true, dx: 1, dy: 0,
+  circuit: CIRCUITS_POLICE[0], enAlerte: false, dernierVu: 0, dernierDrain: 0, dernierContact: 0,
 };
+function _placerPolice() {
+  POLICE.circuit = CIRCUITS_POLICE[Math.floor(Math.random() * CIRCUITS_POLICE.length)];
+  POLICE.x = POLICE.circuit[0].x; POLICE.y = POLICE.circuit[0].y; POLICE.cible = 1;
+  POLICE.enAlerte = false;
+}
 function _majPolice() {
-  const but = CIRCUIT_POLICE[POLICE.cible];
+  const but = POLICE.circuit[POLICE.cible];
   const ddx = but.x - POLICE.x, ddy = but.y - POLICE.y;
   const dist = Math.hypot(ddx, ddy);
   if (dist < POLICE.vitesse) {
     POLICE.x = but.x; POLICE.y = but.y;
-    POLICE.cible = (POLICE.cible + 1) % CIRCUIT_POLICE.length;
+    POLICE.cible = (POLICE.cible + 1) % POLICE.circuit.length;
   } else {
     POLICE.x += (ddx / dist) * POLICE.vitesse;
     POLICE.y += (ddy / dist) * POLICE.vitesse;
     POLICE.horizontale = Math.abs(ddx) >= Math.abs(ddy);
     POLICE.dx = ddx; POLICE.dy = ddy;
+  }
+
+  const distanceDetection = 150 + (difficulte === "difficile" ? 30 : 0);
+  const jdx = joueur.x - POLICE.x, jdy = joueur.y - POLICE.y;
+  const devant = POLICE.horizontale
+    ? (POLICE.dx >= 0 ? jdx > 0 : jdx < 0) && Math.abs(jdy) < COULOIR_DETECTION
+    : (POLICE.dy >= 0 ? jdy > 0 : jdy < 0) && Math.abs(jdx) < COULOIR_DETECTION;
+  const vu = devant && Math.hypot(jdx, jdy) <= distanceDetection;
+  const maintenant = Date.now();
+
+  if (vu) {
+    if (!POLICE.enAlerte) {
+      POLICE.enAlerte = true;
+      document.getElementById("feedbackJeu").innerHTML = '<span class="ko">🚨 Repéré par la police !</span>';
+    }
+    POLICE.dernierVu = maintenant;
+    const intervalle = difficulte === "difficile" ? 350 : 500;
+    if (maintenant - POLICE.dernierDrain > intervalle) {
+      score = Math.max(0, score - DRAIN_REPERE);
+      majHud();
+      POLICE.dernierDrain = maintenant;
+    }
+  } else if (POLICE.enAlerte && maintenant - POLICE.dernierVu > OUBLI_MS) {
+    POLICE.enAlerte = false;
+    document.getElementById("feedbackJeu").innerHTML = '<span class="ok">😮‍💨 Semée !</span>';
+  }
+
+  if (Math.hypot(jdx, jdy) <= DISTANCE_PERCUSSION && maintenant - POLICE.dernierContact > 1000) {
+    score = Math.max(0, score - PENALITE_PERCUSSION);
+    majHud();
+    POLICE.dernierContact = maintenant;
+    document.getElementById("feedbackJeu").innerHTML = `<span class="ko">💥 Percuté par la police ! -${PENALITE_PERCUSSION}</span>`;
   }
 }
 
@@ -515,10 +568,24 @@ function _decoderMasqueRoute(b64) {
   return bits;
 }
 const MASQUE_ROUTE = _decoderMasqueRoute(ROUTE_B64);
-function _franchissable(px, py) {
+function _pointRoute(px, py) {
   if (px < 0 || py < 0 || px >= MAP_LARGEUR || py >= MAP_HAUTEUR) return false;
   const col = Math.floor(px / ROUTE_CELL), ligne = Math.floor(py / ROUTE_CELL);
   return MASQUE_ROUTE[ligne * ROUTE_COLS + col] === 1;
+}
+// `rayon` = tolérance de passage selon le gabarit (piéton 0, moto, voiture...) -- un petit
+// obstacle isolé sur le bord de la route (lampadaire, banc, borne) ne doit pas stopper net un
+// véhicule qui, dans la réalité, passerait simplement à côté (signalé 2026-11-24 : "ça bloque
+// encore à plusieurs endroits, en particulier avec le gabarit de la voiture"). On accepte le
+// passage si le point lui-même OU un point à `rayon` autour est praticable.
+const _DECALAGES_8 = [[1,0],[-1,0],[0,1],[0,-1],[0.7,0.7],[-0.7,0.7],[0.7,-0.7],[-0.7,-0.7]];
+function _franchissable(px, py, rayon = 0) {
+  if (_pointRoute(px, py)) return true;
+  if (rayon <= 0) return false;
+  for (const [dx, dy] of _DECALAGES_8) {
+    if (_pointRoute(px + dx * rayon, py + dy * rayon)) return true;
+  }
+  return false;
 }
 
 // Caméra : suit le héros, bornée pour ne jamais montrer en dehors de l'image de fond.
@@ -577,13 +644,22 @@ function dessinerMap() {
   const px = POLICE.x - camera.x, py = POLICE.y - camera.y;
   const poseP = POLICE.horizontale ? "police_cote" : "police_haut";
   const hP = POLICE.horizontale ? TAILLE_VEHICULE.voiture.cote : TAILLE_VEHICULE.voiture.haut;
+  if (POLICE.enAlerte) {
+    ctx.save();
+    ctx.strokeStyle = (Math.floor(_tempsAnim / 10) % 2 === 0) ? "#ff2d2d" : "#ffd166";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(px, py, 30, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
   ctx.save();
   if (!POLICE.horizontale && POLICE.dy > 0) { ctx.translate(px, py); ctx.scale(1, -1); ctx.translate(-px, -py); }
   dessinerPersonnage(ctx, px, py, "pnj", poseP, POLICE.horizontale && POLICE.dx > 0, hP);
   ctx.restore();
   ctx.font = "16px sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("🚓", px, py - 24);
+  ctx.fillText(POLICE.enAlerte ? "🚨" : "🚓", px, py - 24);
 
   const jx = joueur.x - camera.x, jy = joueur.y - camera.y;
   const enMouvementMap = touches.has("arrowleft") || touches.has("q") || touches.has("arrowright") ||
@@ -619,7 +695,8 @@ function dessinerMap() {
   const prox = stationProche();
   const vProx = vehiculeProche();
   const info = document.getElementById("info-action");
-  if (joueur.vehicule) info.textContent = "⌨️ V pour descendre";
+  if (POLICE.enAlerte) info.textContent = "🚨 Repéré ! Éloigne-toi de la police pour la semer.";
+  else if (joueur.vehicule) info.textContent = "⌨️ V pour descendre";
   else if (prox && prox.queue.length) info.textContent = `⏎ Entrée pour entrer dans « ${prox.nom} »`;
   else if (prox) info.textContent = `✅ ${prox.nom} — terminé`;
   else if (vProx) info.textContent = `⌨️ V pour monter sur : ${vProx.nom}`;
@@ -1168,15 +1245,16 @@ function boucle() {
     // glisse le long d'un mur plutôt que de se bloquer net en diagonale).
     const vehiculeActif = joueur.vehicule && VEHICULES.find(v => v.id === joueur.vehicule);
     const vitesse = vehiculeActif ? vehiculeActif.vitesse : VITESSE;
+    const rayonPassage = vehiculeActif ? vehiculeActif.rayon : 0;
     if (dx) {
       const nx = joueur.x + (dx / norme) * vitesse;
-      if (_franchissable(nx, joueur.y)) joueur.x = nx;
+      if (_franchissable(nx, joueur.y, rayonPassage)) joueur.x = nx;
       faceGaucheMap = dx < 0;
       derniereHorizontale = true;
     }
     if (dy) {
       const ny = joueur.y + (dy / norme) * vitesse;
-      if (_franchissable(joueur.x, ny)) joueur.y = ny;
+      if (_franchissable(joueur.x, ny, rayonPassage)) joueur.y = ny;
       faceBasMap = dy > 0;
       if (!dx) derniereHorizontale = false;
     }
@@ -1228,6 +1306,7 @@ function reinitialiserPartie() {
   tempsFinal = null;
   VEHICULES[0].x = 650; VEHICULES[0].y = 490;
   VEHICULES[1].x = 550; VEHICULES[1].y = 490;
+  _placerPolice();
   reconstruireStations();
   document.getElementById("overlay").style.display = "none";
   mapActive = true;
@@ -1388,6 +1467,7 @@ function choisirDifficulte(d) {
   mapActive = true;
   tempsDebut = Date.now();
   tempsFinal = null;
+  _placerPolice();
 }
 
 function afficherChoixDifficulte() {
