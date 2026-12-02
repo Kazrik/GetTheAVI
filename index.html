@@ -403,10 +403,18 @@ let derniereHorizontale = true; // dernier axe de déplacement REEL (pas la touc
 // ou moto", vitesses différenciées pietons/voitures/motos demande du 2026-11-23). Un seul
 // exemplaire de chaque, repris sur un point de route proche du spawn.
 const VEHICULES = [
-  { id: "voiture", nom: "🚗 Voiture", x: 650, y: 490, vitesse: 5, rayon: 16 },
-  { id: "moto",    nom: "🏍️ Moto",    x: 550, y: 490, vitesse: 6.5, rayon: 10 },
+  { id: "voiture", nom: "🚗 Voiture", x: 650, y: 490, vitesse: 5, rayon: 16, versGauche: false },
+  { id: "moto",    nom: "🏍️ Moto",    x: 550, y: 490, vitesse: 6.5, rayon: 10, versGauche: false },
 ];
 const RAYON_VEHICULE = 26;
+// Sens dans lequel chaque sprite "vue côté" est dessiné nativement : la voiture (et la police)
+// regarde à GAUCHE, mais la moto (avec ou sans pilote) regarde à DROITE. Traiter la moto comme
+// la voiture la faisait rouler en marche arrière dans les deux sens (signalé 2026-12-02 : "on
+// avait dit toujours vers l'avant").
+// La moto garée (sprite "moto_vide", sans pilote) regarde aussi à DROITE.
+const NATIF_GAUCHE = { voiture: true, moto: false, moto_vide: false };
+// Faut-il retourner le sprite pour qu'il regarde du bon côté ?
+function _retournerVehicule(sprite, versGauche) { return versGauche !== NATIF_GAUCHE[sprite]; }
 
 // Tailles de rendu par véhicule/vue (hauteur passée à dessinerPersonnage). Les sprites "vue du
 // dessus" sont des images hautes et étroites où la hauteur EST la longueur du véhicule, alors
@@ -419,11 +427,8 @@ const TAILLE_VEHICULE = {
   moto:    { cote: 32, haut: 37 },
 };
 
-// Tous les sprites véhicule (voiture/moto/police) de la planche fournie font nativement face à
-// GAUCHE -- l'inverse du héros (face à droite par défaut). Sans correction la voiture semblait
-// "rouler en marche arrière" (signalé 2026-11-23) : il faut donc retourner le sprite (faceGauche
-// = true) quand on va vers la DROITE, et le laisser tel quel vers la gauche -- logique inversée
-// par rapport au héros, qui lui fait face à droite nativement.
+// Orientation native des sprites "vue côté" : voiture et police regardent à GAUCHE, motos à
+// DROITE -- voir NATIF_GAUCHE / _retournerVehicule plus bas.
 
 // Véhicule de police qui patrouille (demande explicite 2026-11-23/24). Plusieurs circuits
 // rectangulaires possibles (4 points de route confirmés praticables chacun), tiré au sort à
@@ -522,12 +527,10 @@ document.addEventListener("keydown", e => {
   if (k === "v" && mapActive) {
     if (joueur.vehicule) {
       // Descend : le véhicule reste garé là où le joueur s'arrête.
-      const v = VEHICULES.find(v => v.id === joueur.vehicule);
-      v.x = joueur.x; v.y = joueur.y;
-      joueur.vehicule = null;
+      descendreVehicule();
     } else {
       const v = vehiculeProche();
-      if (v) { joueur.vehicule = v.id; derniereHorizontale = true; } // on démarre vu de côté,
+      if (v) { joueur.vehicule = v.id; derniereHorizontale = true; faceGaucheMap = v.versGauche; } // on démarre vu de côté,
       // jamais vu du dessus "sans raison" juste parce que la dernière marche à pied était
       // verticale (signalé 2026-11-23)
     }
@@ -535,11 +538,26 @@ document.addEventListener("keydown", e => {
 });
 document.addEventListener("keyup", e => touches.delete(e.key.toLowerCase()));
 
+// Descend du véhicule : il reste garé là (dans son sens actuel) et le piéton est remis sur la
+// chaussée la plus proche -- la tolérance de gabarit des véhicules leur permet de frôler le
+// trottoir, où un piéton serait bloqué.
+function descendreVehicule() {
+  const v = VEHICULES.find(v => v.id === joueur.vehicule);
+  if (!v) return;
+  v.x = joueur.x; v.y = joueur.y; v.versGauche = faceGaucheMap;
+  joueur.vehicule = null;
+  const p = _pointRouteProche(joueur.x, joueur.y);
+  joueur.x = p.x; joueur.y = p.y;
+}
+
 function stationProche() {
   // Détection par distance au point de porte (image de fond fixe, pas de grille de tuiles).
   for (const s of stations) {
-    const d = Math.hypot(joueur.x - s.x, joueur.y - s.y);
-    if (d <= RAYON_STATION) return s;
+    // Zone rectangulaire devant la porte (largeur d'une façade, profondeur d'une demi-chaussée)
+    // plutôt qu'un petit cercle : garé en face de l'immeuble, on doit pouvoir entrer (signalé
+    // 2026-12-02). Les portes sont au bord du trottoir, la zone s'étend côté route.
+    if (Math.abs(joueur.x - s.x) <= ZONE_PORTE.largeur &&
+        Math.abs(joueur.y - s.y) <= ZONE_PORTE.profondeur) return s;
   }
   return null;
 }
@@ -548,6 +566,7 @@ function tenterEntrer() {
   if (partieTerminee) return;
   const s = stationProche();
   if (!s || s.queue.length === 0) return;
+  if (joueur.vehicule) descendreVehicule(); // on se gare devant et on entre
   verbeCourant = s.queue.shift();
   mapActive = false;
   miniJeuActif = s.id;
@@ -607,9 +626,9 @@ const MAP_LARGEUR = 1220, MAP_HAUTEUR = 768;
 
 // Masque de route : grille grossière (cases de 8px) encodée en 1 bit/case, empaquetée en
 // base64 -- générée une fois par analyse de couleur + composante connexe sur l'image de fond
-// (voir assets_verbquest/_masque_route.npy pour la méthode). 185x118 cases.
+// (méthode reproductible : outils/generer_masque_route.py --ecrire). 153x96 cases.
 const ROUTE_COLS = 153, ROUTE_LIGNES = 96, ROUTE_CELL = 8;
-const ROUTE_B64 = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf//n4+f8AAAAAAAAAAAAAAAAAD///////AAAAAAAAAAAAAAAAAAf//////4AAAAAAAAAAAAAAAAAD///////gAAAAAAAAAAAAAAAAAf//////8AAAAAAAAAAAAAAAAAD///////gAAAAAAAAAAAAAAAAAfwf/P/P8AAAAAAAAAAAAAAAAAD8A8APg/gAAAAAAAAAAAAAAAAAfgHAB8H8AAAAAAAAAAAAAAAAAD8A4AOA/gAAAAAAAAAAAAAAAAAfgBwBgH8AAAAAAAAAAAAAAAAAD8AGAMAfgAAAAAAAAAAAAAAAAAfgAAAAB8AAAAAAAAAAAAAAAAAD8AAAAAPgAAAAAAAAAAAAAAAAAfgAAAAB8AAAAAAAAAAAAAAAAAD+AAAAA/gAAAAAAAAAAAAAAAAAfwAAAAH8AAAAAAAAAAAAAAAAAD+AAAAA/wAAAAAAAAAAAAAAAAAfgAAAAH+AAAAAAAAAAAAAAAAAD8AAAAA/gAAAAAAAAAAAAAAAAAfgAAAAH8AAAAAAAAAAAAAAAAAH8AAAAA/wAAAAAAAAAAAAAAAAAfgAAAAH+AAAAAAAABAAAAAAAAD8AAAAA/wAAAAAAAAcAAAAAAAAfgAAAAH+AAAAAAAAHgD/wAAAAD8AAAAA/wAAAAAAAA8A/+AAAAA/+AAAAH+AAAAAgAAAAH/wAAAAH/wAAAB/wAAfAf4AH+D/+AAAAB/8GwP0f4AAD//////////////////////HAAA/////////////////////48AAD/////////////////////HwAAf/////////////////////+AAD//////////8/+f////////wAAf///AYX//H/D/h/+P/////+AAD/8D4CAf/4f4Dwf/x///8AfwAAf/AfgAA//j/AcD//APH/AB+AAD/8DgAAH/8/8Dhz8AAAf4ADwAAf/gcAAA/gf/AcAfgAAD+AAeAAD/gD8ABH8CfgDgD8AAB/wABgAAf4AHgAA/gD8AeAfgAAD+AAAAAD+AAEAAGAAfgHwD8AAAf4AAAAAfwAAgAAQAD8AfgfwAAD/AAAAAD+AAEAAAAA/gD4D8AAAfxgAAAAfwAAgAAAAH8AfAfgAAB/fwAAAD+AAEAAAAAfgDAD8AAAP//wAAAfwABgAAAAT8AAAfwAAB//+AAAD+AAMAAAAAfgAAD+AAAP//wAAAfwADAAAAAD8AAAfwAAB//+AAAD+EAYAAAAAfgAAD8AAAPwAAAAAf4/iAAAAAD8AAB/gAAD4AAAAAD/+fwAAAAAf4AAD+AAAfAAAAAB//j+AAAAAD8AAAfwAAD4AAAAAP/4cwAAAAAfwAAD8AAAfAAAAAAfwDgGAAAOf/AAAfgAAB4AAAAAD8AcAQAABz/8AAP8AAAPAAAAAAfgHwDgAAeH/gAB/gAAB8AAAAAD////////8/////+AAAfgAAAAAf//////////////////8AAAAAD///////////////////gAAAAAf//////////////////8AAAAAD///////////////////gAAAAAf/w//D+H4/////////wcAAAAAD8YHgAAAAB//8QP/AAQDwAAAAAfiAcAAAAAD+AwA/4AAAeAAAAAD8QDgAAAAAfgHAD+AAAD98AAAAfmAcAAAAAD8D/gfwAAA//gAAAD8QD8AAAAAfw/+D+AAAH/8AAAAfDAfgAAAAD8H/wfgAAD//gAAAH4YB+AAAAAfgfxH8AAAf/8AAAA/DAPwAAAAD8B/A/gAAD//gAAAD4QA+IAAAAfwH4D8AAAYP8AAAAfAAHhAAAAD+AJAfgAADB/gAAAD4AA8AAAAAfgAAD8AAA+f8AAAAfAADAAAAAD8AAAfgAAGeP/AAAD4AAAAAAAAfgAAD8AAAzw/gAAAfAAAAAAAAH8AAAfgAADMH4AAAD4AAAAAAAA/gAAD8AAAYD/CAAAfAAAAAAAAH8AAAfgAAAAfgQAAD4AAAAAAAAfwAAD8AAAAD8fAAAfgAAAAAAAD+AAAfgAAAAfjwAAD8AAAAAAAA/4AAD8AEAAD/4AAAfgAAAAAAAD/gAAfgAgAAf/AAAH+AAAAAAAAf4AAD8AOAAD//ABg/gAAAAAAAD8AAAfgDwAEf88AMH8AAAAAAAA/gAAD8BzHjj/mAD4fBiAAAAAAP/AAAfgOAAQf8gAfD4H/AACAAx/8AAf8BwAAD+EAH8fA/////////gAH/gPgAA/wAA/zwP////////8AD/+BwYAH+AAB+eH/////////45//8P/+D/wAAP+////////////////////+AAAfgf/////////////8f////wAAB8AP/4HwP/4D/////j////+AAAAAAAAAAAAAAAAAAAAAAAAAAA";
+const ROUTE_B64 = "AAAAAAAAAAAAAAAAH8AAAAAAAAAAAAAAAAAAAAAAAA/wAAAAAAAAAAAAAAAAAAAAAAAH///////gAAAAAAAAAAAAAAAAA///////8AAAAAAAAAAAAAAAAAH///////gAAAAAAAAAAAAAAAAA///4D//+AAAAAAAAAAAAAAAAAH/+AAf//wAAAAAAAAAAAAAAAAA/wAADgP+AAAAAAAAAAAAAAAAAH8AAAcB/AAAAAAAAAAAAAAAAAA/gAADgP4AAAAAAAAAAAAAAAAAH8AAAAB/AAAAAAAAAAAAAAAAAA/gAAAAP4AAAAAAAAAAAAAAAAAD8AAAAAfAAAAAAAAAAAAAAAAAAfgAAAAD4AAAAAAAAAAAAAAAAAD8AAAAAfAAAAAAAAAAAAAAAAAAfgAAAAD8AAAAAAAAAAAAAAAAAD8AAAAAfgAAAAAAAAAAAAAAAAA/gAAAAD8AAAAAAAAAAAAAAAAAH8AAAAAfgAAAAAAAAAAAAAAAAA/gAAAAD8AAAAAAAAAAAAAAAAAH8AAAAAfgAAAAAAAAAAAAAAAAA/gAAAAD8AAAAAAAAAAAAAAAAAH8AAAAAfgAAAAAAAAAAAAAAAAA/gAAAAD8AAAAAAAAAAAAAAAAAH8AAAAB/gAAAAAAAAAAf8AAAAA/gAAAAP8AAAAAAAAAAH/gAAAAH8AAAAB/gAAAAAAAAAA/8AAAAA/gAAAAP8AAAAAAAAAAH/wAAAAH8AAAAB/gAAAAAAAAA///AA/gP//wAAAP+AAAD/////////////////////wAAAf////////////////////+AAAD//////////////////////gAAf/////////////////////8AAD//////////////////////gAAf4AA///////AAA/wH/////8AAD/AAAAAAAD/4AAH+AAA/8APgAAf4AAAAAAAP/AAA/wAAH/gB8AAD/AAAAAAAB/wAAH+AAA/8APgAAf4AAAAAAAH+AAA/wAAH/gBwAAD/AAAAAAAA/wAAH+AAA/8AAAAAf4AAAAAAAH+AAA/wAAH/gAAAAD4AAAAAAAA/wAAH+AAA/8AAAAAfAAAAAAAAH8AAA/wAAH/wAAAAD4AAAAAAAA/gAAH+AAA/+AAAAAfAAAAAAAAD8AAA/wAAA/wAAAAD4AAAAAAAAfgAAH+AAAH+AAAAAfAAAAAAAAD8AAA/wAAA/wAAAAD4AAAAAAAAfgAAH8AAAH+AAAAAfAAAAAAAAD8AAA/gAAA/wAAAAD4AAAAAAAAfgAAH8AAAP+AAAAAfAAAAAAAAH8AAA/gAAB/AAAAAD4AAAAAAAA/gAAP8AAAP4AAAAAfgAAAAAAAH8AAB/gAAB/AAAAAD8AAAAAAAA/gAAP/AAAPAAAAAAfgAAAAAAAH+AAB/4AAD4AAAAAD8AAAAAAAA/wAAP/AAAfAAAAAAfgAAAAAAf//////4AB/4AAAAAD+AeAAAB////////////AAAAAAf//////////////////8AAAAAD///////////////////gAAAAAf//////////////////8AAAAAD///////////////////gAAAAAf/g/////4P/////////8AAAAAD/4AAAAAAAfwf8H/AAD/gAAAAAf/AAAAAAAD+D/g/4AAf+AAAAAD/4AAAAAAAfwf8H/AAD//4AAAAf/AAAAAAAD+D/g/wAAf//gAAAD4AAAAAAAAfwAAH+AAD//8AAAAfAAAAAAAAH8AAA/wAAAAPgAAAD4AAAAAAAA/gAAH+AAAAB+AAAAfAAAAAAAAH8AAA/wAAAAPwAAAD4AAAAAAAA/gAAH+AAAAB+AAAAfAAAAAAAAH8AAA/wAAAAPwAAAD4AAAAAAAA/gAAH+AAAAB+AAAAfAAAAAAAAH8AAA/wAAAAPwAAAD4AAAAAAAA/gAAH+AAAAB8AAAAfAAAAAAAAH+AAA/wAAAAHgAAAD4AAAAAAAA/wAAH+AAAAA8AAAAfAAAAAAAAH+AAA/wAAAAHgAAAD4AAAAAAAA/wAAH+AAAAA8AAAAfgAAAAAAAH+AAA/wAAAAHgAAAD8AAAAAAAA/gAAH+AAAAA8AAAAfgAAAAAAAH8AAA/wAAAAHgAAAH8AAAAAAAA/gAAH+AAAAA+AAAA/gAAAAAAAH8AAA/wAAAAHwAAAH8AAAAAAAA/gAAH+AAAAB+AAAAfgAAAAAAAH8AAA/wAAAAPwAAAD8AAAA/gAD/wAAH+AAAAB+AAAAfg////////+AAA/wAAAAPgAAAD//////////wAAH+AAAAB8AAAAf//////////AH//4AAAA/gAAAD////////////////////8AAAAAf///////////////////gAAAAAAAAAAAAAD//////////8AAAAAAAAAAAAAAf//////////wA";
 function _decoderMasqueRoute(b64) {
   const brut = atob(b64);
   const octets = new Uint8Array(brut.length);
@@ -642,6 +661,44 @@ function _franchissable(px, py, rayon = 0) {
   return false;
 }
 
+// Déplacement d'un pas sur un axe avec "glissement" : si le pas est bloqué (bord arrondi d'un
+// virage, coin de trottoir, tronc d'arbre), on essaie le même pas légèrement décalé sur l'autre
+// axe et on y glisse -- sinon le joueur restait coincé dans tous les virages (signalé 2026-12-02).
+const GLISSEMENT_MAX = 12;
+function _avancer(axe, pas, rayon) {
+  const essai = (ox, oy) => _franchissable(joueur.x + ox, joueur.y + oy, rayon);
+  if (axe === "x") {
+    if (essai(pas, 0)) { joueur.x += pas; return; }
+    for (let d = 2; d <= GLISSEMENT_MAX; d += 2) {
+      for (const s of [-d, d]) {
+        if (essai(pas, s)) { joueur.x += pas; joueur.y += Math.sign(s) * Math.min(Math.abs(pas), d); return; }
+      }
+    }
+  } else {
+    if (essai(0, pas)) { joueur.y += pas; return; }
+    for (let d = 2; d <= GLISSEMENT_MAX; d += 2) {
+      for (const s of [-d, d]) {
+        if (essai(s, pas)) { joueur.y += pas; joueur.x += Math.sign(s) * Math.min(Math.abs(pas), d); return; }
+      }
+    }
+  }
+}
+// Point de route (strict, sans tolérance de gabarit) le plus proche -- en descendant d'un
+// véhicule garé contre le trottoir, le piéton se retrouvait hors masque et bloqué net.
+function _pointRouteProche(px, py) {
+  if (_pointRoute(px, py)) return { x: px, y: py };
+  for (let r = ROUTE_CELL / 2; r <= 80; r += ROUTE_CELL / 2) {
+    for (let a = 0; a < 16; a++) {
+      const x = px + Math.cos(a * Math.PI / 8) * r, y = py + Math.sin(a * Math.PI / 8) * r;
+      if (_pointRoute(x, y)) {
+        // centre de la case trouvée, pour ne pas rester à cheval sur un bord
+        return { x: (Math.floor(x / ROUTE_CELL) + 0.5) * ROUTE_CELL, y: (Math.floor(y / ROUTE_CELL) + 0.5) * ROUTE_CELL };
+      }
+    }
+  }
+  return { x: px, y: py };
+}
+
 // Caméra : suit le héros, bornée pour ne jamais montrer en dehors de l'image de fond.
 const camera = { x: 0, y: 0 };
 function _majCamera() {
@@ -649,7 +706,7 @@ function _majCamera() {
   camera.y = Math.max(0, Math.min(MAP_HAUTEUR - canvas.height, joueur.y - canvas.height / 2));
 }
 
-const RAYON_STATION = 28; // distance (px) sous laquelle le héros est "devant" une porte
+const ZONE_PORTE = { largeur: 50, profondeur: 48 }; // demi-dimensions (px) de la zone "devant la porte"
 
 function dessinerStation(c, s) {
   const fait = s.queue.length === 0;
@@ -690,8 +747,10 @@ function dessinerMap() {
     if (v.id === joueur.vehicule) return;
     const vx = v.x - camera.x, vy = v.y - camera.y;
     const h = TAILLE_VEHICULE[v.id].cote;
-    if (v.id === "moto") dessinerPersonnage(ctx, vx, vy, "pnj", "moto_vide", false, h);
-    else dessinerPersonnage(ctx, vx, vy, `vehicule_${personnage}`, "voiture_cote", false, h);
+    // Garé dans le sens où on l'a laissé.
+    const flip = _retournerVehicule(v.id === "moto" ? "moto_vide" : v.id, v.versGauche);
+    if (v.id === "moto") dessinerPersonnage(ctx, vx, vy, "pnj", "moto_vide", flip, h);
+    else dessinerPersonnage(ctx, vx, vy, `vehicule_${personnage}`, "voiture_cote", flip, h);
   });
 
   // Police en patrouille.
@@ -736,7 +795,8 @@ function dessinerMap() {
     if (!horizontal && faceBasMap && joueur.vehicule === "voiture") {
       ctx.translate(jx, jy); ctx.scale(1, -1); ctx.translate(-jx, -jy);
     }
-    dessine = dessinerPersonnage(ctx, jx, jy, `vehicule_${personnage}`, pose, horizontal && !faceGaucheMap, h);
+    dessine = dessinerPersonnage(ctx, jx, jy, `vehicule_${personnage}`, pose,
+      horizontal && _retournerVehicule(joueur.vehicule, faceGaucheMap), h);
     ctx.restore();
   } else {
     const poseMap = enMouvementMap ? poseAnimee(personnage, "marche", 0) : "repos";
@@ -757,8 +817,8 @@ function dessinerMap() {
   const vProx = vehiculeProche();
   const info = document.getElementById("info-action");
   if (POLICE.enAlerte) info.textContent = "🚨 Repéré ! Éloigne-toi de la police pour la semer.";
-  else if (joueur.vehicule) info.textContent = "⌨️ V pour descendre";
   else if (prox && prox.queue.length) info.textContent = `⏎ Entrée pour entrer dans « ${prox.nom} »`;
+  else if (joueur.vehicule) info.textContent = "⌨️ V pour descendre";
   else if (prox) info.textContent = `✅ ${prox.nom} — terminé`;
   else if (vProx) info.textContent = `⌨️ V pour monter sur : ${vProx.nom}`;
   else info.textContent = "";
@@ -1405,14 +1465,12 @@ function boucle() {
     const vitesse = vehiculeActif ? vehiculeActif.vitesse : VITESSE;
     const rayonPassage = vehiculeActif ? vehiculeActif.rayon : 0;
     if (dx) {
-      const nx = joueur.x + (dx / norme) * vitesse;
-      if (_franchissable(nx, joueur.y, rayonPassage)) joueur.x = nx;
+      _avancer("x", (dx / norme) * vitesse, rayonPassage);
       faceGaucheMap = dx < 0;
       derniereHorizontale = true;
     }
     if (dy) {
-      const ny = joueur.y + (dy / norme) * vitesse;
-      if (_franchissable(joueur.x, ny, rayonPassage)) joueur.y = ny;
+      _avancer("y", (dy / norme) * vitesse, rayonPassage);
       faceBasMap = dy > 0;
       if (!dx) derniereHorizontale = false;
     }
@@ -1463,8 +1521,8 @@ function reinitialiserPartie() {
   joueur.vehicule = null;
   tempsDebut = Date.now();
   tempsFinal = null;
-  VEHICULES[0].x = 650; VEHICULES[0].y = 490;
-  VEHICULES[1].x = 550; VEHICULES[1].y = 490;
+  VEHICULES[0].x = 650; VEHICULES[0].y = 490; VEHICULES[0].versGauche = false;
+  VEHICULES[1].x = 550; VEHICULES[1].y = 490; VEHICULES[1].versGauche = false;
   _placerPolice();
   reconstruireStations();
   document.getElementById("overlay").style.display = "none";
