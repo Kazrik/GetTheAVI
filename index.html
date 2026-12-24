@@ -137,6 +137,26 @@ const _paramsURL = new URLSearchParams(location.search);
 let VERBES = VERBES_DEMO;
 let _modeDemo = true;
 const _vParam = _paramsURL.get("v");
+// Lien court (2026-12-24) : `l` = bases verbales séparées par des virgules ; formes et pièges
+// sont lus dans verbes_vi.json (dictionnaire exporté par Evaluator dans ce dépôt). L'ancien
+// format `v` (toutes les données dans le lien) dépassait la capacité d'un QR code dès ~20 verbes.
+// Requête synchrone volontaire : tout le reste du script (N_TOTAL, LISTE_ID, lieux) dépend de
+// VERBES dès le chargement. Une base absente du dictionnaire est ignorée.
+const _lParam = _paramsURL.get("l");
+if (_lParam && !_vParam) {
+  try {
+    const xhr = new XMLHttpRequest();
+    xhr.open("GET", "verbes_vi.json", false);
+    xhr.send();
+    if (xhr.status === 200) {
+      const dico = JSON.parse(xhr.responseText);
+      const trouves = _lParam.split(",").map(b => dico[b.trim().toLowerCase()]).filter(Boolean);
+      if (trouves.length) { VERBES = trouves; _modeDemo = false; }
+    }
+  } catch (e) {
+    console.error("Dictionnaire de verbes indisponible, bascule sur la démo :", e);
+  }
+}
 if (_vParam) {
   try {
     VERBES = _b64UrlToJson(_vParam);

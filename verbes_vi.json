@@ -1,0 +1,3443 @@
+{
+ "be": {
+  "base": "Be",
+  "decoys": {
+   "base": [
+    "Beat",
+    "Do",
+    "Bet",
+    "Beg",
+    "Sit",
+    "Bear"
+   ],
+   "participe": [
+    "Done",
+    "Eaten",
+    "Lent",
+    "Risen",
+    "Gone",
+    "Beaten"
+   ],
+   "preterit": [
+    "Replied",
+    "Offered",
+    "Relaxed",
+    "Delivered",
+    "Showed",
+    "Allowed"
+   ]
+  },
+  "participe": "Been",
+  "preterit": "Was / were"
+ },
+ "bear": {
+  "base": "Bear",
+  "decoys": {
+   "base": [
+    "Park",
+    "Beg",
+    "Learn",
+    "Leave",
+    "Teach",
+    "Warn"
+   ],
+   "participe": [
+    "Paid",
+    "Been",
+    "Worn",
+    "Cost",
+    "Lost",
+    "Quit"
+   ],
+   "preterit": [
+    "Shot",
+    "Lost",
+    "Grew",
+    "Snored",
+    "Made",
+    "Drew"
+   ]
+  },
+  "participe": "Born",
+  "preterit": "Bore"
+ },
+ "beat": {
+  "base": "Beat",
+  "decoys": {
+   "base": [
+    "Hate",
+    "Earn",
+    "Wear",
+    "Hear",
+    "Beg",
+    "Bet"
+   ],
+   "participe": [
+    "Spoken",
+    "Learnt",
+    "Bitten",
+    "Eaten",
+    "Hated",
+    "Created"
+   ],
+   "preterit": [
+    "Came",
+    "Heard",
+    "Cost",
+    "Ate",
+    "Quit",
+    "Began"
+   ]
+  },
+  "participe": "Beaten",
+  "preterit": "Beat"
+ },
+ "become": {
+  "base": "Become",
+  "decoys": {
+   "base": [
+    "Confess",
+    "Complain",
+    "Forbid",
+    "Choose",
+    "Count",
+    "Compare"
+   ],
+   "participe": [
+    "Begun",
+    "Bought",
+    "Beaten",
+    "Compared",
+    "Smelt",
+    "Scolded"
+   ],
+   "preterit": [
+    "Spread",
+    "Behaved",
+    "Taught",
+    "Caught",
+    "Damaged",
+    "Called"
+   ]
+  },
+  "participe": "Become",
+  "preterit": "Became"
+ },
+ "begin": {
+  "base": "Begin",
+  "decoys": {
+   "base": [
+    "Bear",
+    "Become",
+    "Ring",
+    "Burst",
+    "Wink",
+    "Find"
+   ],
+   "participe": [
+    "Become",
+    "Built",
+    "Spent",
+    "Beaten",
+    "Found",
+    "Swung"
+   ],
+   "preterit": [
+    "Burnt",
+    "Became",
+    "Danced",
+    "Obeyed",
+    "Gave",
+    "Rang"
+   ]
+  },
+  "participe": "Begun",
+  "preterit": "Began"
+ },
+ "bet": {
+  "base": "Bet",
+  "decoys": {
+   "base": [
+    "Win",
+    "Be",
+    "Let",
+    "Put",
+    "Pay",
+    "Obey"
+   ],
+   "participe": [
+    "Put",
+    "Cut",
+    "Met",
+    "Sat",
+    "Made",
+    "Hurt"
+   ],
+   "preterit": [
+    "Bit",
+    "Got",
+    "Had",
+    "Ate",
+    "Did",
+    "Hit"
+   ]
+  },
+  "participe": "Bet",
+  "preterit": "Bet"
+ },
+ "bite": {
+  "base": "Bite",
+  "decoys": {
+   "base": [
+    "Lose",
+    "Quit",
+    "Write",
+    "Burn",
+    "Teach",
+    "Have"
+   ],
+   "participe": [
+    "Driven",
+    "Visited",
+    "Broken",
+    "Hidden",
+    "Wanted",
+    "Stolen"
+   ],
+   "preterit": [
+    "Hid",
+    "Bet",
+    "Saw",
+    "Hit",
+    "Won",
+    "Put"
+   ]
+  },
+  "participe": "Bitten",
+  "preterit": "Bit"
+ },
+ "bleed": {
+  "base": "Bleed",
+  "decoys": {
+   "base": [
+    "Keep",
+    "Cheer",
+    "Leave",
+    "Agree",
+    "Learn",
+    "Cycle"
+   ],
+   "participe": [
+    "Led",
+    "Baked",
+    "Cycled",
+    "Yelled",
+    "Lied",
+    "Fled"
+   ],
+   "preterit": [
+    "Led",
+    "Pulled",
+    "Stole",
+    "Left",
+    "Boiled",
+    "Flew"
+   ]
+  },
+  "participe": "Bled",
+  "preterit": "Bled"
+ },
+ "blow": {
+  "base": "Blow",
+  "decoys": {
+   "base": [
+    "Hurt",
+    "Know",
+    "Love",
+    "Mow",
+    "Shut",
+    "Have"
+   ],
+   "participe": [
+    "Thrown",
+    "Known",
+    "Burst",
+    "Shown",
+    "Burnt",
+    "Grown"
+   ],
+   "preterit": [
+    "Bled",
+    "Slew",
+    "Went",
+    "Made",
+    "Shut",
+    "Cost"
+   ]
+  },
+  "participe": "Blown",
+  "preterit": "Blew"
+ },
+ "break": {
+  "base": "Break",
+  "decoys": {
+   "base": [
+    "Brush",
+    "Steal",
+    "Speak",
+    "Stare",
+    "Snore",
+    "Leave"
+   ],
+   "participe": [
+    "Fallen",
+    "Ridden",
+    "Spoken",
+    "Frozen",
+    "Parked",
+    "Taken"
+   ],
+   "preterit": [
+    "Froze",
+    "Kicked",
+    "Drove",
+    "Baked",
+    "Wrote",
+    "Took"
+   ]
+  },
+  "participe": "Broken",
+  "preterit": "Broke"
+ },
+ "bring": {
+  "base": "Bring",
+  "decoys": {
+   "base": [
+    "Think",
+    "Drink",
+    "Write",
+    "Print",
+    "Break",
+    "Wink"
+   ],
+   "participe": [
+    "Counted",
+    "Laughed",
+    "Taught",
+    "Bought",
+    "Allowed",
+    "Read /e/"
+   ],
+   "preterit": [
+    "Fought",
+    "Broke",
+    "Forbade",
+    "Advised",
+    "Admired",
+    "Laughed"
+   ]
+  },
+  "participe": "Brought",
+  "preterit": "Brought"
+ },
+ "build": {
+  "base": "Build",
+  "decoys": {
+   "base": [
+    "Boil",
+    "Learn",
+    "Burst",
+    "Smell",
+    "Scold",
+    "Shoot"
+   ],
+   "participe": [
+    "Slept",
+    "Heard",
+    "Felt",
+    "Quit",
+    "Smelt",
+    "Boiled"
+   ],
+   "preterit": [
+    "Buried",
+    "Spelt",
+    "Felt",
+    "Killed",
+    "Burnt",
+    "Burst"
+   ]
+  },
+  "participe": "Built",
+  "preterit": "Built"
+ },
+ "burn": {
+  "base": "Burn",
+  "decoys": {
+   "base": [
+    "Send",
+    "Come",
+    "Warn",
+    "Cost",
+    "Buy",
+    "Shut"
+   ],
+   "participe": [
+    "Smelt",
+    "Built",
+    "Earned",
+    "Warned",
+    "Burst",
+    "Born"
+   ],
+   "preterit": [
+    "Found",
+    "Meant",
+    "Stood",
+    "Wanted",
+    "Built",
+    "Buried"
+   ]
+  },
+  "participe": "Burnt",
+  "preterit": "Burnt"
+ },
+ "burst": {
+  "base": "Burst",
+  "decoys": {
+   "base": [
+    "Strike",
+    "Stand",
+    "Return",
+    "Shoot",
+    "Listen",
+    "Learn"
+   ],
+   "participe": [
+    "Stood",
+    "Smelt",
+    "Stuck",
+    "Dealt",
+    "Buried",
+    "Spent"
+   ],
+   "preterit": [
+    "Swore",
+    "Smelt",
+    "Lost",
+    "Swung",
+    "Spelt",
+    "Heard"
+   ]
+  },
+  "participe": "Burst",
+  "preterit": "Burst"
+ },
+ "buy": {
+  "base": "Buy",
+  "decoys": {
+   "base": [
+    "Sit",
+    "Saw",
+    "Cut",
+    "Mow",
+    "Pay",
+    "Win"
+   ],
+   "participe": [
+    "Chosen",
+    "Learnt",
+    "Struck",
+    "Found",
+    "Boiled",
+    "Fought"
+   ],
+   "preterit": [
+    "Counted",
+    "Became",
+    "Struck",
+    "Brought",
+    "Begged",
+    "Boiled"
+   ]
+  },
+  "participe": "Bought",
+  "preterit": "Bought"
+ },
+ "catch": {
+  "base": "Catch",
+  "decoys": {
+   "base": [
+    "Create",
+    "Change",
+    "Cheat",
+    "Build",
+    "Punch",
+    "Choose"
+   ],
+   "participe": [
+    "Become",
+    "Learnt",
+    "Fallen",
+    "Spread",
+    "Called",
+    "Brought"
+   ],
+   "preterit": [
+    "Bought",
+    "Forgot",
+    "Taught",
+    "Argued",
+    "Showed",
+    "Laughed"
+   ]
+  },
+  "participe": "Caught",
+  "preterit": "Caught"
+ },
+ "choose": {
+  "base": "Choose",
+  "decoys": {
+   "base": [
+    "Cheer",
+    "Spread",
+    "Become",
+    "Lose",
+    "Forbid",
+    "Phone"
+   ],
+   "participe": [
+    "Proven",
+    "Bitten",
+    "Spent",
+    "Ridden",
+    "Driven",
+    "Spoken"
+   ],
+   "preterit": [
+    "Spelt",
+    "Showed",
+    "Chased",
+    "Cost",
+    "Found",
+    "Phoned"
+   ]
+  },
+  "participe": "Chosen",
+  "preterit": "Chose"
+ },
+ "come": {
+  "base": "Come",
+  "decoys": {
+   "base": [
+    "Overcome",
+    "Cost",
+    "Make",
+    "Lose",
+    "Mean",
+    "Count"
+   ],
+   "participe": [
+    "Smelt",
+    "Done",
+    "Meant",
+    "Paid",
+    "Quit",
+    "Shot"
+   ],
+   "preterit": [
+    "Lent",
+    "Hurt",
+    "Swam",
+    "Paid",
+    "Cost",
+    "Smelt"
+   ]
+  },
+  "participe": "Come",
+  "preterit": "Came"
+ },
+ "cost": {
+  "base": "Cost",
+  "decoys": {
+   "base": [
+    "Stink",
+    "Make",
+    "Copy",
+    "Come",
+    "Stick",
+    "Stare"
+   ],
+   "participe": [
+    "Stood",
+    "Sold",
+    "Gone",
+    "Stunk",
+    "Come",
+    "Stuck"
+   ],
+   "preterit": [
+    "Laid",
+    "Rose",
+    "Lent",
+    "Chose",
+    "Stole",
+    "Stank"
+   ]
+  },
+  "participe": "Cost",
+  "preterit": "Cost"
+ },
+ "cut": {
+  "base": "Cut",
+  "decoys": {
+   "base": [
+    "Shut",
+    "See",
+    "Let",
+    "Sit",
+    "Win",
+    "Buy"
+   ],
+   "participe": [
+    "Put",
+    "Bet",
+    "Had",
+    "Hurt",
+    "Got",
+    "Led"
+   ],
+   "preterit": [
+    "Ran",
+    "Lay",
+    "Hid",
+    "Hit",
+    "Put",
+    "Had"
+   ]
+  },
+  "participe": "Cut",
+  "preterit": "Cut"
+ },
+ "deal": {
+  "base": "Deal",
+  "decoys": {
+   "base": [
+    "Mean",
+    "Fall",
+    "Hide",
+    "Learn",
+    "Beat",
+    "Walk"
+   ],
+   "participe": [
+    "Meant",
+    "Made",
+    "Beaten",
+    "Called",
+    "Ridden",
+    "Built"
+   ],
+   "preterit": [
+    "Rode",
+    "Talked",
+    "Heard",
+    "Built",
+    "Burst",
+    "Needed"
+   ]
+  },
+  "participe": "Dealt",
+  "preterit": "Dealt"
+ },
+ "do": {
+  "base": "Do",
+  "decoys": {
+   "base": [
+    "Eat",
+    "Mow",
+    "Win",
+    "Be",
+    "Hit",
+    "Cut"
+   ],
+   "participe": [
+    "Hurt",
+    "Laid",
+    "Paid",
+    "Torn",
+    "Phoned",
+    "Said"
+   ],
+   "preterit": [
+    "Led",
+    "Met",
+    "Won",
+    "Put",
+    "Got",
+    "Let"
+   ]
+  },
+  "participe": "Done",
+  "preterit": "Did"
+ },
+ "draw": {
+  "base": "Draw",
+  "decoys": {
+   "base": [
+    "Make",
+    "Burn",
+    "Come",
+    "Shut",
+    "Drag",
+    "Drink"
+   ],
+   "participe": [
+    "Burnt",
+    "Dragged",
+    "Spent",
+    "Sawn",
+    "Mown",
+    "Grown"
+   ],
+   "preterit": [
+    "Blew",
+    "Drank",
+    "Went",
+    "Dreamt",
+    "Lent",
+    "Hurt"
+   ]
+  },
+  "participe": "Drawn",
+  "preterit": "Drew"
+ },
+ "dream": {
+  "base": "Dream",
+  "decoys": {
+   "base": [
+    "Measure",
+    "Drive",
+    "Swear",
+    "Leave",
+    "Stare",
+    "Break"
+   ],
+   "participe": [
+    "Admired",
+    "Drunk",
+    "Dealt",
+    "Meant",
+    "Measured",
+    "Spread"
+   ],
+   "preterit": [
+    "Swore",
+    "Retired",
+    "Dealt",
+    "Stared",
+    "Created",
+    "Was / were"
+   ]
+  },
+  "participe": "Dreamt",
+  "preterit": "Dreamt"
+ },
+ "drink": {
+  "base": "Drink",
+  "decoys": {
+   "base": [
+    "Sink",
+    "Ride",
+    "Write",
+    "Swing",
+    "Drive",
+    "Find"
+   ],
+   "participe": [
+    "Drawn",
+    "Burnt",
+    "Burst",
+    "Driven",
+    "Struck",
+    "Dreamt"
+   ],
+   "preterit": [
+    "Thanked",
+    "Wanted",
+    "Burst",
+    "Danced",
+    "Ran",
+    "Began"
+   ]
+  },
+  "participe": "Drunk",
+  "preterit": "Drank"
+ },
+ "drive": {
+  "base": "Drive",
+  "decoys": {
+   "base": [
+    "Draw",
+    "Strike",
+    "Leave",
+    "Dream",
+    "Prove",
+    "Write"
+   ],
+   "participe": [
+    "Given",
+    "Dreamt",
+    "Stolen",
+    "Risen",
+    "Frozen",
+    "Chosen"
+   ],
+   "preterit": [
+    "Built",
+    "Drew",
+    "Drank",
+    "Smelt",
+    "Burnt",
+    "Rode"
+   ]
+  },
+  "participe": "Driven",
+  "preterit": "Drove"
+ },
+ "eat": {
+  "base": "Eat",
+  "decoys": {
+   "base": [
+    "Sit",
+    "Bear",
+    "Buy",
+    "Tear",
+    "Beat",
+    "Deal"
+   ],
+   "participe": [
+    "Hated",
+    "Spent",
+    "Heard",
+    "Lent",
+    "Cheated",
+    "Learnt"
+   ],
+   "preterit": [
+    "Hated",
+    "Hid",
+    "Did",
+    "Lit",
+    "Bet",
+    "Cut"
+   ]
+  },
+  "participe": "Eaten",
+  "preterit": "Ate"
+ },
+ "fall": {
+  "base": "Fall",
+  "decoys": {
+   "base": [
+    "Walk",
+    "Allow",
+    "Burn",
+    "Sell",
+    "Hurt",
+    "Yell"
+   ],
+   "participe": [
+    "Lent",
+    "Bitten",
+    "Chosen",
+    "Challenged",
+    "Allowed",
+    "Frozen"
+   ],
+   "preterit": [
+    "Lent",
+    "Shot",
+    "Came",
+    "Shut",
+    "Felt",
+    "Said"
+   ]
+  },
+  "participe": "Fallen",
+  "preterit": "Fell"
+ },
+ "feed": {
+  "base": "Feed",
+  "decoys": {
+   "base": [
+    "Offer",
+    "Feel",
+    "Hurt",
+    "See",
+    "Burn",
+    "Agree"
+   ],
+   "participe": [
+    "Bled",
+    "Hit",
+    "Fled",
+    "Used",
+    "Put",
+    "Let"
+   ],
+   "preterit": [
+    "Sat",
+    "Had",
+    "Ran",
+    "Hit",
+    "Felt",
+    "Won"
+   ]
+  },
+  "participe": "Fed",
+  "preterit": "Fed"
+ },
+ "feel": {
+  "base": "Feel",
+  "decoys": {
+   "base": [
+    "Keep",
+    "Flee",
+    "Tell",
+    "Need",
+    "Relax",
+    "Spell"
+   ],
+   "participe": [
+    "Come",
+    "Been",
+    "Lost",
+    "Lent",
+    "Built",
+    "Dealt"
+   ],
+   "preterit": [
+    "Laid",
+    "Shut",
+    "Dealt",
+    "Lost",
+    "Hurt",
+    "Quit"
+   ]
+  },
+  "participe": "Felt",
+  "preterit": "Felt"
+ },
+ "fight": {
+  "base": "Fight",
+  "decoys": {
+   "base": [
+    "Burst",
+    "Swing",
+    "Build",
+    "Learn",
+    "Shoot",
+    "Find"
+   ],
+   "participe": [
+    "Struck",
+    "Broken",
+    "Learnt",
+    "Driven",
+    "Counted",
+    "Bitten"
+   ],
+   "preterit": [
+    "Bought",
+    "Became",
+    "Taught",
+    "Dreamt",
+    "Argued",
+    "Agreed"
+   ]
+  },
+  "participe": "Fought",
+  "preterit": "Fought"
+ },
+ "find": {
+  "base": "Find",
+  "decoys": {
+   "base": [
+    "Bring",
+    "Print",
+    "Ring",
+    "Have",
+    "Lend",
+    "Fight"
+   ],
+   "participe": [
+    "Counted",
+    "Smelt",
+    "Bought",
+    "Rung",
+    "Sung",
+    "Begun"
+   ],
+   "preterit": [
+    "Bought",
+    "Stuck",
+    "Swung",
+    "Meant",
+    "Heard",
+    "Burnt"
+   ]
+  },
+  "participe": "Found",
+  "preterit": "Found"
+ },
+ "flee": {
+  "base": "Flee",
+  "decoys": {
+   "base": [
+    "Lead",
+    "Lend",
+    "Feel",
+    "Keep",
+    "Leave",
+    "Learn"
+   ],
+   "participe": [
+    "Puled",
+    "Yelled",
+    "Left",
+    "Added",
+    "Boiled",
+    "Slept"
+   ],
+   "preterit": [
+    "Slew",
+    "Let",
+    "Pulled",
+    "Yelled",
+    "Bled",
+    "Left"
+   ]
+  },
+  "participe": "Fled",
+  "preterit": "Fled"
+ },
+ "fly": {
+  "base": "Fly",
+  "decoys": {
+   "base": [
+    "Win",
+    "Run",
+    "Lie",
+    "Hit",
+    "Let",
+    "See"
+   ],
+   "participe": [
+    "Burnt",
+    "Blown",
+    "Sawn",
+    "Mown",
+    "Burst",
+    "Known"
+   ],
+   "preterit": [
+    "Grew",
+    "Drew",
+    "Bled",
+    "Led",
+    "Let",
+    "Stole"
+   ]
+  },
+  "participe": "Flown",
+  "preterit": "Flew"
+ },
+ "forbid": {
+  "base": "Forbid",
+  "decoys": {
+   "base": [
+    "Advise",
+    "Worry",
+    "Behave",
+    "Borrow",
+    "Arrive",
+    "Accept"
+   ],
+   "participe": [
+    "Undergone",
+    "Purchased",
+    "Confessed",
+    "Exercised",
+    "Collected",
+    "Destroyed"
+   ],
+   "preterit": [
+    "Adopted",
+    "Read /e/",
+    "Brought",
+    "Was / were",
+    "Forgot",
+    "Spread"
+   ]
+  },
+  "participe": "Forbidden",
+  "preterit": "Forbade"
+ },
+ "forget": {
+  "base": "Forget",
+  "decoys": {
+   "base": [
+    "Spread",
+    "Greet",
+    "Damage",
+    "Snore",
+    "Choose",
+    "Strike"
+   ],
+   "participe": [
+    "Assisted",
+    "Purchased",
+    "Exercised",
+    "Admitted",
+    "Accepted",
+    "Undergone"
+   ],
+   "preterit": [
+    "Proved",
+    "Forgave",
+    "Dreamt",
+    "Taught",
+    "Forbade",
+    "Caught"
+   ]
+  },
+  "participe": "Forgotten",
+  "preterit": "Forgot"
+ },
+ "forgive": {
+  "base": "Forgive",
+  "decoys": {
+   "base": [
+    "Confess",
+    "Deliver",
+    "Approve",
+    "Give",
+    "Borrow",
+    "Compare"
+   ],
+   "participe": [
+    "Behaved",
+    "Given",
+    "Achieved",
+    "Approved",
+    "Forgotten",
+    "Arrived"
+   ],
+   "preterit": [
+    "Arrived",
+    "Thought",
+    "Advised",
+    "Argued",
+    "Brought",
+    "Proved"
+   ]
+  },
+  "participe": "Forgiven",
+  "preterit": "Forgave"
+ },
+ "freeze": {
+  "base": "Freeze",
+  "decoys": {
+   "base": [
+    "Dream",
+    "Cheer",
+    "Agree",
+    "Return",
+    "Sleep",
+    "Stare"
+   ],
+   "participe": [
+    "Bitten",
+    "Given",
+    "Broken",
+    "Taken",
+    "Risen",
+    "Opened"
+   ],
+   "preterit": [
+    "Dealt",
+    "Proved",
+    "Wrote",
+    "Burst",
+    "Stood",
+    "Stuck"
+   ]
+  },
+  "participe": "Frozen",
+  "preterit": "Froze"
+ },
+ "get": {
+  "base": "Get",
+  "decoys": {
+   "base": [
+    "Fly",
+    "Eat",
+    "Forget",
+    "Sit",
+    "Win",
+    "Hit"
+   ],
+   "participe": [
+    "Fed",
+    "Led",
+    "Met",
+    "Been",
+    "Shot",
+    "Cut"
+   ],
+   "preterit": [
+    "Lit",
+    "Fed",
+    "Ate",
+    "Hid",
+    "Saw",
+    "Won"
+   ]
+  },
+  "participe": "Got",
+  "preterit": "Got"
+ },
+ "give": {
+  "base": "Give",
+  "decoys": {
+   "base": [
+    "Forgive",
+    "Arrive",
+    "Love",
+    "Shut",
+    "Drive",
+    "Lose"
+   ],
+   "participe": [
+    "Eaten",
+    "Moved",
+    "Sent",
+    "Lent",
+    "Beaten",
+    "Forgiven"
+   ],
+   "preterit": [
+    "Sold",
+    "Went",
+    "Loved",
+    "Quit",
+    "Hurt",
+    "Made"
+   ]
+  },
+  "participe": "Given",
+  "preterit": "Gave"
+ },
+ "go": {
+  "base": "Go",
+  "decoys": {
+   "base": [
+    "Say",
+    "Do",
+    "Hit",
+    "Pay",
+    "Bet",
+    "Be"
+   ],
+   "participe": [
+    "Paid",
+    "Won",
+    "Come",
+    "Phoned",
+    "Made",
+    "Cost"
+   ],
+   "preterit": [
+    "Cost",
+    "Hurt",
+    "Wept",
+    "Lent",
+    "Quit",
+    "Mowed"
+   ]
+  },
+  "participe": "Gone",
+  "preterit": "Went"
+ },
+ "grow": {
+  "base": "Grow",
+  "decoys": {
+   "base": [
+    "Have",
+    "Lose",
+    "Shut",
+    "Show",
+    "Borrow",
+    "Make"
+   ],
+   "participe": [
+    "Smelt",
+    "Shown",
+    "Spelt",
+    "Heard",
+    "Agreed",
+    "Known"
+   ],
+   "preterit": [
+    "Slew",
+    "Knew",
+    "Cost",
+    "Drew",
+    "Sent",
+    "Bore"
+   ]
+  },
+  "participe": "Grown",
+  "preterit": "Grew"
+ },
+ "have": {
+  "base": "Have",
+  "decoys": {
+   "base": [
+    "Make",
+    "Send",
+    "Give",
+    "Thank",
+    "Move",
+    "Leave"
+   ],
+   "participe": [
+    "Been",
+    "Hated",
+    "Cost",
+    "Hit",
+    "Led",
+    "Met"
+   ],
+   "preterit": [
+    "Made",
+    "Let",
+    "Fed",
+    "Hit",
+    "Got",
+    "Saw"
+   ]
+  },
+  "participe": "Had",
+  "preterit": "Had"
+ },
+ "hear": {
+  "base": "Hear",
+  "decoys": {
+   "base": [
+    "Learn",
+    "Lead",
+    "Earn",
+    "Eat",
+    "Park",
+    "Help"
+   ],
+   "participe": [
+    "Learnt",
+    "Helped",
+    "Dreamt",
+    "Beaten",
+    "Spread",
+    "Chewed"
+   ],
+   "preterit": [
+    "Smelt",
+    "Spread",
+    "Cheated",
+    "Spelt",
+    "Burnt",
+    "Burst"
+   ]
+  },
+  "participe": "Heard",
+  "preterit": "Heard"
+ },
+ "hide": {
+  "base": "Hide",
+  "decoys": {
+   "base": [
+    "Ride",
+    "Make",
+    "Burn",
+    "Find",
+    "Quit",
+    "Hear"
+   ],
+   "participe": [
+    "Fallen",
+    "Divided",
+    "Bitten",
+    "Stolen",
+    "Ridden",
+    "Added"
+   ],
+   "preterit": [
+    "Said",
+    "Laid",
+    "Fed",
+    "Did",
+    "Hit",
+    "Got"
+   ]
+  },
+  "participe": "Hidden",
+  "preterit": "Hid"
+ },
+ "hit": {
+  "base": "Hit",
+  "decoys": {
+   "base": [
+    "Say",
+    "Hide",
+    "Quit",
+    "Let",
+    "Fly",
+    "Sit"
+   ],
+   "participe": [
+    "Put",
+    "Fed",
+    "Cost",
+    "Quit",
+    "Run",
+    "Bet"
+   ],
+   "preterit": [
+    "Did",
+    "Sat",
+    "Won",
+    "Fed",
+    "Let",
+    "Lit"
+   ]
+  },
+  "participe": "Hit",
+  "preterit": "Hit"
+ },
+ "hurt": {
+  "base": "Hurt",
+  "decoys": {
+   "base": [
+    "Cost",
+    "Quit",
+    "Lend",
+    "Bury",
+    "Find",
+    "Send"
+   ],
+   "participe": [
+    "Shut",
+    "Gone",
+    "Sold",
+    "Told",
+    "Burnt",
+    "Been"
+   ],
+   "preterit": [
+    "Paid",
+    "Lost",
+    "Wore",
+    "Burst",
+    "Shot",
+    "Came"
+   ]
+  },
+  "participe": "Hurt",
+  "preterit": "Hurt"
+ },
+ "keep": {
+  "base": "Keep",
+  "decoys": {
+   "base": [
+    "Wake",
+    "Feed",
+    "Cheer",
+    "Weep",
+    "Reply",
+    "Greet"
+   ],
+   "participe": [
+    "Joked",
+    "Sent",
+    "Slept",
+    "Shot",
+    "Cost",
+    "Taken"
+   ],
+   "preterit": [
+    "Woke",
+    "Quit",
+    "Broke",
+    "Joked",
+    "Slept",
+    "Sent"
+   ]
+  },
+  "participe": "Kept",
+  "preterit": "Kept"
+ },
+ "know": {
+  "base": "Know",
+  "decoys": {
+   "base": [
+    "Hear",
+    "Grow",
+    "Shut",
+    "Have",
+    "Make",
+    "Burn"
+   ],
+   "participe": [
+    "Thrown",
+    "Grown",
+    "Smelt",
+    "Mown",
+    "Sawn",
+    "Spelt"
+   ],
+   "preterit": [
+    "Shot",
+    "Lost",
+    "Flew",
+    "Drew",
+    "Went",
+    "Shut"
+   ]
+  },
+  "participe": "Known",
+  "preterit": "Knew"
+ },
+ "lay": {
+  "base": "Lay",
+  "decoys": {
+   "base": [
+    "Get",
+    "Play",
+    "Eat",
+    "Put",
+    "Slay",
+    "Hit"
+   ],
+   "participe": [
+    "Torn",
+    "Said",
+    "Come",
+    "Quit",
+    "Hurt",
+    "Sold"
+   ],
+   "preterit": [
+    "Tore",
+    "Hurt",
+    "Sold",
+    "Shut",
+    "Paid",
+    "Hid"
+   ]
+  },
+  "participe": "Laid",
+  "preterit": "Laid"
+ },
+ "lead": {
+  "base": "Lead",
+  "decoys": {
+   "base": [
+    "Eat",
+    "Bear",
+    "Spread",
+    "Clean",
+    "Deal",
+    "Let"
+   ],
+   "participe": [
+    "Put",
+    "Lied",
+    "Cycled",
+    "Got",
+    "Cut",
+    "Used"
+   ],
+   "preterit": [
+    "Called",
+    "Slew",
+    "Left",
+    "Got",
+    "Let",
+    "Fled"
+   ]
+  },
+  "participe": "Led",
+  "preterit": "Led"
+ },
+ "learn": {
+  "base": "Learn",
+  "decoys": {
+   "base": [
+    "Earn",
+    "Swear",
+    "Argue",
+    "Cheat",
+    "Cycle",
+    "Bleed"
+   ],
+   "participe": [
+    "Lent",
+    "Stared",
+    "Earned",
+    "Wanted",
+    "Called",
+    "Burnt"
+   ],
+   "preterit": [
+    "Boiled",
+    "Warned",
+    "Wanted",
+    "Yelled",
+    "Stared",
+    "Dreamt"
+   ]
+  },
+  "participe": "Learnt",
+  "preterit": "Learnt"
+ },
+ "leave": {
+  "base": "Leave",
+  "decoys": {
+   "base": [
+    "Bleed",
+    "Prove",
+    "Swear",
+    "Cheat",
+    "Drive",
+    "Hear"
+   ],
+   "participe": [
+    "Gone",
+    "Laid",
+    "Lost",
+    "Hurt",
+    "Led",
+    "Shot"
+   ],
+   "preterit": [
+    "Bled",
+    "Shot",
+    "Quit",
+    "Lent",
+    "Cost",
+    "Stole"
+   ]
+  },
+  "participe": "Left",
+  "preterit": "Left"
+ },
+ "lend": {
+  "base": "Lend",
+  "decoys": {
+   "base": [
+    "Find",
+    "Bleed",
+    "Make",
+    "Hurt",
+    "Lead",
+    "Enjoy"
+   ],
+   "participe": [
+    "Led",
+    "Risen",
+    "Meant",
+    "Given",
+    "Fled",
+    "Slept"
+   ],
+   "preterit": [
+    "Left",
+    "Let",
+    "Slept",
+    "Stole",
+    "Learnt",
+    "Spent"
+   ]
+  },
+  "participe": "Lent",
+  "preterit": "Lent"
+ },
+ "let": {
+  "base": "Let",
+  "decoys": {
+   "base": [
+    "Run",
+    "Buy",
+    "Sit",
+    "Eat",
+    "Put",
+    "Mow"
+   ],
+   "participe": [
+    "Slept",
+    "Won",
+    "Hit",
+    "Led",
+    "Cut",
+    "Fled"
+   ],
+   "preterit": [
+    "Bled",
+    "Left",
+    "Lent",
+    "Did",
+    "Bet",
+    "Led"
+   ]
+  },
+  "participe": "Let",
+  "preterit": "Let"
+ },
+ "lie": {
+  "base": "Lie",
+  "decoys": {
+   "base": [
+    "Eat",
+    "Win",
+    "Hit",
+    "Sit",
+    "Bet",
+    "Put"
+   ],
+   "participe": [
+    "Shot",
+    "Sold",
+    "Done",
+    "Come",
+    "Been",
+    "Lent"
+   ],
+   "preterit": [
+    "Did",
+    "Lit",
+    "Led",
+    "Put",
+    "Ate",
+    "Met"
+   ]
+  },
+  "participe": "Lain",
+  "preterit": "Lay"
+ },
+ "light": {
+  "base": "Light",
+  "decoys": {
+   "base": [
+    "Stand",
+    "Spell",
+    "Swing",
+    "Teach",
+    "Spend",
+    "Bleed"
+   ],
+   "participe": [
+    "Made",
+    "Run",
+    "Hit",
+    "Lied",
+    "Let",
+    "Done"
+   ],
+   "preterit": [
+    "Met",
+    "Cut",
+    "Did",
+    "Let",
+    "Ran",
+    "Hid"
+   ]
+  },
+  "participe": "Lit",
+  "preterit": "Lit"
+ },
+ "lose": {
+  "base": "Lose",
+  "decoys": {
+   "base": [
+    "Allow",
+    "Cost",
+    "Find",
+    "Love",
+    "Have",
+    "Chase"
+   ],
+   "participe": [
+    "Burst",
+    "Done",
+    "Sent",
+    "Been",
+    "Stuck",
+    "Stood"
+   ],
+   "preterit": [
+    "Quit",
+    "Came",
+    "Burst",
+    "Made",
+    "Laid",
+    "Stood"
+   ]
+  },
+  "participe": "Lost",
+  "preterit": "Lost"
+ },
+ "make": {
+  "base": "Make",
+  "decoys": {
+   "base": [
+    "Send",
+    "Speak",
+    "Lose",
+    "Burn",
+    "Come",
+    "Cost"
+   ],
+   "participe": [
+    "Done",
+    "Shut",
+    "Paid",
+    "Told",
+    "Laid",
+    "Gone"
+   ],
+   "preterit": [
+    "Told",
+    "Shut",
+    "Dealt",
+    "Hurt",
+    "Sent",
+    "Came"
+   ]
+  },
+  "participe": "Made",
+  "preterit": "Made"
+ },
+ "mean": {
+  "base": "Mean",
+  "decoys": {
+   "base": [
+    "Clean",
+    "Tear",
+    "Deal",
+    "Earn",
+    "Learn",
+    "Smell"
+   ],
+   "participe": [
+    "Learnt",
+    "Lent",
+    "Smelt",
+    "Heard",
+    "Cleaned",
+    "Spread"
+   ],
+   "preterit": [
+    "Began",
+    "Spent",
+    "Came",
+    "Sent",
+    "Went",
+    "Lent"
+   ]
+  },
+  "participe": "Meant",
+  "preterit": "Meant"
+ },
+ "meet": {
+  "base": "Meet",
+  "decoys": {
+   "base": [
+    "Weep",
+    "Feel",
+    "Greet",
+    "See",
+    "Sleep",
+    "Make"
+   ],
+   "participe": [
+    "Cut",
+    "Got",
+    "Been",
+    "Let",
+    "Had",
+    "Run"
+   ],
+   "preterit": [
+    "Lay",
+    "Bit",
+    "Ate",
+    "Came",
+    "Let",
+    "Put"
+   ]
+  },
+  "participe": "Met",
+  "preterit": "Met"
+ },
+ "mow": {
+  "base": "Mow",
+  "decoys": {
+   "base": [
+    "Buy",
+    "Hit",
+    "Blow",
+    "Pay",
+    "Bet",
+    "Get"
+   ],
+   "participe": [
+    "Made",
+    "Shown",
+    "Done",
+    "Been",
+    "Gone",
+    "Grown"
+   ],
+   "preterit": [
+    "Allowed",
+    "Hoped",
+    "Hated",
+    "Typed",
+    "Sawed",
+    "Showed"
+   ]
+  },
+  "participe": "Mown",
+  "preterit": "Mowed"
+ },
+ "overcome": {
+  "base": "Overcome",
+  "decoys": {
+   "base": [
+    "Control",
+    "Estimate",
+    "Undergo",
+    "Compare",
+    "Approve",
+    "Become"
+   ],
+   "participe": [
+    "Measured",
+    "Become",
+    "Achieved",
+    "Proven",
+    "Complained",
+    "Exercised"
+   ],
+   "preterit": [
+    "Gathered",
+    "Admitted",
+    "Was / were",
+    "Approved",
+    "Delivered",
+    "Achieved"
+   ]
+  },
+  "participe": "Overcome",
+  "preterit": "Overcame"
+ },
+ "pay": {
+  "base": "Pay",
+  "decoys": {
+   "base": [
+    "Let",
+    "Cut",
+    "Win",
+    "Say",
+    "Pray",
+    "Mow"
+   ],
+   "participe": [
+    "Lent",
+    "Told",
+    "Come",
+    "Sent",
+    "Lain",
+    "Sold"
+   ],
+   "preterit": [
+    "Hid",
+    "Shot",
+    "Went",
+    "Told",
+    "Bore",
+    "Hurt"
+   ]
+  },
+  "participe": "Paid",
+  "preterit": "Paid"
+ },
+ "prove": {
+  "base": "Prove",
+  "decoys": {
+   "base": [
+    "Throw",
+    "Move",
+    "Give",
+    "Behave",
+    "Have",
+    "Learn"
+   ],
+   "participe": [
+    "Frozen",
+    "Beaten",
+    "Driven",
+    "Fallen",
+    "Hidden",
+    "Spread"
+   ],
+   "preterit": [
+    "Argued",
+    "Agreed",
+    "Loved",
+    "Called",
+    "Boiled",
+    "Chased"
+   ]
+  },
+  "participe": "Proven",
+  "preterit": "Proved"
+ },
+ "put": {
+  "base": "Put",
+  "decoys": {
+   "base": [
+    "Let",
+    "Bet",
+    "Push",
+    "Eat",
+    "Shut",
+    "See"
+   ],
+   "participe": [
+    "Gone",
+    "Got",
+    "Run",
+    "Let",
+    "Had",
+    "Cost"
+   ],
+   "preterit": [
+    "Ate",
+    "Lit",
+    "Did",
+    "Saw",
+    "Lay",
+    "Bit"
+   ]
+  },
+  "participe": "Put",
+  "preterit": "Put"
+ },
+ "quit": {
+  "base": "Quit",
+  "decoys": {
+   "base": [
+    "Bite",
+    "Shut",
+    "Find",
+    "Make",
+    "Have",
+    "Build"
+   ],
+   "participe": [
+    "Laid",
+    "Shot",
+    "Come",
+    "Lit",
+    "Been",
+    "Built"
+   ],
+   "preterit": [
+    "Hurt",
+    "Made",
+    "Tore",
+    "Shot",
+    "Shut",
+    "Told"
+   ]
+  },
+  "participe": "Quit",
+  "preterit": "Quit"
+ },
+ "read /i:/": {
+  "base": "Read /i:/",
+  "decoys": {
+   "base": [
+    "Remember",
+    "Announce",
+    "Measure",
+    "Retire",
+    "Admire",
+    "Challenge"
+   ],
+   "participe": [
+    "Retired",
+    "Adopted",
+    "Relaxed",
+    "Snored",
+    "Agreed",
+    "Cleaned"
+   ],
+   "preterit": [
+    "Cheered",
+    "Dreamt",
+    "Measured",
+    "Replied",
+    "Cheated",
+    "Spread"
+   ]
+  },
+  "participe": "Read /e/",
+  "preterit": "Read /e/"
+ },
+ "ride": {
+  "base": "Ride",
+  "decoys": {
+   "base": [
+    "Have",
+    "Drink",
+    "Divide",
+    "Shut",
+    "Bring",
+    "Lose"
+   ],
+   "participe": [
+    "Forbidden",
+    "Fallen",
+    "Divided",
+    "Spoken",
+    "Proven",
+    "Bitten"
+   ],
+   "preterit": [
+    "Laid",
+    "Added",
+    "Came",
+    "Stood",
+    "Wrote",
+    "Dealt"
+   ]
+  },
+  "participe": "Ridden",
+  "preterit": "Rode"
+ },
+ "ring": {
+  "base": "Ring",
+  "decoys": {
+   "base": [
+    "Think",
+    "Wink",
+    "Make",
+    "Win",
+    "Find",
+    "Paint"
+   ],
+   "participe": [
+    "Sung",
+    "Made",
+    "Run",
+    "Swung",
+    "Stunk",
+    "Lent"
+   ],
+   "preterit": [
+    "Drank",
+    "Shot",
+    "Raced",
+    "Ran",
+    "Made",
+    "Hurt"
+   ]
+  },
+  "participe": "Rung",
+  "preterit": "Rang"
+ },
+ "rise": {
+  "base": "Rise",
+  "decoys": {
+   "base": [
+    "Drive",
+    "Cost",
+    "Lose",
+    "Kiss",
+    "Use",
+    "See"
+   ],
+   "participe": [
+    "Advised",
+    "Woken",
+    "Kissed",
+    "Taken",
+    "Lent",
+    "Seen"
+   ],
+   "preterit": [
+    "Lost",
+    "Paid",
+    "Froze",
+    "Chose",
+    "Laid",
+    "Broke"
+   ]
+  },
+  "participe": "Risen",
+  "preterit": "Rose"
+ },
+ "run": {
+  "base": "Run",
+  "decoys": {
+   "base": [
+    "Cut",
+    "Mow",
+    "Rub",
+    "Buy",
+    "Lie",
+    "Let"
+   ],
+   "participe": [
+    "Cut",
+    "Bet",
+    "Begun",
+    "Sunk",
+    "Won",
+    "Drunk"
+   ],
+   "preterit": [
+    "Hit",
+    "Bet",
+    "Met",
+    "Fed",
+    "Drank",
+    "Rang"
+   ]
+  },
+  "participe": "Run",
+  "preterit": "Ran"
+ },
+ "saw": {
+  "base": "Saw",
+  "decoys": {
+   "base": [
+    "Cut",
+    "Add",
+    "Draw",
+    "Run",
+    "Eat",
+    "See"
+   ],
+   "participe": [
+    "Lent",
+    "Done",
+    "Shown",
+    "Drawn",
+    "Quit",
+    "Been"
+   ],
+   "preterit": [
+    "Hoped",
+    "Went",
+    "Bled",
+    "Baked",
+    "Raced",
+    "Joked"
+   ]
+  },
+  "participe": "Sawn",
+  "preterit": "Sawed"
+ },
+ "say": {
+  "base": "Say",
+  "decoys": {
+   "base": [
+    "Get",
+    "Let",
+    "Slay",
+    "Pray",
+    "Buy",
+    "Hit"
+   ],
+   "participe": [
+    "Lain",
+    "Sold",
+    "Sent",
+    "Sawn",
+    "Paid",
+    "Come"
+   ],
+   "preterit": [
+    "Paid",
+    "Laid",
+    "Lent",
+    "Sank",
+    "Came",
+    "Hurt"
+   ]
+  },
+  "participe": "Said",
+  "preterit": "Said"
+ },
+ "see": {
+  "base": "See",
+  "decoys": {
+   "base": [
+    "Rise",
+    "Lose",
+    "Flee",
+    "Get",
+    "Need",
+    "Send"
+   ],
+   "participe": [
+    "Shut",
+    "Made",
+    "Spent",
+    "Quit",
+    "Hurt",
+    "Shot"
+   ],
+   "preterit": [
+    "Bet",
+    "Hit",
+    "Let",
+    "Had",
+    "Did",
+    "Sat"
+   ]
+  },
+  "participe": "Seen",
+  "preterit": "Saw"
+ },
+ "sell": {
+  "base": "Sell",
+  "decoys": {
+   "base": [
+    "Select",
+    "Pull",
+    "Call",
+    "Kill",
+    "Send",
+    "See"
+   ],
+   "participe": [
+    "Lost",
+    "Lent",
+    "Done",
+    "Born",
+    "Made",
+    "Hurt"
+   ],
+   "preterit": [
+    "Said",
+    "Tore",
+    "Sent",
+    "Hurt",
+    "Went",
+    "Bore"
+   ]
+  },
+  "participe": "Sold",
+  "preterit": "Sold"
+ },
+ "send": {
+  "base": "Send",
+  "decoys": {
+   "base": [
+    "Have",
+    "Lose",
+    "Cost",
+    "See",
+    "Offend",
+    "Stand"
+   ],
+   "participe": [
+    "Quit",
+    "Hurt",
+    "Given",
+    "Cost",
+    "Shut",
+    "Made"
+   ],
+   "preterit": [
+    "Chose",
+    "Spent",
+    "Burnt",
+    "Meant",
+    "Came",
+    "Said"
+   ]
+  },
+  "participe": "Sent",
+  "preterit": "Sent"
+ },
+ "shoot": {
+  "base": "Shoot",
+  "decoys": {
+   "base": [
+    "Brush",
+    "Phone",
+    "Teach",
+    "Spell",
+    "Bring",
+    "Learn"
+   ],
+   "participe": [
+    "Sent",
+    "Paid",
+    "Laid",
+    "Quit",
+    "Said",
+    "Made"
+   ],
+   "preterit": [
+    "Sold",
+    "Quit",
+    "Said",
+    "Laid",
+    "Lent",
+    "Showed"
+   ]
+  },
+  "participe": "Shot",
+  "preterit": "Shot"
+ },
+ "show": {
+  "base": "Show",
+  "decoys": {
+   "base": [
+    "Shoot",
+    "Allow",
+    "Hurt",
+    "Push",
+    "Hope",
+    "Blow"
+   ],
+   "participe": [
+    "Pushed",
+    "Burnt",
+    "Spent",
+    "Smelt",
+    "Grown",
+    "Sawn"
+   ],
+   "preterit": [
+    "Boiled",
+    "Argued",
+    "Chewed",
+    "Sawed",
+    "Borrowed",
+    "Needed"
+   ]
+  },
+  "participe": "Shown",
+  "preterit": "Showed"
+ },
+ "shut": {
+  "base": "Shut",
+  "decoys": {
+   "base": [
+    "Shoot",
+    "Show",
+    "Come",
+    "Make",
+    "Put",
+    "Lose"
+   ],
+   "participe": [
+    "Sent",
+    "Made",
+    "Quit",
+    "Shown",
+    "Hurt",
+    "Done"
+   ],
+   "preterit": [
+    "Sent",
+    "Laid",
+    "Shot",
+    "Went",
+    "Lost",
+    "Paid"
+   ]
+  },
+  "participe": "Shut",
+  "preterit": "Shut"
+ },
+ "sing": {
+  "base": "Sing",
+  "decoys": {
+   "base": [
+    "Sit",
+    "Wink",
+    "Begin",
+    "Drink",
+    "Print",
+    "Sink"
+   ],
+   "participe": [
+    "Cost",
+    "Shut",
+    "Drunk",
+    "Begun",
+    "Stunk",
+    "Sent"
+   ],
+   "preterit": [
+    "Went",
+    "Drank",
+    "Ran",
+    "Sawed",
+    "Made",
+    "Lent"
+   ]
+  },
+  "participe": "Sung",
+  "preterit": "Sang"
+ },
+ "sink": {
+  "base": "Sink",
+  "decoys": {
+   "base": [
+    "Make",
+    "Ring",
+    "Have",
+    "Paint",
+    "Thank",
+    "Print"
+   ],
+   "participe": [
+    "Sent",
+    "Been",
+    "Rung",
+    "Quit",
+    "Hurt",
+    "Run"
+   ],
+   "preterit": [
+    "Lost",
+    "Meant",
+    "Sat",
+    "Began",
+    "Made",
+    "Stank"
+   ]
+  },
+  "participe": "Sunk",
+  "preterit": "Sank"
+ },
+ "sit": {
+  "base": "Sit",
+  "decoys": {
+   "base": [
+    "Cut",
+    "Buy",
+    "Hit",
+    "See",
+    "Run",
+    "Pay"
+   ],
+   "participe": [
+    "Made",
+    "Been",
+    "Hated",
+    "Said",
+    "Lit",
+    "Won"
+   ],
+   "preterit": [
+    "Had",
+    "Put",
+    "Saw",
+    "Cut",
+    "Did",
+    "Won"
+   ]
+  },
+  "participe": "Sat",
+  "preterit": "Sat"
+ },
+ "slay": {
+  "base": "Slay",
+  "decoys": {
+   "base": [
+    "Cost",
+    "Laugh",
+    "Pray",
+    "Have",
+    "Come",
+    "Sleep"
+   ],
+   "participe": [
+    "Burnt",
+    "Paid",
+    "Said",
+    "Explained",
+    "Lain",
+    "Stuck"
+   ],
+   "preterit": [
+    "Drew",
+    "Went",
+    "Grew",
+    "Let",
+    "Knew",
+    "Fled"
+   ]
+  },
+  "participe": "Slain",
+  "preterit": "Slew"
+ },
+ "sleep": {
+  "base": "Sleep",
+  "decoys": {
+   "base": [
+    "Learn",
+    "Freeze",
+    "Leave",
+    "Feel",
+    "Weep",
+    "Bleed"
+   ],
+   "participe": [
+    "Burst",
+    "Wept",
+    "Stolen",
+    "Puled",
+    "Cycled",
+    "Fled"
+   ],
+   "preterit": [
+    "Built",
+    "Flew",
+    "Called",
+    "Wept",
+    "Cycled",
+    "Killed"
+   ]
+  },
+  "participe": "Slept",
+  "preterit": "Slept"
+ },
+ "smell": {
+  "base": "Smell",
+  "decoys": {
+   "base": [
+    "Feel",
+    "Fall",
+    "Mean",
+    "Travel",
+    "Become",
+    "Come"
+   ],
+   "participe": [
+    "Meant",
+    "Spent",
+    "Smoked",
+    "Dealt",
+    "Burnt",
+    "Slept"
+   ],
+   "preterit": [
+    "Smoked",
+    "Found",
+    "Swore",
+    "Built",
+    "Fell",
+    "Burnt"
+   ]
+  },
+  "participe": "Smelt",
+  "preterit": "Smelt"
+ },
+ "speak": {
+  "base": "Speak",
+  "decoys": {
+   "base": [
+    "Make",
+    "Steal",
+    "Break",
+    "Spend",
+    "Cheat",
+    "Teach"
+   ],
+   "participe": [
+    "Driven",
+    "Spent",
+    "Kicked",
+    "Broken",
+    "Proven",
+    "Joked"
+   ],
+   "preterit": [
+    "Smoked",
+    "Winked",
+    "Spelt",
+    "Liked",
+    "Built",
+    "Joked"
+   ]
+  },
+  "participe": "Spoken",
+  "preterit": "Spoke"
+ },
+ "spell": {
+  "base": "Spell",
+  "decoys": {
+   "base": [
+    "Pull",
+    "Call",
+    "Spread",
+    "Kill",
+    "Tell",
+    "Spend"
+   ],
+   "participe": [
+    "Jumped",
+    "Spent",
+    "Stood",
+    "Found",
+    "Smelt",
+    "Yelled"
+   ],
+   "preterit": [
+    "Built",
+    "Smelt",
+    "Stood",
+    "Spread",
+    "Burnt",
+    "Jumped"
+   ]
+  },
+  "participe": "Spelt",
+  "preterit": "Spelt"
+ },
+ "spend": {
+  "base": "Spend",
+  "decoys": {
+   "base": [
+    "Listen",
+    "Hope",
+    "Open",
+    "Smell",
+    "Enjoy",
+    "Spell"
+   ],
+   "participe": [
+    "Woken",
+    "Typed",
+    "Spoken",
+    "Spread",
+    "Eaten",
+    "Beaten"
+   ],
+   "preterit": [
+    "Meant",
+    "Helped",
+    "Went",
+    "Burnt",
+    "Wanted",
+    "Smelt"
+   ]
+  },
+  "participe": "Spent",
+  "preterit": "Spent"
+ },
+ "spread": {
+  "base": "Spread",
+  "decoys": {
+   "base": [
+    "Spell",
+    "Break",
+    "Steal",
+    "Freeze",
+    "Leave",
+    "Prove"
+   ],
+   "participe": [
+    "Heard",
+    "Learnt",
+    "Retired",
+    "Prayed",
+    "Dreamt",
+    "Stared"
+   ],
+   "preterit": [
+    "Proved",
+    "Spelt",
+    "Created",
+    "Heard",
+    "Spoke",
+    "Retired"
+   ]
+  },
+  "participe": "Spread",
+  "preterit": "Spread"
+ },
+ "stand": {
+  "base": "Stand",
+  "decoys": {
+   "base": [
+    "Dance",
+    "Clean",
+    "Stink",
+    "Send",
+    "Talk",
+    "Stare"
+   ],
+   "participe": [
+    "Lost",
+    "Sworn",
+    "Cost",
+    "Smelt",
+    "Stared",
+    "Spelt"
+   ],
+   "preterit": [
+    "Spent",
+    "Burst",
+    "Stole",
+    "Tore",
+    "Understood",
+    "Told"
+   ]
+  },
+  "participe": "Stood",
+  "preterit": "Stood"
+ },
+ "steal": {
+  "base": "Steal",
+  "decoys": {
+   "base": [
+    "Learn",
+    "Listen",
+    "Teach",
+    "Speak",
+    "Break",
+    "Leave"
+   ],
+   "participe": [
+    "Boiled",
+    "Broken",
+    "Stood",
+    "Called",
+    "Killed",
+    "Told"
+   ],
+   "preterit": [
+    "Slew",
+    "Told",
+    "Learnt",
+    "Slept",
+    "Left",
+    "Stank"
+   ]
+  },
+  "participe": "Stolen",
+  "preterit": "Stole"
+ },
+ "stick": {
+  "base": "Stick",
+  "decoys": {
+   "base": [
+    "Retire",
+    "Start",
+    "Study",
+    "Smell",
+    "Pick",
+    "Stink"
+   ],
+   "participe": [
+    "Stared",
+    "Lost",
+    "Swung",
+    "Studied",
+    "Stolen",
+    "Spent"
+   ],
+   "preterit": [
+    "Cost",
+    "Stank",
+    "Stole",
+    "Spent",
+    "Built",
+    "Kicked"
+   ]
+  },
+  "participe": "Stuck",
+  "preterit": "Stuck"
+ },
+ "stink": {
+  "base": "Stink",
+  "decoys": {
+   "base": [
+    "Paint",
+    "Print",
+    "Stare",
+    "Find",
+    "Wink",
+    "Burst"
+   ],
+   "participe": [
+    "Burnt",
+    "Found",
+    "Sung",
+    "Cost",
+    "Burst",
+    "Lost"
+   ],
+   "preterit": [
+    "Stuck",
+    "Danced",
+    "Began",
+    "Cost",
+    "Struck",
+    "Wanted"
+   ]
+  },
+  "participe": "Stunk",
+  "preterit": "Stank"
+ },
+ "strike": {
+  "base": "Strike",
+  "decoys": {
+   "base": [
+    "Assist",
+    "Drive",
+    "Study",
+    "Print",
+    "Stink",
+    "Smoke"
+   ],
+   "participe": [
+    "Kicked",
+    "Constructed",
+    "Brushed",
+    "Fought",
+    "Burst",
+    "Stunk"
+   ],
+   "preterit": [
+    "Burst",
+    "Stank",
+    "Bought",
+    "Stood",
+    "Constructed",
+    "Kicked"
+   ]
+  },
+  "participe": "Struck",
+  "preterit": "Struck"
+ },
+ "swear": {
+  "base": "Swear",
+  "decoys": {
+   "base": [
+    "Speak",
+    "Hear",
+    "Teach",
+    "Steal",
+    "Start",
+    "Dream"
+   ],
+   "participe": [
+    "Worried",
+    "Burnt",
+    "Stood",
+    "Swum",
+    "Torn",
+    "Snored"
+   ],
+   "preterit": [
+    "Swung",
+    "Snored",
+    "Wore",
+    "Worried",
+    "Stared",
+    "Forgot"
+   ]
+  },
+  "participe": "Sworn",
+  "preterit": "Swore"
+ },
+ "swim": {
+  "base": "Swim",
+  "decoys": {
+   "base": [
+    "Wink",
+    "Tear",
+    "Find",
+    "Hurt",
+    "Quit",
+    "Tell"
+   ],
+   "participe": [
+    "Done",
+    "Paid",
+    "Said",
+    "Hurt",
+    "Been",
+    "Swung"
+   ],
+   "preterit": [
+    "Lent",
+    "Quit",
+    "Made",
+    "Went",
+    "Sent",
+    "Swore"
+   ]
+  },
+  "participe": "Swum",
+  "preterit": "Swam"
+ },
+ "swing": {
+  "base": "Swing",
+  "decoys": {
+   "base": [
+    "Change",
+    "Ring",
+    "Print",
+    "Think",
+    "Bring",
+    "Sing"
+   ],
+   "participe": [
+    "Burst",
+    "Swum",
+    "Burnt",
+    "Sworn",
+    "Stunk",
+    "Dealt"
+   ],
+   "preterit": [
+    "Slept",
+    "Broke",
+    "Swam",
+    "Smelt",
+    "Spent",
+    "Meant"
+   ]
+  },
+  "participe": "Swung",
+  "preterit": "Swung"
+ },
+ "take": {
+  "base": "Take",
+  "decoys": {
+   "base": [
+    "Wake",
+    "Break",
+    "Quit",
+    "Hurt",
+    "Keep",
+    "Joke"
+   ],
+   "participe": [
+    "Been",
+    "Sent",
+    "Seen",
+    "Talked",
+    "Beaten",
+    "Kept"
+   ],
+   "preterit": [
+    "Stood",
+    "Cost",
+    "Went",
+    "Tore",
+    "Lost",
+    "Sent"
+   ]
+  },
+  "participe": "Taken",
+  "preterit": "Took"
+ },
+ "teach": {
+  "base": "Teach",
+  "decoys": {
+   "base": [
+    "Punch",
+    "Cheat",
+    "Achieve",
+    "Break",
+    "Steal",
+    "Write"
+   ],
+   "participe": [
+    "Laughed",
+    "Brought",
+    "Thought",
+    "Dreamt",
+    "Talked",
+    "Bitten"
+   ],
+   "preterit": [
+    "Caught",
+    "Argued",
+    "Laughed",
+    "Thought",
+    "Stank",
+    "Spread"
+   ]
+  },
+  "participe": "Taught",
+  "preterit": "Taught"
+ },
+ "tear": {
+  "base": "Tear",
+  "decoys": {
+   "base": [
+    "Bear",
+    "Hate",
+    "Dream",
+    "Deal",
+    "Swear",
+    "Create"
+   ],
+   "participe": [
+    "Worn",
+    "Shot",
+    "Shut",
+    "Come",
+    "Made",
+    "Hurt"
+   ],
+   "preterit": [
+    "Took",
+    "Went",
+    "Wore",
+    "Stole",
+    "Stood",
+    "Told"
+   ]
+  },
+  "participe": "Torn",
+  "preterit": "Tore"
+ },
+ "tell": {
+  "base": "Tell",
+  "decoys": {
+   "base": [
+    "Call",
+    "Yell",
+    "Smell",
+    "Teach",
+    "Bite",
+    "Tear"
+   ],
+   "participe": [
+    "Come",
+    "Gone",
+    "Shut",
+    "Lost",
+    "Lent",
+    "Cost"
+   ],
+   "preterit": [
+    "Shut",
+    "Paid",
+    "Stole",
+    "Sold",
+    "Hurt",
+    "Lent"
+   ]
+  },
+  "participe": "Told",
+  "preterit": "Told"
+ },
+ "think": {
+  "base": "Think",
+  "decoys": {
+   "base": [
+    "Find",
+    "Burst",
+    "Sink",
+    "Paint",
+    "Learn",
+    "Throw"
+   ],
+   "participe": [
+    "Fought",
+    "Brought",
+    "Bought",
+    "Allowed",
+    "Adopted",
+    "Behaved"
+   ],
+   "preterit": [
+    "Forbade",
+    "Admired",
+    "Was / were",
+    "Forgave",
+    "Read /e/",
+    "Thanked"
+   ]
+  },
+  "participe": "Thought",
+  "preterit": "Thought"
+ },
+ "throw": {
+  "base": "Throw",
+  "decoys": {
+   "base": [
+    "Spend",
+    "Spell",
+    "Learn",
+    "Know",
+    "Thank",
+    "Grow"
+   ],
+   "participe": [
+    "Known",
+    "Allowed",
+    "Borrowed",
+    "Blown",
+    "Learnt",
+    "Flown"
+   ],
+   "preterit": [
+    "Chewed",
+    "Built",
+    "Burnt",
+    "Snored",
+    "Stared",
+    "Blew"
+   ]
+  },
+  "participe": "Thrown",
+  "preterit": "Threw"
+ },
+ "undergo": {
+  "base": "Undergo",
+  "decoys": {
+   "base": [
+    "Achieve",
+    "Murder",
+    "Expand",
+    "Punish",
+    "Control",
+    "Announce"
+   ],
+   "participe": [
+    "Expanded",
+    "Forbidden",
+    "Irritated",
+    "Collected",
+    "Estimated",
+    "Murdered"
+   ],
+   "preterit": [
+    "Murdered",
+    "Identified",
+    "Offended",
+    "Irritated",
+    "Counted",
+    "Understood"
+   ]
+  },
+  "participe": "Undergone",
+  "preterit": "Underwent"
+ },
+ "understand": {
+  "base": "Understand",
+  "decoys": {
+   "base": [
+    "Announce",
+    "Establish",
+    "Identify",
+    "Deliver",
+    "Remember",
+    "Encourage"
+   ],
+   "participe": [
+    "Delivered",
+    "Remembered",
+    "Controlled",
+    "Challenged",
+    "Undergone",
+    "Destroyed"
+   ],
+   "preterit": [
+    "Expanded",
+    "Delivered",
+    "Challenged",
+    "Complained",
+    "Murdered",
+    "Remembered"
+   ]
+  },
+  "participe": "Understood",
+  "preterit": "Understood"
+ },
+ "wake": {
+  "base": "Wake",
+  "decoys": {
+   "base": [
+    "Shut",
+    "Quit",
+    "Speak",
+    "Want",
+    "Joke",
+    "Hurt"
+   ],
+   "participe": [
+    "Spoken",
+    "Sworn",
+    "Spent",
+    "Risen",
+    "Joked",
+    "Baked"
+   ],
+   "preterit": [
+    "Baked",
+    "Cost",
+    "Broke",
+    "Swore",
+    "Hurt",
+    "Won"
+   ]
+  },
+  "participe": "Woken",
+  "preterit": "Woke"
+ },
+ "wear": {
+  "base": "Wear",
+  "decoys": {
+   "base": [
+    "Teach",
+    "Bear",
+    "Break",
+    "Beat",
+    "Learn",
+    "Lead"
+   ],
+   "participe": [
+    "Cost",
+    "Laid",
+    "Been",
+    "Lent",
+    "Born",
+    "Torn"
+   ],
+   "preterit": [
+    "Tore",
+    "Quit",
+    "Lost",
+    "Snored",
+    "Won",
+    "Woke"
+   ]
+  },
+  "participe": "Worn",
+  "preterit": "Wore"
+ },
+ "weep": {
+  "base": "Weep",
+  "decoys": {
+   "base": [
+    "Bleed",
+    "Reply",
+    "Flee",
+    "Meet",
+    "Keep",
+    "Swear"
+   ],
+   "participe": [
+    "Made",
+    "Done",
+    "Come",
+    "Said",
+    "Lost",
+    "Been"
+   ],
+   "preterit": [
+    "Shot",
+    "Laid",
+    "Mowed",
+    "Quit",
+    "Made",
+    "Cost"
+   ]
+  },
+  "participe": "Wept",
+  "preterit": "Wept"
+ },
+ "win": {
+  "base": "Win",
+  "decoys": {
+   "base": [
+    "Sing",
+    "Swing",
+    "Buy",
+    "Run",
+    "Cut",
+    "Let"
+   ],
+   "participe": [
+    "Run",
+    "Led",
+    "Fed",
+    "Cut",
+    "Lit",
+    "Sat"
+   ],
+   "preterit": [
+    "Sat",
+    "Saw",
+    "Ran",
+    "Had",
+    "Wore",
+    "Woke"
+   ]
+  },
+  "participe": "Won",
+  "preterit": "Won"
+ },
+ "write": {
+  "base": "Write",
+  "decoys": {
+   "base": [
+    "Tell",
+    "Hate",
+    "Drink",
+    "Arrive",
+    "Visit",
+    "Ride"
+   ],
+   "participe": [
+    "Painted",
+    "Adopted",
+    "Created",
+    "Bitten",
+    "Cheated",
+    "Listened"
+   ],
+   "preterit": [
+    "Found",
+    "Heard",
+    "Drove",
+    "Froze",
+    "Waited",
+    "Spent"
+   ]
+  },
+  "participe": "Written",
+  "preterit": "Wrote"
+ }
+}
