@@ -39,15 +39,15 @@
   .mugshot:hover { border-color: #00eaff; }
   .surnom { font-size: 10px; color: #888; font-style: italic; overflow: hidden;
             white-space: nowrap; text-overflow: ellipsis; }
-  .visage { position: relative; }
+  .visage { position: relative; container-type: inline-size; }
   .visage svg { width: 36px; height: 36px; }
   .visage img { width: 100%; height: auto; display: block; border-radius: 6px; margin-top: 2px; }
   /* Mot à deviner écrit sur la pancarte tenue par le suspect (demande explicite 2026-11-24)
      plutôt qu'en étiquette séparée -- la pancarte occupe toujours la même zone (bas-centre)
      sur ces 24 portraits, détourés depuis le même gabarit. */
-  .mot-pancarte { position: absolute; left: 14%; right: 12%; top: 79%; bottom: 4%;
-                  display: flex; align-items: center; justify-content: center;
-                  color: #fff; font-weight: bold; font-size: 10px; line-height: 1.05;
+  .mot-pancarte { position: absolute; /* left/top/right/bottom : par portrait (PLAQUES_MUGSHOTS) */
+                  display: flex; align-items: center; justify-content: center; padding: 0 2%;
+                  color: #fff; font-weight: bold; font-size: clamp(9px, 11cqw, 20px); line-height: 1.05;
                   overflow: hidden; word-break: break-word; text-align: center; }
   input[type=text] { width: 100%; padding: 12px; font-size: 16px; border-radius: 10px;
                       border: 2px solid #334; background: #0f0f26; color: #eee;
@@ -327,9 +327,16 @@ const SVG_MUGSHOT =
 // 24 portraits (fournis par l'utilisateur, 2026-11-24) remplaçant le buste vectoriel générique
 // -- un sous-ensemble tiré au sort et sans répétition à chaque manche de la foule de suspects.
 const N_MUGSHOTS = 24;
+// Position de la pancarte noire sur chaque portrait, en % [gauche, haut, droite, bas] --
+// mesurée sur les images (elle n'est pas au même endroit d'un portrait à l'autre, d'où des mots
+// décentrés avec une zone commune, signalé 2026-12-24).
+const PLAQUES_MUGSHOTS = [[22.5, 85.1, 20.6, 0.0], [22.5, 83.1, 20.6, 0.0], [21.9, 83.8, 21.9, 0.0], [22.5, 85.7, 20.6, 0.0], [22.5, 85.6, 20.6, 0.0], [21.9, 85.6, 21.9, 0.0], [22.5, 65.8, 20.6, 6.8], [22.5, 65.6, 20.6, 6.9], [21.9, 65.6, 21.9, 6.9], [23.8, 67.1, 22.5, 4.3], [24.4, 66.9, 21.9, 4.4], [23.1, 65.6, 22.5, 6.2], [22.5, 85.1, 20.6, 0.0], [22.5, 83.1, 20.6, 0.0], [21.9, 83.8, 21.9, 0.0], [22.5, 74.5, 21.2, 0.0], [22.5, 79.4, 20.6, 0.0], [21.9, 73.8, 21.9, 0.0], [22.5, 65.8, 20.6, 5.0], [20.0, 65.6, 17.5, 5.0], [21.9, 65.6, 21.9, 5.0], [23.1, 67.1, 21.9, 4.3], [24.4, 66.9, 21.9, 4.4], [23.1, 65.6, 23.1, 6.2]];
 function _mugshotsAléatoires(n) {
   const indices = Array.from({ length: N_MUGSHOTS }, (_, i) => i);
-  return melanger(indices).slice(0, n).map(i => `assets/mugshots/mugshot_${String(i).padStart(2, "0")}.png`);
+  return melanger(indices).slice(0, n).map(i => ({
+    src: `assets/mugshots/mugshot_${String(i).padStart(2, "0")}.png`,
+    plaque: PLAQUES_MUGSHOTS[i],
+  }));
 }
 const SURNOMS = [
   "Le Discret", "Dédé la Combine", "Mystère n°1", "L'Ombre", "Suspect Alpha",
@@ -520,6 +527,11 @@ document.addEventListener("keydown", e => {
   const k = e.key.toLowerCase();
   touches.add(k);
   if (k.startsWith("arrow") || k === " ") e.preventDefault();
+  // The Chase : Haut/Bas changent de voie (une voie par appui, pas en continu).
+  if (miniJeuActif === "poursuite" && poursuite && !e.repeat) {
+    if (k === "arrowup" || k === "z") poursuite.voieHero = Math.max(0, poursuite.voieHero - 1);
+    if (k === "arrowdown" || k === "s") poursuite.voieHero = Math.min(POURSUITE_VOIES.length - 1, poursuite.voieHero + 1);
+  }
   if (k === "enter") {
     if (mapActive) tenterEntrer();
     else if (miniJeuActif === "foule") captureProcheFoule();
@@ -824,15 +836,32 @@ function dessinerMap() {
   else info.textContent = "";
 }
 
-// --- MINI-JEU 1 : LA FOULE ---
+// --- MINI-JEU 1 : THE CROWD ---
+// Refonte 2026-12-24 (demande explicite : "remplacer les verbes qui bougent par de vrais
+// personnages avec le verbe au-dessus / agrandir l'image / attraper le mauvais verbe fait perdre
+// des points") : une place piétonne vue de 3/4, des passants (sprites "méchants") qui flânent
+// chacun avec un mot au-dessus de la tête. Entrée au contact pour l'interpeller : bonne forme =
+// +POINTS_FOULE_OK, mauvaise = -POINTS_FOULE_KO (plus de vie perdue dans ce mini-jeu).
 let foule = null;
+const FOULE_L = 880, FOULE_H = 520;
+const FOULE_HAUT_PLACE = 120;          // y du haut de la zone praticable (sous la façade)
+const FOULE_HAUTEUR_PERSO = 112;       // hauteur de sprite au premier plan
+const FOULE_DISTANCE_CAPTURE = 52;
+const POINTS_FOULE_OK = 10, POINTS_FOULE_KO = 15;
+
+// Échelle de profondeur : plus on est haut sur la place (loin), plus on est petit.
+function _echelleFoule(y) {
+  return 0.72 + 0.28 * (y - FOULE_HAUT_PLACE) / (FOULE_H - 20 - FOULE_HAUT_PLACE);
+}
 
 function demarrerFoule() {
   document.getElementById("titreJeu").textContent =
-    `🌀 The Crowd — capture les formes de "${verbeCourant.base.toUpperCase()}"`;
+    `🌀 The Crowd — interpelle les formes de "${verbeCourant.base.toUpperCase()}"`;
+  document.getElementById("panneau").classList.add("panneau-large");
   document.getElementById("zoneJeu").innerHTML =
-    `<canvas id="foule-canvas" width="440" height="280"></canvas>
-     <p class="aide">Flèches/ZQSD pour te déplacer, Entrée au contact d'un mot pour le capturer.</p>`;
+    `<canvas id="foule-canvas" width="${FOULE_L}" height="${FOULE_H}" style="max-width:100%;"></canvas>
+     <p class="aide">Flèches/ZQSD pour te déplacer, Entrée à côté d'un passant pour l'interpeller.
+       Bonne forme : +${POINTS_FOULE_OK} · mauvaise : −${POINTS_FOULE_KO}.</p>`;
   document.getElementById("feedbackJeu").textContent = "";
 
   const formes = formesVerbe(verbeCourant);
@@ -843,90 +872,205 @@ function demarrerFoule() {
   ["base", "preterit", "participe"].forEach(r => {
     (verbeCourant.decoys[r] || []).forEach(d => decoys.push(d.toLowerCase()));
   });
-  decoys = melanger([...new Set(decoys)].filter(d => !valeursUniques.includes(d))).slice(0, 9);
-  const tousLesMots = [...valeursUniques, ...decoys];
+  decoys = melanger([...new Set(decoys)].filter(d => !valeursUniques.includes(d))).slice(0, 7);
+  const tousLesMots = melanger([...valeursUniques, ...decoys]);
 
-  const multVitesse = difficulte === "difficile" ? 2.1 : 1;
+  const types = melanger(Object.keys(SPRITES.mechants || {}));
+  const multVitesse = difficulte === "difficile" ? 1.8 : 1;
+  // Placement sur une grille lâche pour éviter que deux passants démarrent l'un sur l'autre.
+  const cases = melanger(Array.from({ length: 20 }, (_, i) => i));
   foule = {
-    cursor: { x: 220, y: 140 },
+    cursor: { x: FOULE_L / 2, y: FOULE_H - 60 },
     faceGauche: false,
-    mots: tousLesMots.map(val => ({
-      val,
-      estCorrect: valeursUniques.includes(val),
-      capture: false,
-      x: 30 + Math.random() * 380,
-      y: 30 + Math.random() * 220,
-      vx: (Math.random() - 0.5) * 1.4 * multVitesse,
-      vy: (Math.random() - 0.5) * 1.4 * multVitesse,
-    })),
+    popups: [],
+    multVitesse,
+    passants: tousLesMots.map((val, i) => {
+      const c = cases[i % cases.length], col = c % 5, lig = Math.floor(c / 5);
+      return {
+        val,
+        estCorrect: valeursUniques.includes(val),
+        capture: false,
+        type: types.length ? types[i % types.length] : null,
+        x: 90 + col * 175 + (Math.random() - 0.5) * 60,
+        y: FOULE_HAUT_PLACE + 40 + lig * 85 + (Math.random() - 0.5) * 30,
+        vx: 0, vy: 0, pause: Math.floor(Math.random() * 60), phase: Math.random() * 100,
+      };
+    }),
     rolesRestants: new Set(formes.map(f => f.role)),
   };
+  foule.passants.forEach(_nouvelleDirectionPassant);
+}
+
+// Les passants flânent : ils marchent dans une direction quelque temps, s'arrêtent, repartent.
+function _nouvelleDirectionPassant(m) {
+  const a = Math.random() * Math.PI * 2;
+  const v = (0.5 + Math.random() * 0.6) * foule.multVitesse;
+  m.vx = Math.cos(a) * v; m.vy = Math.sin(a) * v * 0.6;
+  m.duree = 90 + Math.floor(Math.random() * 150);
+}
+
+function _majPassants() {
+  foule.passants.forEach(m => {
+    if (m.capture) {
+      m.sortie = (m.sortie || 0) + 1; // s'efface vers le haut
+      return;
+    }
+    if (m.pause > 0) { m.pause--; return; }
+    m.x += m.vx; m.y += m.vy;
+    if (m.x < 40 || m.x > FOULE_L - 40) { m.vx *= -1; m.x = Math.max(40, Math.min(FOULE_L - 40, m.x)); }
+    if (m.y < FOULE_HAUT_PLACE + 10 || m.y > FOULE_H - 20) {
+      m.vy *= -1; m.y = Math.max(FOULE_HAUT_PLACE + 10, Math.min(FOULE_H - 20, m.y));
+    }
+    if (--m.duree <= 0) {
+      if (Math.random() < 0.35) m.pause = 40 + Math.floor(Math.random() * 60);
+      _nouvelleDirectionPassant(m);
+    }
+  });
+}
+
+function _dessinerPlaceFoule(c) {
+  // Façade d'immeubles en fond (bandeau du haut) + place pavée en dessous.
+  c.fillStyle = "#2a2440";
+  c.fillRect(0, 0, FOULE_L, FOULE_HAUT_PLACE);
+  for (let x = 0; x < FOULE_L; x += 110) {
+    c.fillStyle = (x / 110) % 2 ? "#3b3358" : "#453a66";
+    c.fillRect(x + 4, 10, 102, FOULE_HAUT_PLACE - 10);
+    c.fillStyle = "#ffd166";
+    for (let fy = 22; fy < FOULE_HAUT_PLACE - 30; fy += 30) {
+      for (let fx = x + 16; fx < x + 100; fx += 30) {
+        c.globalAlpha = ((fx * 7 + fy * 3) % 5) ? 0.75 : 0.2; // quelques fenêtres éteintes
+        c.fillRect(fx, fy, 14, 16);
+      }
+    }
+    c.globalAlpha = 1;
+  }
+  c.fillStyle = "#1b1730";
+  c.fillRect(0, FOULE_HAUT_PLACE - 8, FOULE_L, 8);
+  // Pavés : lignes horizontales de plus en plus espacées vers l'avant (perspective).
+  c.fillStyle = "#5a5470";
+  c.fillRect(0, FOULE_HAUT_PLACE, FOULE_L, FOULE_H - FOULE_HAUT_PLACE);
+  c.strokeStyle = "rgba(0,0,0,0.18)";
+  c.lineWidth = 1;
+  let y = FOULE_HAUT_PLACE, pas = 14;
+  while (y < FOULE_H) {
+    c.beginPath(); c.moveTo(0, y); c.lineTo(FOULE_L, y); c.stroke();
+    const larg = pas * 2.2, dec = (Math.round(y) % 2) ? larg / 2 : 0;
+    for (let x = -dec; x < FOULE_L; x += larg) {
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + pas); c.stroke();
+    }
+    y += pas; pas *= 1.07;
+  }
+}
+
+function _ombre(c, x, y, l) {
+  c.fillStyle = "rgba(0,0,0,0.28)";
+  c.beginPath(); c.ellipse(x, y, l, l * 0.3, 0, 0, Math.PI * 2); c.fill();
+}
+
+// Étiquette arrondie avec le mot, au-dessus de la tête.
+function _etiquetteMot(c, x, yBas, texte, taille, fond) {
+  c.font = `bold ${taille}px monospace`;
+  c.textAlign = "center";
+  const l = c.measureText(texte).width + 16, h = taille * 1.5;
+  c.fillStyle = fond;
+  roundRect(c, x - l / 2, yBas - h, l, h, 7);
+  c.fill();
+  c.fillStyle = "#fff";
+  c.fillText(texte, x, yBas - h * 0.3);
 }
 
 function dessinerFoule() {
   const cv = document.getElementById("foule-canvas");
   if (!cv) return;
   const c = cv.getContext("2d");
-  c.fillStyle = "#0b0b1a";
-  c.fillRect(0, 0, cv.width, cv.height);
+  _majPassants();
+  _dessinerPlaceFoule(c);
 
-  foule.mots.forEach(m => {
-    m.x += m.vx; m.y += m.vy;
-    if (m.x < 24 || m.x > cv.width - 24) m.vx *= -1;
-    if (m.y < 16 || m.y > cv.height - 16) m.vy *= -1;
-    m.x = Math.max(24, Math.min(cv.width - 24, m.x));
-    m.y = Math.max(16, Math.min(cv.height - 16, m.y));
-    if (m.capture) return;
-    c.font = "bold 13px monospace";
-    c.textAlign = "center";
-    // Couleur distinctive des pièges réservée au mode Facile (demande explicite) -- en Normal
-    // et Difficile, tous les mots ont la même couleur, aucun indice visuel.
-    c.fillStyle = difficulte === "facile" ? (m.estCorrect ? "#00eaff" : "#9b8cff") : "#e6e6e6";
-    c.fillText(m.val, m.x, m.y);
+  // Tout le monde (passants + joueur) trié par y : celui qui est devant cache celui de derrière.
+  const proche = _passantProche();
+  const entites = foule.passants.filter(m => !m.capture || m.sortie < 30).map(m => ({ m, y: m.y }));
+  entites.push({ joueur: true, y: foule.cursor.y });
+  entites.sort((a, b) => a.y - b.y);
+
+  entites.forEach(e => {
+    if (e.joueur) {
+      const k = _echelleFoule(foule.cursor.y), h = FOULE_HAUTEUR_PERSO * k;
+      _ombre(c, foule.cursor.x, foule.cursor.y, 20 * k);
+      // Sprites dessinés centrés : on remonte de 0.4*h pour poser les pieds (≈90 % du cadre) sur y.
+      if (!dessinerPersonnage(c, foule.cursor.x, foule.cursor.y - 0.4 * h, personnage,
+          poseAnimee(personnage, "marche", foule.cursor.x), foule.faceGauche, h)) {
+        c.fillStyle = "#ff2d78";
+        c.beginPath(); c.arc(foule.cursor.x, foule.cursor.y - 20, 12, 0, Math.PI * 2); c.fill();
+      }
+      return;
+    }
+    const m = e.m, k = _echelleFoule(m.y), h = FOULE_HAUTEUR_PERSO * k;
+    c.save();
+    if (m.capture) c.globalAlpha = Math.max(0, 1 - m.sortie / 30);
+    _ombre(c, m.x, m.y, 18 * k);
+    const enMarche = m.pause === 0 && !m.capture;
+    const yCorps = m.y - 0.4 * h + (enMarche ? _rebondMarche(m.phase) * 0.6 * k : 0);
+    // Sprites "méchants" tournés à droite nativement : on les retourne quand ils vont à gauche.
+    if (!dessinerPersonnage(c, m.x, yCorps, "mechants", m.type, m.vx < 0, h)) {
+      c.fillStyle = "#6b2b5a";
+      c.beginPath(); c.ellipse(m.x, m.y - 30 * k, 16 * k, 30 * k, 0, 0, Math.PI * 2); c.fill();
+    }
+    const fond = m.capture ? "#2ecc71"
+      : difficulte === "facile" ? (m.estCorrect ? "#0a8fa3" : "#6b5bd6")
+      : (m === proche ? "#ff2d78" : "#2a2a38");
+    _etiquetteMot(c, m.x, m.y - h * 0.9 - 4, m.capture ? `✓ ${m.val}` : m.val, Math.round(19 * k), fond);
+    c.restore();
   });
 
-  if (!dessinerPersonnage(c, foule.cursor.x, foule.cursor.y, personnage,
-      poseAnimee(personnage, "marche", foule.cursor.x), foule.faceGauche, 34)) {
-    // Repli vectoriel (corps + tête) si le sprite n'est pas disponible.
-    c.save();
-    c.shadowColor = "#ff2d78";
-    c.shadowBlur = 10;
-    c.fillStyle = "#ff2d78";
-    c.beginPath();
-    c.arc(foule.cursor.x, foule.cursor.y, 7, 0, Math.PI * 2);
-    c.fill();
-    c.fillStyle = "#2a0b18";
-    c.beginPath();
-    c.arc(foule.cursor.x, foule.cursor.y, 3, 0, Math.PI * 2);
-    c.fill();
-    c.restore();
-  }
+  // Points gagnés/perdus qui flottent quelques instants.
+  foule.popups = foule.popups.filter(p => p.t-- > 0);
+  foule.popups.forEach(p => {
+    c.globalAlpha = Math.min(1, p.t / 20);
+    c.font = "bold 22px sans-serif";
+    c.textAlign = "center";
+    c.fillStyle = p.ok ? "#2ecc71" : "#ff5d7a";
+    c.fillText(p.texte, p.x, p.y - (50 - p.t) * 0.8);
+    c.globalAlpha = 1;
+  });
+}
+
+function _passantProche() {
+  let cible = null, dMin = FOULE_DISTANCE_CAPTURE;
+  foule.passants.forEach(m => {
+    if (m.capture) return;
+    // Distance "au sol" (pieds), écrasée verticalement pour coller à la vue de 3/4.
+    const d = Math.hypot(foule.cursor.x - m.x, (foule.cursor.y - m.y) * 1.6);
+    if (d < dMin) { dMin = d; cible = m; }
+  });
+  return cible;
 }
 
 function captureProcheFoule() {
   if (!foule) return;
-  let cible = null, dMin = 22;
-  foule.mots.forEach(m => {
-    if (m.capture) return;
-    const d = Math.hypot(foule.cursor.x - m.x, foule.cursor.y - m.y);
-    if (d < dMin) { dMin = d; cible = m; }
-  });
+  const cible = _passantProche();
   if (!cible) return;
   if (!cible.estCorrect) {
-    perdreVie();
+    score = Math.max(0, score - POINTS_FOULE_KO);
+    majHud();
+    foule.popups.push({ texte: `−${POINTS_FOULE_KO}`, x: cible.x, y: cible.y - 100, t: 50, ok: false });
+    cible.vx = -cible.vx * 2; cible.vy = -cible.vy * 2; cible.duree = 40; cible.pause = 0; // il s'enfuit
     document.getElementById("feedbackJeu").innerHTML =
-      '<span class="ko">❌ Pas la bonne forme — continue de chercher.</span>';
+      `<span class="ko">❌ « ${cible.val} » n'est pas une forme de ${verbeCourant.base.toUpperCase()} — −${POINTS_FOULE_KO} points.</span>`;
     return;
   }
   cible.capture = true;
+  cible.sortie = 0;
+  score += POINTS_FOULE_OK;
+  majHud();
+  foule.popups.push({ texte: `+${POINTS_FOULE_OK}`, x: cible.x, y: cible.y - 100, t: 50, ok: true });
   const totalRoles = formesVerbe(verbeCourant).length;
   formesVerbe(verbeCourant).forEach(f => {
     if (f.value.toLowerCase() === cible.val) foule.rolesRestants.delete(f.role);
   });
   const faites = totalRoles - foule.rolesRestants.size;
   document.getElementById("feedbackJeu").innerHTML =
-    `<span class="ok">✅ « ${cible.val} » capturé ! (${faites}/${totalRoles})</span>`;
-  if (foule.rolesRestants.size === 0) setTimeout(finMiniJeu, 500);
+    `<span class="ok">✅ « ${cible.val} » interpellé ! (${faites}/${totalRoles}) +${POINTS_FOULE_OK}</span>`;
+  if (foule.rolesRestants.size === 0) setTimeout(finMiniJeu, 700);
 }
 
 // --- MINI-JEU 2 : LE POSTE (MUGSHOTS) ---
@@ -956,7 +1100,8 @@ function prochainRolePolice() {
      <div class="mugshots">${options.map((o, i) =>
         `<div class="mugshot" onclick="repondrePolice(this.dataset.v)" data-v="${o.replace(/"/g, '&quot;')}">
            <div class="surnom">${surnoms[i]}</div>
-           <div class="visage"><img src="${visages[i]}" alt=""><span class="mot-pancarte">${o}</span></div>
+           <div class="visage"><img src="${visages[i].src}" alt=""><span class="mot-pancarte"
+             style="left:${visages[i].plaque[0]}%;top:${visages[i].plaque[1]}%;right:${visages[i].plaque[2]}%;bottom:${visages[i].plaque[3]}%">${o}</span></div>
          </div>`
       ).join("")}</div>`;
   document.getElementById("feedbackJeu").textContent = "";
@@ -1070,31 +1215,29 @@ function validerCoffre() {
 // laisser venir déclenche l'arrestation (mauvaise forme) ou la capture automatique (bonne). ---
 let poursuite = null;
 const POURSUITE_LARGEUR = 960, POURSUITE_HAUTEUR = 540;
-const POURSUITE_SOL = 400;
-const POURSUITE_HERO_X = 210;
+const POURSUITE_HERO_X = 230;
 const POURSUITE_GRAVITE = 1.0;
-const POURSUITE_SEUIL_SAUT = 44; // hauteur au-dessus du sol = considéré comme "sauté par-dessus"
-// Voies de profondeur (fond -> avant, le héros restant sur la voie avant) : chacune a sa propre
-// hauteur à l'écran et son échelle, pour un effet de faux 3D façon beat-them-all sans vrai
-// moteur 3D -- plusieurs méchants peuvent ainsi approcher de front, à des profondeurs visibles
-// différentes, comme sur l'image de référence.
+const POURSUITE_SEUIL_SAUT = 40; // hauteur de saut (px, à l'échelle 1) = "sauté par-dessus"
+// Faux 3D (refonte 2026-12-24 : "la fausse 3D est mal gérée, le personnage principal est
+// démesurément grand") : 3 voies de profondeur, chacune avec la hauteur à l'écran de ses PIEDS
+// et son échelle. TOUT ce qui est sur une voie (héros, policier, méchants, objets) est posé par
+// les pieds sur ce y et mis à la même échelle -- le héros n'est plus un géant fixe au premier
+// plan : il change de voie (Haut/Bas) et ne rencontre que ce qui arrive sur SA voie.
 const POURSUITE_VOIES = [
-  { y: 300, echelle: 0.62 },
-  { y: 355, echelle: 0.80 },
-  { y: 410, echelle: 1.00 },
+  { y: 330, echelle: 0.74 },
+  { y: 400, echelle: 0.87 },
+  { y: 475, echelle: 1.00 },
 ];
-const POURSUITE_HAUTEUR_MECHANT = 150;
-const POURSUITE_HAUTEUR_HERO = 165;
-const POURSUITE_HAUTEUR_POLICIER = 140;
-const POURSUITE_HAUTEUR_OBJET = 90;
-
+const POURSUITE_HAUT_SOL = 270;          // début de la chaussée (sous le trottoir du fond)
+const POURSUITE_HAUTEUR_PERSO = 128;     // même gabarit pour tout le monde, à l'échelle 1
+const POURSUITE_HAUTEUR_OBJET = 64;
 function demarrerPoursuite() {
   document.getElementById("titreJeu").textContent =
     `🚨 The Chase — attrape les formes de "${verbeCourant.base.toUpperCase()}"`;
   document.getElementById("panneau").classList.add("panneau-large");
   document.getElementById("zoneJeu").innerHTML =
     `<canvas id="poursuite-canvas" width="${POURSUITE_LARGEUR}" height="${POURSUITE_HAUTEUR}" style="max-width:100%;"></canvas>
-     <p class="aide">Haut/Espace/Z pour sauter (esquiver) — reste au sol pour attraper la bonne forme, mais gare aux pièges !</p>`;
+     <p class="aide">Haut/Bas (Z/S) : changer de voie · Espace : sauter — mets-toi sur la voie de la bonne forme pour l'attraper, évite les pièges (change de voie ou saute) !</p>`;
   document.getElementById("feedbackJeu").textContent = "";
   _lancerRondePoursuite();
 }
@@ -1106,12 +1249,20 @@ function _prochaineForme() {
   return { val: poursuite.decoys[Math.floor(Math.random() * poursuite.decoys.length)], estCorrect: false };
 }
 
+// Voie d'apparition : on évite d'empiler deux méchants proches sur la même voie.
+function _voieLibre() {
+  const occupees = new Set((poursuite.mechants || []).filter(m => m.x > POURSUITE_LARGEUR - 200).map(m => m.voie));
+  const libres = [0, 1, 2].filter(v => !occupees.has(v));
+  const choix = libres.length ? libres : [0, 1, 2];
+  return choix[Math.floor(Math.random() * choix.length)];
+}
+
 function _nouveauMechant(xDepart) {
   const typesMechantsDispo = Object.keys(SPRITES.mechants || {});
   return {
     ..._prochaineForme(),
     x: xDepart ?? (POURSUITE_LARGEUR + 60 + Math.random() * 140),
-    voie: Math.floor(Math.random() * POURSUITE_VOIES.length),
+    voie: _voieLibre(),
     traitee: false,
     type: typesMechantsDispo.length ? typesMechantsDispo[Math.floor(Math.random() * typesMechantsDispo.length)] : null,
   };
@@ -1133,9 +1284,12 @@ function _lancerRondePoursuite() {
   const objets = [0, 1, 2].map(i => ({
     type: tirerTypeObjetPoursuite(),
     x: POURSUITE_LARGEUR + 320 + i * 460,
+    voie: Math.floor(Math.random() * POURSUITE_VOIES.length),
   }));
   poursuite = {
-    heroY: POURSUITE_SOL,
+    voieHero: 2,          // voie cible du héros (0 = fond, 2 = devant)
+    yVoieHero: POURSUITE_VOIES[2].y, echelleHero: 1, // position/échelle affichées (glissent vers la voie cible)
+    sautY: 0,             // hauteur du saut au-dessus des pieds (px, à l'échelle 1)
     vitesseY: 0,
     enSaut: false,
     animAttraper: 0,
@@ -1149,7 +1303,8 @@ function _lancerRondePoursuite() {
     policierType: tireType(typesPolicier),
     rolesRestants: new Set(formes.map(f => f.role)),
   };
-  poursuite.mechants = [0, 1, 2].map(i => _nouveauMechant(POURSUITE_LARGEUR + 80 + i * 260));
+  poursuite.mechants = [];
+  for (let i = 0; i < 3; i++) poursuite.mechants.push(_nouveauMechant(POURSUITE_LARGEUR + 80 + i * 300));
 }
 
 function _arreterHeros(msg) {
@@ -1188,11 +1343,14 @@ const OBJETS_EMOJI_REPLI = {
   coeur: "❤️", full_life: "💉", speed: "⚡", jump: "🦘", coin: "🪙", money: "💵",
 };
 
-function dessinerObjetPoursuite(c, x, y, type) {
-  if (!dessinerPersonnage(c, x, y - 30, "objets", type, false, POURSUITE_HAUTEUR_OBJET)) {
-    c.font = "46px sans-serif";
+function dessinerObjetPoursuite(c, o) {
+  const v = POURSUITE_VOIES[o.voie], h = POURSUITE_HAUTEUR_OBJET * v.echelle;
+  _ombre(c, o.x, v.y, 20 * v.echelle);
+  const flotte = Math.sin((_tempsAnim + o.x) * 0.08) * 4 * v.echelle;
+  if (!dessinerPersonnage(c, o.x, v.y - h * 0.6 + flotte, "objets", o.type, false, h)) {
+    c.font = `${Math.round(40 * v.echelle)}px sans-serif`;
     c.textAlign = "center";
-    c.fillText(OBJETS_EMOJI_REPLI[type] || "❓", x, y - 14);
+    c.fillText(OBJETS_EMOJI_REPLI[o.type] || "❓", o.x, v.y - 10);
   }
 }
 
@@ -1247,80 +1405,63 @@ function _rebondMarche(phase) {
   return Math.sin((_tempsAnim + phase) * 0.15) * 4;
 }
 
-// "Méchant" générique original (corps + yeux + pieds), aucune ressemblance avec un personnage
-// existant -- sa forme écrite flotte au-dessus de sa tête, dans une étiquette arrondie. Position
-// et taille dépendent de sa voie de profondeur (faux 3D, demande explicite 2026-11-24).
-function dessinerMechant(c, m) {
-  const voie = POURSUITE_VOIES[m.voie];
-  const x = m.x, hauteur = POURSUITE_HAUTEUR_MECHANT * voie.echelle;
-  const y = voie.y + _rebondMarche(x * 2) * voie.echelle;
-  if (!dessinerPersonnage(c, x, y, "mechants", m.type, false, hauteur)) {
-    // Repli vectoriel (silhouette générique) si aucun sprite fourni pour ce type.
-    const e = voie.echelle;
-    c.fillStyle = "#6b2b5a";
-    c.beginPath(); c.ellipse(x, y - 15 * e, 19 * e, 22 * e, 0, 0, Math.PI * 2); c.fill();
-    c.fillStyle = "#4a1d3f";
-    c.beginPath(); c.ellipse(x - 10 * e, y + 3 * e, 7 * e, 6 * e, 0, 0, Math.PI * 2); c.fill();
-    c.beginPath(); c.ellipse(x + 10 * e, y + 3 * e, 7 * e, 6 * e, 0, 0, Math.PI * 2); c.fill();
-    c.fillStyle = "#fff";
-    c.beginPath(); c.arc(x - 7 * e, y - 19 * e, 4.5 * e, 0, Math.PI * 2); c.fill();
-    c.beginPath(); c.arc(x + 7 * e, y - 19 * e, 4.5 * e, 0, Math.PI * 2); c.fill();
-    c.fillStyle = "#111";
-    c.beginPath(); c.arc(x - 7 * e, y - 19 * e, 2 * e, 0, Math.PI * 2); c.fill();
-    c.beginPath(); c.arc(x + 7 * e, y - 19 * e, 2 * e, 0, Math.PI * 2); c.fill();
-  }
-
-  const tailleTexte = Math.max(13, Math.round(26 * voie.echelle));
-  c.font = `bold ${tailleTexte}px monospace`;
-  c.textAlign = "center";
-  const largeurTag = Math.max(34 * voie.echelle, c.measureText(m.val).width + 18);
-  const yTag = y - hauteur * 1.05;
-  c.fillStyle = difficulte === "facile" ? (m.estCorrect ? "#00eaff" : "#9b8cff") : "#2a2a38";
-  roundRect(c, x - largeurTag / 2, yTag - tailleTexte * 0.8, largeurTag, tailleTexte * 1.45, 8);
-  c.fill();
-  c.fillStyle = "#fff";
-  c.fillText(m.val, x, yTag + tailleTexte * 0.3);
+// Pose un personnage par les PIEDS sur `yPieds` : les sprites (cadre 107x124) ont les pieds à
+// ~90 % de la hauteur et dessinerPersonnage centre l'image -> on remonte le centre de 0.4*h.
+function _dessinerPiedsSur(c, x, yPieds, perso, pose, faceGauche, h) {
+  return dessinerPersonnage(c, x, yPieds - 0.4 * h, perso, pose, faceGauche, h);
 }
 
-// Décor façon ruelle de nuit (mur de briques + trottoir + palmiers), avec un mur qui défile
-// plus lentement que le sol pour renforcer l'illusion de profondeur (demande explicite
-// 2026-11-24 : "préférer un faux 3D" à l'ancien plan unique).
-function dessinerDecorPoursuite(c, cv) {
-  c.fillStyle = "#211c30";
-  c.fillRect(0, 0, cv.width, cv.height);
+// Méchant qui avance vers la gauche (vers le héros) : les sprites regardent à droite
+// nativement, on les retourne -- sinon ils marchaient à reculons.
+function dessinerMechant(c, m) {
+  const voie = POURSUITE_VOIES[m.voie], e = voie.echelle;
+  const h = POURSUITE_HAUTEUR_PERSO * e;
+  _ombre(c, m.x, voie.y, 22 * e);
+  const yPieds = voie.y + _rebondMarche(m.x * 2) * 0.5 * e;
+  if (!_dessinerPiedsSur(c, m.x, yPieds, "mechants", m.type, true, h)) {
+    c.fillStyle = "#6b2b5a";
+    c.beginPath(); c.ellipse(m.x, voie.y - 40 * e, 20 * e, 40 * e, 0, 0, Math.PI * 2); c.fill();
+  }
+  const fond = difficulte === "facile" ? (m.estCorrect ? "#0a8fa3" : "#6b5bd6")
+    : (m.voie === poursuite.voieHero ? "#ff2d78" : "#2a2a38"); // en rose : arrive sur ta voie
+  _etiquetteMot(c, m.x, voie.y - h * 0.9 - 6, m.val, Math.max(13, Math.round(22 * e)), fond);
+}
 
-  const hautMur = 230;
+// Décor de rue de nuit : mur de briques (parallax lent), trottoir du fond, chaussée découpée
+// en 3 voies dont les lignes se resserrent vers le fond (perspective).
+function dessinerDecorPoursuite(c, cv) {
+  const hautMur = 215;
   c.fillStyle = "#39334d";
   c.fillRect(0, 0, cv.width, hautMur);
   c.strokeStyle = "rgba(0,0,0,0.3)";
   c.lineWidth = 2;
   const decalMur = (poursuite.defilement * 0.35) % 70;
-  for (let ligne = 0; ligne * 54 < hautMur; ligne++) {
-    const y = ligne * 54;
+  for (let ligne = 0; ligne * 40 < hautMur; ligne++) {
     const decalLigne = ligne % 2 === 0 ? 0 : 35;
-    for (let x = -70; x < cv.width + 70; x += 70) {
-      c.strokeRect(x - decalMur + decalLigne, y, 70, 54);
-    }
+    for (let x = -70; x < cv.width + 70; x += 70) c.strokeRect(x - decalMur + decalLigne, ligne * 40, 70, 40);
   }
-  c.fillStyle = "#211c30";
-  c.fillRect(0, hautMur - 14, cv.width, 14);
+  const decalPalmier = (poursuite.defilement * 0.6) % 260;
+  for (let i = -1; i < 5; i++) dessinerPalmier(c, i * 260 - decalPalmier + 70, hautMur - 34, 1.6);
 
-  const decalPalmier = (poursuite.defilement * 0.85) % 260;
-  for (let i = -1; i < 5; i++) {
-    dessinerPalmier(c, i * 260 - decalPalmier + 70, 196, 1.8);
+  // Trottoir du fond + bordure.
+  c.fillStyle = "#6d6785";
+  c.fillRect(0, hautMur, cv.width, POURSUITE_HAUT_SOL - hautMur);
+  c.fillStyle = "#8d87a5";
+  c.fillRect(0, POURSUITE_HAUT_SOL - 6, cv.width, 6);
+
+  // Chaussée.
+  c.fillStyle = "#3e3954";
+  c.fillRect(0, POURSUITE_HAUT_SOL, cv.width, cv.height - POURSUITE_HAUT_SOL);
+  // Séparations de voies (pointillés), à mi-chemin entre deux voies, qui défilent.
+  c.strokeStyle = "rgba(255,209,102,0.55)";
+  for (let i = 0; i < POURSUITE_VOIES.length - 1; i++) {
+    const v = POURSUITE_VOIES[i], v2 = POURSUITE_VOIES[i + 1];
+    const y = (v.y + v2.y) / 2 + 4, e = (v.echelle + v2.echelle) / 2;
+    c.lineWidth = 4 * e;
+    c.setLineDash([34 * e, 28 * e]);
+    c.lineDashOffset = poursuite.defilement * e;
+    c.beginPath(); c.moveTo(0, y); c.lineTo(cv.width, y); c.stroke();
   }
-
-  c.fillStyle = "#4a4460";
-  c.fillRect(0, hautMur, cv.width, cv.height - hautMur);
-
-  c.strokeStyle = "#ffd166";
-  c.lineWidth = 6;
-  c.setLineDash([36, 30]);
-  c.lineDashOffset = -poursuite.defilement;
-  c.beginPath();
-  c.moveTo(0, POURSUITE_SOL + 70);
-  c.lineTo(cv.width, POURSUITE_SOL + 70);
-  c.stroke();
   c.setLineDash([]);
 }
 
@@ -1329,37 +1470,35 @@ function dessinerPoursuite() {
   if (!cv) return;
   const c = cv.getContext("2d");
 
-  // Bonus "speed" (chaussure ailée) : ralentit temporairement le défilement -- plus de temps
-  // pour réagir, perçu comme "le héros va plus vite" (même effet pour le joueur, plus simple à
-  // coder qu'un vrai déplacement horizontal du héros, qui est fixe sur cet axe).
-  const vitesseBase = difficulte === "difficile" ? 3.8 : 2.5;
+  // Bonus "speed" : ralentit temporairement le défilement (plus de temps pour réagir).
+  const vitesseBase = difficulte === "difficile" ? 3.8 : 2.6;
   const vitesse = vitesseBase * (poursuite.buffVitesse > 0 ? 0.5 : 1);
   poursuite.defilement += vitesse;
   if (poursuite.buffVitesse > 0) poursuite.buffVitesse--;
   if (poursuite.buffSaut > 0) poursuite.buffSaut--;
 
-  // Physique du saut (gravité simple, façon plateforme).
+  // Changement de voie en douceur (le héros "glisse" vers la voie choisie).
+  const cible = POURSUITE_VOIES[poursuite.voieHero];
+  poursuite.yVoieHero += (cible.y - poursuite.yVoieHero) * 0.25;
+  poursuite.echelleHero += (cible.echelle - poursuite.echelleHero) * 0.25;
+
+  // Saut (gravité simple).
   poursuite.vitesseY += POURSUITE_GRAVITE;
-  poursuite.heroY += poursuite.vitesseY;
-  if (poursuite.heroY >= POURSUITE_SOL) {
-    poursuite.heroY = POURSUITE_SOL;
-    poursuite.vitesseY = 0;
-    poursuite.enSaut = false;
-  }
+  poursuite.sautY -= poursuite.vitesseY;
+  if (poursuite.sautY <= 0) { poursuite.sautY = 0; poursuite.vitesseY = 0; poursuite.enSaut = false; }
   if (poursuite.animAttraper > 0) poursuite.animAttraper--;
 
-  poursuite.mechants.forEach(m => { m.x -= vitesse; });
+  poursuite.mechants.forEach(m => { m.x -= vitesse * POURSUITE_VOIES[m.voie].echelle; });
 
-  // for-of classique (pas forEach) : un `return` ici doit arrêter tout dessinerPoursuite pour
-  // cette frame (arrestation ou manche finie), pas juste passer au méchant suivant.
+  // Rencontre : uniquement avec un méchant de la MÊME voie que le héros.
   let interrompue = false;
   for (const m of poursuite.mechants) {
-    if (!m.traitee && m.x > POURSUITE_HERO_X - 20 && m.x < POURSUITE_HERO_X + 20) {
+    if (m.traitee || m.voie !== poursuite.voieHero) continue;
+    if (m.x > POURSUITE_HERO_X - 22 && m.x < POURSUITE_HERO_X + 22) {
       m.traitee = true;
-      const aSaute = (POURSUITE_SOL - poursuite.heroY) > POURSUITE_SEUIL_SAUT;
-      if (aSaute) continue; // esquivé en sautant -- ni gain ni perte, qu'il soit bon ou mauvais
+      if (poursuite.sautY > POURSUITE_SEUIL_SAUT) continue; // sauté par-dessus : ni gain ni perte
       if (!m.estCorrect) {
-        _arreterHeros(`🚨 « ${m.val} » n'existe pas — il fallait sauter ! Arrêté, on recommence.`);
+        _arreterHeros(`🚨 « ${m.val} » n'est pas une forme de ${verbeCourant.base.toUpperCase()} — il fallait l'éviter ! Arrêté, on recommence.`);
         interrompue = true;
         break;
       }
@@ -1372,34 +1511,31 @@ function dessinerPoursuite() {
       document.getElementById("feedbackJeu").innerHTML =
         `<span class="ok">✅ « ${m.val} » attrapé ! (${faites}/${totalRoles})</span>`;
       if (poursuite.rolesRestants.size === 0) { setTimeout(finMiniJeu, 400); interrompue = true; break; }
-      Object.assign(m, _nouveauMechant()); // capturé -> cette place de la vague en accueille une nouvelle
+      Object.assign(m, _nouveauMechant());
     }
   }
   if (interrompue) return;
 
-  // Une forme sortie à gauche sans avoir été capturée (piège, ou bonne forme esquivée en
-  // sautant) libère sa place dans la vague -- si c'était une bonne forme encore nécessaire, elle
-  // repasse par la file d'attente (prioritaire sur les pièges, cf. _prochaineForme) au lieu de
-  // disparaître ou d'être remplacée au hasard (c'était le bug : un piège pouvait alors arriver
-  // avant une bonne forme toujours en attente).
+  // Sorti à gauche sans capture : une bonne forme encore nécessaire repasse en tête de file
+  // (les bonnes formes arrivent toujours avant les pièges).
   poursuite.mechants.forEach(m => {
-    if (m.x < -30) {
-      if (m.estCorrect) poursuite.file.unshift(m.val);
+    if (m.x < -40) {
+      const encoreUtile = formesVerbe(verbeCourant).some(
+        f => f.value.toLowerCase() === m.val && poursuite.rolesRestants.has(f.role));
+      if (m.estCorrect && encoreUtile && !poursuite.file.includes(m.val)) poursuite.file.unshift(m.val);
       Object.assign(m, _nouveauMechant());
     }
   });
 
-  // Objets ramassables : effet appliqué automatiquement au contact (pas besoin de sauter ni
-  // d'éviter, c'est toujours un gain). Recyclé loin à droite dès qu'il est ramassé OU
-  // simplement sorti à gauche sans avoir été touché (pool fixe réutilisé, pas de création/
-  // suppression de tableau).
+  // Objets : ramassés au contact sur la même voie (au sol ou en sautant).
   const _respawnObjet = (o) => {
     o.x = POURSUITE_LARGEUR + 400 + Math.random() * 200;
     o.type = tirerTypeObjetPoursuite();
+    o.voie = Math.floor(Math.random() * POURSUITE_VOIES.length);
   };
   poursuite.objets.forEach(o => {
-    o.x -= vitesse;
-    if (o.x > POURSUITE_HERO_X - 18 && o.x < POURSUITE_HERO_X + 18) {
+    o.x -= vitesse * POURSUITE_VOIES[o.voie].echelle;
+    if (o.voie === poursuite.voieHero && o.x > POURSUITE_HERO_X - 20 && o.x < POURSUITE_HERO_X + 20) {
       appliquerEffetObjetPoursuite(o.type);
       _respawnObjet(o);
     } else if (o.x < -30) {
@@ -1409,41 +1545,33 @@ function dessinerPoursuite() {
 
   dessinerDecorPoursuite(c, cv);
 
-  poursuite.objets.forEach(o => dessinerObjetPoursuite(c, o.x, POURSUITE_SOL + 30, o.type));
-
-  // Les voies du fond se dessinent avant celles de devant (ordre de superposition = profondeur).
-  [...poursuite.mechants].sort((a, b) => a.voie - b.voie).forEach(m => dessinerMechant(c, m));
-
-  const yPolicier = POURSUITE_SOL - 30 + _rebondMarche(500);
-  if (!dessinerPersonnage(c, POURSUITE_HERO_X - 120, yPolicier, "policiers", poursuite.policierType, false, POURSUITE_HAUTEUR_POLICIER)) {
-    const couleurGyro = Math.floor(Date.now() / 250) % 2 === 0 ? "#ff2d2d" : "#2d6bff";
-    c.save();
-    c.shadowColor = couleurGyro;
-    c.shadowBlur = 16;
-    c.fillStyle = "#222";
-    c.fillRect(POURSUITE_HERO_X - 120 - 14, yPolicier - 10, 28, 18);
-    c.fillStyle = couleurGyro;
-    c.fillRect(POURSUITE_HERO_X - 120 - 6, yPolicier - 16, 12, 6);
-    c.restore();
-  }
-
-  const poseHero = poursuite.animAttraper > 0 ? "attraper" : poseAnimee(personnage, "course", 0);
-  // Le rebond de marche "à une image" ne s'applique que si le héros n'a PAS déjà une vraie
-  // animation de jambes (2 images) pour "course", et qu'il court vraiment au sol -- pas
-  // pendant le saut (déjà animé par la vraie physique) ni pendant la pose "attraper" (figée).
-  const yHeroAffiche = poursuite.heroY - 30 +
-    (!aAnimationReelle(personnage, "course") && !poursuite.enSaut && poursuite.animAttraper === 0
-      ? _rebondMarche(0) : 0);
-  if (!dessinerPersonnage(c, POURSUITE_HERO_X, yHeroAffiche, personnage, poseHero, false, POURSUITE_HAUTEUR_HERO)) {
-    c.save();
-    c.shadowColor = "#00eaff";
-    c.shadowBlur = 16;
-    c.fillStyle = "#00eaff";
-    c.beginPath(); c.arc(POURSUITE_HERO_X, yHeroAffiche, 20, 0, Math.PI * 2); c.fill();
-    c.fillStyle = "#06202a";
-    c.beginPath(); c.arc(POURSUITE_HERO_X, yHeroAffiche, 9, 0, Math.PI * 2); c.fill();
-    c.restore();
-  }
+  // Tout ce qui est sur la chaussée, trié par profondeur (y des pieds) : le fond d'abord.
+  const scene = [];
+  poursuite.objets.forEach(o => scene.push({ y: POURSUITE_VOIES[o.voie].y - 0.1, dessiner: () => dessinerObjetPoursuite(c, o) }));
+  poursuite.mechants.forEach(m => scene.push({ y: POURSUITE_VOIES[m.voie].y, dessiner: () => dessinerMechant(c, m) }));
+  const eH = poursuite.echelleHero, hH = POURSUITE_HAUTEUR_PERSO * eH, yH = poursuite.yVoieHero;
+  // Policier qui poursuit le héros, sur sa voie, un peu derrière.
+  scene.push({ y: yH - 0.2, dessiner: () => {
+    const xP = POURSUITE_HERO_X - 135 * eH;
+    _ombre(c, xP, yH, 22 * eH);
+    if (!_dessinerPiedsSur(c, xP, yH + _rebondMarche(500) * 0.5 * eH, "policiers", poursuite.policierType, false, hH)) {
+      c.fillStyle = Math.floor(Date.now() / 250) % 2 === 0 ? "#ff2d2d" : "#2d6bff";
+      c.fillRect(xP - 12, yH - 50, 24, 50);
+    }
+  } });
+  scene.push({ y: yH + 0.1, dessiner: () => {
+    // Ombre au sol qui rétrécit pendant le saut.
+    _ombre(c, POURSUITE_HERO_X, yH, 22 * eH * (1 - Math.min(0.5, poursuite.sautY / 300)));
+    const pose = poursuite.animAttraper > 0 ? "attraper" : poseAnimee(personnage, "course", 0);
+    const rebond = !aAnimationReelle(personnage, "course") && !poursuite.enSaut && poursuite.animAttraper === 0
+      ? _rebondMarche(0) * 0.5 : 0;
+    const yPieds = yH - poursuite.sautY * eH + rebond * eH;
+    if (!_dessinerPiedsSur(c, POURSUITE_HERO_X, yPieds, personnage, pose, false, hH)) {
+      c.fillStyle = "#00eaff";
+      c.beginPath(); c.arc(POURSUITE_HERO_X, yPieds - 40 * eH, 20 * eH, 0, Math.PI * 2); c.fill();
+    }
+  } });
+  scene.sort((a, b) => a.y - b.y).forEach(o => o.dessiner());
 }
 
 // --- BOUCLE PRINCIPALE ---
@@ -1478,15 +1606,15 @@ function boucle() {
     dessinerMap();
   } else if (miniJeuActif === "foule" && foule) {
     if (dx || dy) {
-      foule.cursor.x = Math.min(420, Math.max(20, foule.cursor.x + (dx / norme) * 3.4));
-      foule.cursor.y = Math.min(264, Math.max(16, foule.cursor.y + (dy / norme) * 3.4));
+      foule.cursor.x = Math.min(FOULE_L - 30, Math.max(30, foule.cursor.x + (dx / norme) * 4));
+      foule.cursor.y = Math.min(FOULE_H - 12, Math.max(FOULE_HAUT_PLACE + 10, foule.cursor.y + (dy / norme) * 3));
       if (dx) foule.faceGauche = dx < 0;
     }
     dessinerFoule();
   } else if (miniJeuActif === "poursuite" && poursuite) {
-    if (!poursuite.enSaut && (dy < 0 || touches.has(" "))) {
+    if (!poursuite.enSaut && touches.has(" ")) {
       // Bonus "jump" (ressort) : saut plus haut/plus long pendant sa durée.
-      poursuite.vitesseY = poursuite.buffSaut > 0 ? -22 : -15;
+      poursuite.vitesseY = poursuite.buffSaut > 0 ? -21 : -16;
       poursuite.enSaut = true;
     }
     dessinerPoursuite();
