@@ -150,6 +150,31 @@ document.title = TITRE_PAGE;
 document.getElementById("titrePage").textContent = TITRE_PAGE;
 document.getElementById("titreH1").textContent = "🌃 " + TITRE_PAGE;
 const N_TOTAL = VERBES.length;
+// Identifiant de la liste de verbes du lien (bases triées) : sert au classement "liste du jour"
+// et à ne compter que la MEILLEURE partie de chaque élève sur une même liste.
+const LISTE_ID = [...new Set(VERBES.map(v => String(v.base).toLowerCase()))].sort().join(",");
+
+// Barème (décision du 24/12/2026) : points par verbe capturé, bonus de rapidité (victoire
+// seulement), malus par erreur, multiplicateur de difficulté ; les gains en jeu (pièces de
+// The Chase, The Crowd, police) s'ajoutent tels quels.
+const BAREME = {
+  parVerbe: 30,
+  secondesParVerbe: 60,   // temps "de référence" : bonus de rapidité nul au-delà
+  bonusRapiditeMax: 0.5,  // jusqu'à +50 % des points verbes si très rapide
+  parErreur: 5,
+  multiplicateur: { facile: 1, normal: 1.5, difficile: 2 },
+};
+function calculerPoints(victoire) {
+  const base = BAREME.parVerbe * captures;
+  const secondes = Math.round(((tempsFinal || (tempsDebut ? Date.now() - tempsDebut : 0))) / 1000);
+  const reference = BAREME.secondesParVerbe * Math.max(1, N_TOTAL);
+  const rapidite = victoire ? Math.round(base * BAREME.bonusRapiditeMax * Math.max(0, 1 - secondes / reference)) : 0;
+  const malus = BAREME.parErreur * erreurs;
+  const mult = BAREME.multiplicateur[difficulte] || 1;
+  const gains = Math.max(0, score);
+  const total = Math.max(0, Math.round((base + rapidite - malus) * mult) + gains);
+  return { base, rapidite, malus, mult, gains, total, secondes };
+}
 const VIES_DEPART = 5;
 
 // Sprites fournis par l'utilisateur (silhouettes originales découpées depuis une planche
@@ -183,16 +208,18 @@ async function _supabaseGet(chemin) {
   return res.json();
 }
 
-async function _supabasePatch(chemin, corps) {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/${chemin}`, {
-    method: "PATCH",
-    headers: {
-      apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`,
-      "Content-Type": "application/json", Prefer: "return=minimal",
-    },
-    body: JSON.stringify(corps),
+// Appel d'une fonction SQL (voir outils/supabase_points_classement.sql) : depuis le 24/12/2026
+// le jeu n'écrit plus directement dans la table "joueurs" (droits retirés à la clé publique),
+// il passe par enregistrer_partie / classement_liste.
+async function _supabaseRpc(fonction, args, options = {}) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fonction}`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify(args),
+    keepalive: !!options.keepalive, // pour un envoi qui doit survivre à la fermeture de la page
   });
-  if (!res.ok) throw new Error(`Supabase PATCH ${chemin} -> ${res.status}`);
+  if (!res.ok) throw new Error(`Supabase RPC ${fonction} -> ${res.status} ${await res.text()}`);
+  return res.json();
 }
 
 // Identité mémorisée sur CET appareil (pas de compte réel, pas de mot de passe -- demande
@@ -292,6 +319,8 @@ let vies = VIES_DEPART;
 // Pièce/argent ramassés dans La Poursuite (demande explicite 2026-11-18) -- juste un compteur
 // de performance, aucun effet sur les vies ni la capture des verbes.
 let score = 0;
+let erreurs = 0;            // mauvaises réponses (vie perdue ou mauvais passant) -> malus du barème
+let partieEnregistree = false;
 let verbeCourant = null;
 let miniJeuActif = null;
 let mapActive = false;
@@ -367,6 +396,7 @@ function majHud() {
 }
 
 function perdreVie() {
+  erreurs++;
   vies = Math.max(0, vies - 1);
   majHud();
   if (vies === 0) {
@@ -385,14 +415,17 @@ function _imgTagPerso(perso, pose, taille) {
 function afficherDefaite() {
   mapActive = false;
   miniJeuActif = null;
-  _enregistrerSessionSupabase();
+  if (tempsDebut && !tempsFinal) tempsFinal = Date.now() - tempsDebut;
   document.getElementById("overlay").style.display = "flex";
   document.getElementById("titreJeu").textContent = "💀 Plus de vies !";
   document.getElementById("zoneJeu").innerHTML =
     `${_imgTagPerso(personnage, "assomme", 90)}
      <p style="text-align:center;">Tu as capturé ${captures} / ${N_TOTAL} verbe(s).</p>
-     <button class="bouton" onclick="reinitialiserPartie()">🔄 Recommencer</button>`;
+     ${_htmlDetailPoints(calculerPoints(false))}
+     <button class="bouton" onclick="reinitialiserPartie()">🔄 Recommencer</button>
+     <button class="bouton" onclick="afficherClassement()">🏆 Classement</button>`;
   document.getElementById("feedbackJeu").textContent = "";
+  _enregistrerSessionSupabase(false); // après l'affichage : le résultat s'écrit dans #resultatEnregistrement
 }
 
 // --- CARTE PRINCIPALE ---
@@ -604,10 +637,22 @@ function finMiniJeu() {
   }
 }
 
+// Détail du calcul affiché en fin de partie, + emplacement où s'affiche le résultat de
+// l'enregistrement (meilleur score ou non, total du compte).
+function _htmlDetailPoints(p) {
+  const lignes = [`✅ Verbes : ${captures} × ${BAREME.parVerbe} = ${p.base}`];
+  if (p.rapidite) lignes.push(`⚡ Rapidité : +${p.rapidite}`);
+  if (p.malus) lignes.push(`❌ Erreurs : ${erreurs} × ${BAREME.parErreur} = −${p.malus}`);
+  if (p.mult !== 1) lignes.push(`🎚️ Difficulté ${difficulte} : ×${p.mult}`);
+  if (p.gains) lignes.push(`🪙 Gains en jeu : +${p.gains}`);
+  return `<div style="text-align:center;margin:10px 0;line-height:1.6;color:#ccc;">${lignes.join("<br>")}</div>
+    <p style="text-align:center;font-size:26px;margin:6px 0;">🏅 <strong>${p.total}</strong> points</p>
+    <p id="resultatEnregistrement" style="text-align:center;color:#aaa;min-height:20px;"></p>`;
+}
+
 function afficherVictoire() {
   mapActive = false;
   if (tempsDebut && !tempsFinal) tempsFinal = Date.now() - tempsDebut;
-  _enregistrerSessionSupabase();
   document.getElementById("overlay").style.display = "flex";
   document.getElementById("titreJeu").textContent = "🏁 Mission accomplie !";
   document.getElementById("zoneJeu").innerHTML =
@@ -615,9 +660,11 @@ function afficherVictoire() {
      <p style="text-align:center;font-size:40px;margin:10px 0;">${captures} / ${N_TOTAL}</p>
      <p style="text-align:center;">Tous les verbes irréguliers du jour ont été capturés.</p>
      <p style="text-align:center;font-size:22px;">⏱️ Temps : <strong>${_formatChrono(tempsFinal)}</strong></p>
-     <p style="text-align:center;font-size:18px;">🪙 Gains de la partie : <strong>${score}</strong></p>
-     <button class="bouton" onclick="reinitialiserPartie()">🔄 Recommencer</button>`;
+     ${_htmlDetailPoints(calculerPoints(true))}
+     <button class="bouton" onclick="reinitialiserPartie()">🔄 Recommencer</button>
+     <button class="bouton" onclick="afficherClassement()">🏆 Classement</button>`;
   document.getElementById("feedbackJeu").textContent = "";
+  _enregistrerSessionSupabase(true); // après l'affichage : le résultat s'écrit dans #resultatEnregistrement
 }
 
 function roundRect(c, x, y, w, h, r) {
@@ -1051,6 +1098,7 @@ function captureProcheFoule() {
   if (!cible) return;
   if (!cible.estCorrect) {
     score = Math.max(0, score - POINTS_FOULE_KO);
+    erreurs++;
     majHud();
     foule.popups.push({ texte: `−${POINTS_FOULE_KO}`, x: cible.x, y: cible.y - 100, t: 50, ok: false });
     cible.vx = -cible.vx * 2; cible.vy = -cible.vy * 2; cible.duree = 40; cible.pause = 0; // il s'enfuit
@@ -1635,6 +1683,9 @@ function basculerPleinEcran() {
 // titre -- garde le personnage/la difficulté déjà choisis. Appelable à tout moment (bouton
 // toujours visible, même pendant un mini-jeu).
 function reinitialiserPartie() {
+  if (!partieEnregistree && captures > 0) _enregistrerSessionSupabase(false); // abandon en cours de partie
+  partieEnregistree = false;
+  erreurs = 0;
   captures = 0;
   versCaptures = new Set();
   vies = VIES_DEPART;
@@ -1687,7 +1738,7 @@ async function afficherChoixClasse() {
   document.getElementById("zoneJeu").innerHTML = `<p style="text-align:center;">Chargement...</p>`;
   document.getElementById("feedbackJeu").textContent = "";
   try {
-    const lignes = await _supabaseGet("joueurs?select=classe");
+    const lignes = await _supabaseGet("joueurs?select=classe&actif=eq.true");
     const classes = [...new Set(lignes.map(l => l.classe))].sort();
     if (!classes.length) {
       document.getElementById("zoneJeu").innerHTML =
@@ -1713,7 +1764,7 @@ async function afficherChoixEleve(classe) {
   document.getElementById("zoneJeu").innerHTML = `<p style="text-align:center;">Chargement...</p>`;
   try {
     const eleves = await _supabaseGet(
-      `joueurs?classe=eq.${encodeURIComponent(classe)}&select=id,nom_affiche,score,captures_total,parties_jouees&order=nom_affiche`
+      `joueurs?classe=eq.${encodeURIComponent(classe)}&actif=eq.true&select=id,nom_affiche,classe,score,captures_total,parties_jouees&order=nom_affiche`
     );
     document.getElementById("zoneJeu").innerHTML =
       `<div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
@@ -1735,27 +1786,37 @@ function choisirIdentite(eleve) {
   afficherEcranTitre();
 }
 
-// --- CLASSEMENT (classe + global) ---
+// --- CLASSEMENT (décision du 24/12/2026) : liste du jour (meilleure partie de chaque élève de
+// la classe sur ce lien) + classement général (total des comptes : meilleure partie de chaque
+// liste, additionnée). Élèves partis (actif = false) exclus. ---
 async function afficherClassement() {
   document.getElementById("overlay").style.display = "flex";
   document.getElementById("titreJeu").textContent = "🏆 Classement";
   document.getElementById("zoneJeu").innerHTML = `<p style="text-align:center;">Chargement...</p>`;
-  const _ligne = (e, i) =>
+  const moi = e => identite && e.nom_affiche === identite.nom_affiche && e.classe === identite.classe;
+  const _ligne = (valeur, avecClasse) => (e, i) =>
     `<div style="display:flex; justify-content:space-between; padding:4px 8px;
-                 ${e.nom_affiche === (identite && identite.nom_affiche) ? 'background:#1b1b35; border-radius:6px;' : ''}">
-       <span>${i + 1}. ${e.nom_affiche} (${e.classe})</span><span>🪙 ${e.score}</span>
+                 ${moi(e) ? 'background:#1b1b35; border-radius:6px; font-weight:bold;' : ''}">
+       <span>${["🥇", "🥈", "🥉"][i] || (i + 1) + "."} ${e.nom_affiche}${avecClasse ? ` (${e.classe})` : ""}</span><span>🏅 ${e[valeur]}</span>
      </div>`;
+  const _bloc = (titre, lignes) =>
+    `<div style="flex:1 1 220px; min-width:0;"><p style="margin:6px 0;"><b>${titre}</b></p>${lignes || "<p style='color:#888'>Pas encore de score.</p>"}</div>`;
   try {
-    const [classeTop, global] = await Promise.all([
-      identite
-        ? _supabaseGet(`joueurs?classe=eq.${encodeURIComponent(identite.classe)}&select=nom_affiche,classe,score&order=score.desc&limit=10`)
-        : Promise.resolve([]),
-      _supabaseGet(`joueurs?select=nom_affiche,classe,score&order=score.desc&limit=10`),
+    const classe = identite && identite.classe;
+    const [liste, generalClasse, general] = await Promise.all([
+      _modeDemo ? Promise.resolve([]) : _supabaseRpc("classement_liste", { p_liste: LISTE_ID, p_classe: classe || null }),
+      classe ? _supabaseGet(`joueurs?classe=eq.${encodeURIComponent(classe)}&actif=eq.true&score=gt.0&select=nom_affiche,classe,score&order=score.desc&limit=10`)
+             : Promise.resolve([]),
+      _supabaseGet(`joueurs?actif=eq.true&score=gt.0&select=nom_affiche,classe,score&order=score.desc&limit=10`),
     ]);
+    const verbesListe = LISTE_ID.split(",").join(", ");
     document.getElementById("zoneJeu").innerHTML =
-      `${identite ? `<p><b>Dans ${identite.classe} :</b></p>${classeTop.map(_ligne).join("") || "<p>Pas encore de score.</p>"}` : ""}
-       <p style="margin-top:14px;"><b>Toutes classes :</b></p>
-       ${global.map(_ligne).join("") || "<p>Pas encore de score.</p>"}
+      `<div style="display:flex; gap:18px; flex-wrap:wrap;">
+         ${_modeDemo ? "" : _bloc(`📋 Liste du jour${classe ? ` — ${classe}` : ""}`, liste.map(_ligne("points", !classe)).join(""))}
+         ${classe ? _bloc(`🏫 Général — ${classe}`, generalClasse.map(_ligne("score", false)).join("")) : ""}
+         ${_bloc("🌍 Général — toutes classes", general.map(_ligne("score", true)).join(""))}
+       </div>
+       ${_modeDemo ? "" : `<p class="aide">Liste du jour : ${verbesListe}. Seule ta meilleure partie sur chaque liste compte.</p>`}
        <button class="bouton" style="margin-top:14px;" onclick="afficherEcranTitre()">⬅ Retour</button>`;
   } catch (e) {
     document.getElementById("zoneJeu").innerHTML =
@@ -1764,28 +1825,39 @@ async function afficherClassement() {
   }
 }
 
-// Enregistre la progression de cette partie (score/captures) sur le compte de l'élève --
-// appelé à la fin d'une session (victoire ou défaite), jamais à chaque capture individuelle
-// (pas besoin de surcharger Supabase pour un jeu de cette taille).
-async function _enregistrerSessionSupabase() {
-  if (!identite) return;
+// Enregistre la partie via la fonction SQL enregistrer_partie (une seule fois par partie) :
+// à la victoire, à la défaite, et aussi en cas d'abandon (Recommencer/Quitter/fermeture de la
+// page) dès qu'au moins un verbe a été capturé -- avant, tout était perdu si l'élève fermait
+// la page en cours de route. Le serveur ne garde que la meilleure partie par liste.
+async function _enregistrerSessionSupabase(victoire, options = {}) {
+  if (partieEnregistree) return;
+  const zone = () => document.getElementById("resultatEnregistrement");
+  if (!identite) { if (zone()) zone().textContent = "Partie non enregistrée (aucun joueur choisi)."; return; }
+  if (_modeDemo) { if (zone()) zone().textContent = "Partie d'essai : non comptée dans le classement."; return; }
+  if (!victoire && captures === 0) return; // rien à enregistrer
+  partieEnregistree = true;
+  const p = calculerPoints(victoire);
   try {
-    const nouveauScore = identite.score + score;
-    const nouvellesCaptures = identite.captures_total + captures;
-    const nouvellesParties = identite.parties_jouees + 1;
-    await _supabasePatch(`joueurs?id=eq.${identite.id}`, {
-      score: nouveauScore,
-      captures_total: nouvellesCaptures,
-      parties_jouees: nouvellesParties,
-    });
+    const ancienScore = identite.score || 0;
+    const nouveauScore = await _supabaseRpc("enregistrer_partie", {
+      p_joueur: identite.id, p_liste: LISTE_ID, p_points: p.total, p_verbes: captures,
+      p_duree: p.secondes, p_difficulte: difficulte, p_erreurs: erreurs,
+    }, options);
     identite.score = nouveauScore;
-    identite.captures_total = nouvellesCaptures;
-    identite.parties_jouees = nouvellesParties;
     _sauverIdentite();
+    if (zone()) zone().textContent = nouveauScore > ancienScore
+      ? `🎉 Nouveau record sur cette liste ! Total du compte : ${nouveauScore} points.`
+      : `Ton record sur cette liste reste supérieur. Total du compte : ${nouveauScore} points.`;
   } catch (e) {
     console.error("Enregistrement du score impossible :", e);
+    if (zone()) zone().textContent = "⚠️ Score non enregistré (connexion impossible).";
   }
 }
+
+// Fermeture de la page en pleine partie : on tente quand même d'enregistrer (keepalive).
+window.addEventListener("pagehide", () => {
+  if (!partieTerminee && !partieEnregistree && captures > 0) _enregistrerSessionSupabase(false, { keepalive: true });
+});
 
 // --- ÉCRANS DE DÉMARRAGE (personnage puis difficulté) ---
 function choisirPersonnage(p) {
@@ -1808,6 +1880,8 @@ function afficherChoixPersonnage() {
 
 function choisirDifficulte(d) {
   difficulte = d;
+  partieEnregistree = false;
+  erreurs = 0;
   document.getElementById("overlay").style.display = "none";
   mapActive = true;
   tempsDebut = Date.now();
