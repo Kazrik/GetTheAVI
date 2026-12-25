@@ -2,7 +2,10 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#050510">
 <title id="titrePage">Get The A : VI</title>
 <style>
   * { box-sizing: border-box; }
@@ -86,6 +89,74 @@
   .btn-ctrl { background: #12122a; border: 2px solid #334; color: #eee; border-radius: 8px;
               width: 38px; height: 38px; font-size: 17px; cursor: pointer; }
   .btn-ctrl:hover { border-color: #00eaff; }
+  /* ---------- SMARTPHONE / TABLETTE (2026-12-25) : body.tactile posé au chargement sur les
+     écrans tactiles (ou ?tactile=1 pour tester sur PC). Le jeu occupe tout l'écran en paysage,
+     les commandes clavier sont remplacées par un joystick + des boutons d'action. ---------- */
+  body.tactile { padding: 4px env(safe-area-inset-right) 4px env(safe-area-inset-left);
+                 touch-action: manipulation; -webkit-user-select: none; user-select: none;
+                 overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+  body.tactile h1, body.tactile .sous-titre, body.tactile .conteneur > .aide { display: none; }
+  body.tactile .conteneur { max-width: none; display: flex; flex-direction: column; align-items: center; }
+  body.tactile .hud { width: 100%; max-width: 900px; padding: 3px 10px; margin: 0 0 3px;
+                      font-size: 12px; padding-right: 140px; }
+  body.tactile .barre-controles { top: 4px; right: max(6px, env(safe-area-inset-right)); gap: 4px; }
+  body.tactile .btn-ctrl { width: 34px; height: 30px; font-size: 15px; }
+  body.tactile #info-action { position: fixed; top: 38px; left: 50%; transform: translateX(-50%);
+                              z-index: 5; background: rgba(0,0,0,0.65); padding: 2px 10px;
+                              border-radius: 8px; pointer-events: none; margin: 0; }
+  body.tactile #info-action:empty { display: none; }
+  body.tactile #carte { height: calc(100dvh - 44px); width: auto; max-width: 100%; touch-action: none; }
+  body.tactile .overlay { padding: 4px; }
+  body.tactile .panneau { padding: 8px 10px; max-height: calc(100dvh - 8px); overflow-y: auto; }
+  body.tactile .panneau h2 { font-size: 15px; margin-bottom: 4px; }
+  body.tactile .panneau .aide { display: none; }
+  body.tactile .feedback { min-height: 0; margin-top: 4px; font-size: 13px; }
+  body.tactile #foule-canvas, body.tactile #poursuite-canvas {
+    height: calc(100dvh - 62px); width: auto; max-width: 100%; touch-action: none; }
+  body.tactile .coffre-cadre { height: calc(100dvh - 120px); width: auto; max-width: 100%; margin: 0 auto; }
+  body.tactile .bouton { padding: 10px; margin-top: 6px; }
+  /* The Vault : iOS n'ouvre le clavier que sur un vrai toucher du champ -> consigne clignotante
+     sur l'écran vert tant que le champ n'a pas le focus. */
+  .coffre-indice { display: none; }
+  body.tactile .coffre-indice { display: block; color: #ffe14d; text-shadow: 0 0 4px #ffe14d;
+                                animation: clignote 1s steps(2, start) infinite; }
+  body.tactile .coffre-ecran:focus-within .coffre-indice { display: none; }
+  body.tactile .coffre-deco { display: none; }
+  /* Taille du texte calée sur la hauteur de l'écran vert (et non sur la largeur de la fenêtre). */
+  body.tactile .coffre-ecran { container-type: size; }
+  body.tactile .coffre-ligne { font-size: 13cqh; }
+  body.tactile .coffre-code { font-size: 15cqh; }   /* petit écran : pas la place pour le décor */
+  @keyframes clignote { to { visibility: hidden; } }
+
+  /* Commandes tactiles : joystick à gauche, boutons d'action à droite (contextuels). */
+  #ctrlTactiles { display: none; }
+  body.tactile #ctrlTactiles.visible { display: block; }
+  #joystick { position: fixed; left: max(14px, env(safe-area-inset-left)); bottom: 14px; width: 124px; height: 124px;
+              border-radius: 50%; background: rgba(255,255,255,0.10); border: 2px solid rgba(255,255,255,0.28);
+              z-index: 30; touch-action: none; }
+  #joystick.cache { display: none; }
+  #joyBouton { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px;
+               border-radius: 50%; background: rgba(0,234,255,0.55); box-shadow: 0 0 12px rgba(0,234,255,0.6);
+               pointer-events: none; }
+  #boutonsAction { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: 14px; z-index: 30;
+                   display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
+  .btn-tactile { min-width: 76px; height: 64px; padding: 0 14px; border-radius: 32px; border: 2px solid rgba(255,255,255,0.45);
+                 background: rgba(255,45,120,0.70); color: #fff; font-size: 16px; font-weight: bold;
+                 touch-action: none; box-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+  .btn-tactile.secondaire { background: rgba(0,234,255,0.55); color: #05050f; }
+  .btn-tactile:active, .btn-tactile.appuye { transform: scale(0.93); filter: brightness(1.25); }
+  .ligne-boutons { display: flex; gap: 10px; }
+
+  /* Portrait pendant une phase de jeu : on demande de tourner le téléphone. */
+  #tourner { display: none; }
+  @media (orientation: portrait) {
+    body.tactile.en-jeu #tourner { display: flex; position: fixed; inset: 0; z-index: 100; background: #050510;
+      flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px;
+      text-align: center; font-size: 18px; color: #fff; }
+    body.tactile.en-jeu #ctrlTactiles { display: none; }
+  }
+  #tourner .icone { font-size: 64px; animation: pivoter 1.6s ease-in-out infinite; }
+  @keyframes pivoter { 0%, 20% { transform: rotate(0deg); } 60%, 100% { transform: rotate(90deg); } }
 </style>
 </head>
 <body>
@@ -106,6 +177,12 @@
   <canvas id="carte" width="640" height="400"></canvas>
   <div class="aide">Flèches ou Z Q S D : se déplacer · Entrée : agir</div>
 </div>
+
+<div id="ctrlTactiles">
+  <div id="joystick"><div id="joyBouton"></div></div>
+  <div id="boutonsAction"></div>
+</div>
+<div id="tourner"><div class="icone">📱</div><div>Tourne ton téléphone<br>pour jouer en mode paysage.</div></div>
 
 <div class="overlay" id="overlay">
   <div class="panneau" id="panneau">
@@ -1235,11 +1312,12 @@ function prochainRoleCoffre() {
     `<div class="coffre-cadre"><div class="coffre-ecran"><div class="coffre-texte">
        <div class="coffre-ligne">&gt;ENTER CODE: ${r.label.toUpperCase()}</div>
        <div class="coffre-ligne coffre-code" id="coffreAffichage">${_affichageCoffre("")}</div>
-       <div class="coffre-ligne coffre-statut">ACCESS TERMINAL: ${idTerminal}</div>
-       <div class="coffre-ligne">SYSTEM STATUS: ONLINE</div>
+       <div class="coffre-ligne coffre-statut coffre-deco">ACCESS TERMINAL: ${idTerminal}</div>
+       <div class="coffre-ligne coffre-indice">&gt; TOUCHE ICI</div>
+       <div class="coffre-ligne coffre-deco">SYSTEM STATUS: ONLINE</div>
      </div>
      <input type="text" id="codeCoffre" class="coffre-saisie" autocomplete="off"
-            autocapitalize="off" spellcheck="false"></div></div>
+            autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></div></div>
      <button class="bouton" onclick="validerCoffre()">🔓 UNLOCK</button>`;
   document.getElementById("feedbackJeu").textContent = "";
   setTimeout(() => {
@@ -1642,9 +1720,123 @@ function dessinerPoursuite() {
   scene.sort((a, b) => a.y - b.y).forEach(o => o.dessiner());
 }
 
+
+// =====================================================================================
+// SMARTPHONE / TABLETTE (2026-12-25, "la majorité des élèves joueront sur smartphone")
+// Les commandes tactiles ne font que simuler le clavier : le joystick remplit le même
+// ensemble `touches` que les flèches, les boutons envoient de vrais événements clavier
+// (Entrée, V, Espace, Haut/Bas). Toute la logique de jeu reste donc unique.
+// =====================================================================================
+const MODE_TACTILE = new URLSearchParams(location.search).has("tactile") ||
+  window.matchMedia("(pointer: coarse)").matches || "ontouchstart" in window;
+if (MODE_TACTILE) document.body.classList.add("tactile");
+document.addEventListener("touchstart", () => {
+  if (!document.body.classList.contains("tactile")) document.body.classList.add("tactile");
+}, { once: true, passive: true });
+
+function _toucheClavier(touche, maintien = 90) {
+  document.dispatchEvent(new KeyboardEvent("keydown", { key: touche, bubbles: true }));
+  setTimeout(() => document.dispatchEvent(new KeyboardEvent("keyup", { key: touche, bubbles: true })), maintien);
+}
+
+// --- Joystick : direction (8 directions) -> flèches dans `touches` ---
+(function initJoystick() {
+  const zone = document.getElementById("joystick"), bouton = document.getElementById("joyBouton");
+  const FLECHES = ["arrowleft", "arrowright", "arrowup", "arrowdown"];
+  let pointeur = null;
+  const relacher = () => {
+    pointeur = null;
+    FLECHES.forEach(f => touches.delete(f));
+    bouton.style.transform = "";
+  };
+  const suivre = e => {
+    const r = zone.getBoundingClientRect();
+    const rayon = r.width / 2;
+    let dx = e.clientX - (r.left + rayon), dy = e.clientY - (r.top + rayon);
+    const d = Math.hypot(dx, dy), max = rayon - 10;
+    if (d > max) { dx = dx / d * max; dy = dy / d * max; }
+    bouton.style.transform = `translate(${dx}px, ${dy}px)`;
+    const nx = dx / max, ny = dy / max, seuil = 0.35;
+    const regle = (cle, actif) => actif ? touches.add(cle) : touches.delete(cle);
+    regle("arrowleft", nx < -seuil); regle("arrowright", nx > seuil);
+    regle("arrowup", ny < -seuil);   regle("arrowdown", ny > seuil);
+  };
+  zone.addEventListener("pointerdown", e => {
+    e.preventDefault(); pointeur = e.pointerId; zone.setPointerCapture(e.pointerId); suivre(e);
+  });
+  zone.addEventListener("pointermove", e => { if (e.pointerId === pointeur) suivre(e); });
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(t =>
+    zone.addEventListener(t, e => { if (e.pointerId === pointeur) relacher(); }));
+  window.addEventListener("blur", relacher);
+})();
+
+// --- Boutons d'action contextuels ---
+// Chaque mode a sa liste de boutons [libellé, touche, classe]. Pour la carte, les boutons
+// n'apparaissent que s'ils servent (porte ou véhicule à proximité).
+function _boutonsPourMode(mode) {
+  if (mode === "carte") {
+    const b = [];
+    const s = stationProche();
+    if (s && s.queue.length && !partieTerminee) b.push(["⏎ Entrer", "Enter", ""]);
+    if (joueur.vehicule) b.push(["🚶 Descendre", "v", "secondaire"]);
+    else if (vehiculeProche()) b.push([vehiculeProche().id === "moto" ? "🏍️ Monter" : "🚗 Monter", "v", "secondaire"]);
+    return b;
+  }
+  if (mode === "foule") return [["✋ Interpeller", "Enter", ""]];
+  if (mode === "poursuite") return [["▲", "ArrowUp", "secondaire"], ["▼", "ArrowDown", "secondaire"], ["⤴ Sauter", " ", ""]];
+  return [];
+}
+
+let _signatureControles = "";
+function majControlesTactiles() {
+  if (!document.body.classList.contains("tactile")) return;
+  const overlayVisible = document.getElementById("overlay").style.display === "flex";
+  const mode = mapActive && !overlayVisible ? "carte"
+    : (miniJeuActif === "foule" && foule) ? "foule"
+    : (miniJeuActif === "poursuite" && poursuite) ? "poursuite" : "";
+  const boutons = _boutonsPourMode(mode);
+  const signature = mode + "|" + boutons.map(b => b[0]).join(",");
+  if (signature === _signatureControles) return;
+  _signatureControles = signature;
+
+  document.body.classList.toggle("en-jeu", !!mode);
+  document.getElementById("ctrlTactiles").classList.toggle("visible", !!mode);
+  document.getElementById("joystick").classList.toggle("cache", mode === "poursuite" || !mode);
+  if (mode !== "carte" && mode !== "foule") ["arrowleft", "arrowright", "arrowup", "arrowdown"].forEach(f => touches.delete(f));
+
+  const zone = document.getElementById("boutonsAction");
+  zone.innerHTML = "";
+  // The Chase : ▲ ▼ côte à côte au-dessus du gros bouton Sauter.
+  const conteneurs = mode === "poursuite" ? [document.createElement("div"), zone] : [zone, zone, zone];
+  if (mode === "poursuite") { conteneurs[0].className = "ligne-boutons"; zone.appendChild(conteneurs[0]); }
+  boutons.forEach(([libelle, touche, classe], i) => {
+    const btn = document.createElement("button");
+    btn.className = "btn-tactile " + classe;
+    btn.textContent = libelle;
+    btn.addEventListener("pointerdown", e => {
+      e.preventDefault();
+      btn.classList.add("appuye"); setTimeout(() => btn.classList.remove("appuye"), 120);
+      _toucheClavier(touche, touche === " " ? 120 : 60);
+    });
+    (mode === "poursuite" && i < 2 ? conteneurs[0] : zone).appendChild(btn);
+  });
+}
+
+// Plein écran + paysage verrouillé au lancement d'une partie (Android ; iOS ignore sans erreur).
+function _pleinEcranMobile() {
+  if (!document.body.classList.contains("tactile") || document.fullscreenElement) return;
+  const el = document.documentElement;
+  if (el.requestFullscreen) {
+    el.requestFullscreen().then(() => {
+      if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {});
+    }).catch(() => {});
+  }
+}
+
 // --- BOUCLE PRINCIPALE ---
 function boucle() {
   _tempsAnim++;
+  majControlesTactiles();
   _majChrono();
   let dx = 0, dy = 0;
   if (touches.has("arrowleft") || touches.has("q")) dx -= 1;
@@ -1899,6 +2091,7 @@ function afficherChoixPersonnage() {
 }
 
 function choisirDifficulte(d) {
+  _pleinEcranMobile();
   difficulte = d;
   partieEnregistree = false;
   erreurs = 0;
