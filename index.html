@@ -399,10 +399,10 @@ function _spriteDispo(perso, pose) {
 // Dessine le sprite (perso/pose) centré en (x,y), hauteur fixée, retourné à gauche si
 // faceGauche -- renvoie false (rien dessiné) si ce sprite n'est pas disponible, pour laisser
 // l'appelant retomber sur le rendu vectoriel existant.
-function dessinerPersonnage(c, x, y, perso, pose, faceGauche, hauteur) {
+function dessinerPersonnage(c, x, y, perso, pose, faceGauche, hauteur, largeurForcee) {
   if (!_spriteDispo(perso, pose)) return false;
   const img = IMAGES[perso][pose];
-  const largeur = hauteur * (img.naturalWidth / img.naturalHeight);
+  const largeur = largeurForcee || hauteur * (img.naturalWidth / img.naturalHeight);
   c.save();
   c.translate(x, y);
   if (faceGauche) c.scale(-1, 1);
@@ -655,8 +655,10 @@ function _retournerVehicule(sprite, versGauche) { return versGauche !== NATIF_GA
 // les deux vues donnait un véhicule bien plus petit vu de dessus que vu de côté (signalé
 // 2026-11-23). On calibre donc la hauteur "dessus" pour que la longueur apparente reste la
 // même que vue de côté : hauteur_dessus = hauteur_cote * (largeur/hauteur du sprite côté).
+// Voiture vue du dessus : largeur ramenée à 40 px (54 px avec les proportions du sprite, trop
+// large face aux 36 px de hauteur en vue côté -- signalé 2026-12-26).
 const TAILLE_VEHICULE = {
-  voiture: { cote: 36, haut: 92 },
+  voiture: { cote: 36, haut: 92, largeurHaut: 40 },
   moto:    { cote: 32, haut: 37 },
 };
 
@@ -1082,6 +1084,41 @@ function _avancer(axe, pas, rayon) {
     }
   }
 }
+// Conduite d'un véhicule (signalé 2026-12-26 : voiture vue de côté alors qu'elle monte une rue
+// verticale, surtout au joystick où la diagonale est fréquente). Un véhicule ne roule jamais en
+// diagonale : avec deux directions demandées, il TOURNE si la rue perpendiculaire est libre,
+// sinon il continue tout droit. La vue (côté / dessus) et le sens suivent le déplacement RÉEL,
+// pas la touche (une touche "droite" bloquée par un trottoir ne fait plus passer en vue côté).
+const VIRAGE_ANTICIPATION = 64;
+function _conduire(dx, dy, vitesse, rayon) {
+  const x0 = joueur.x, y0 = joueur.y;
+  if (dx && dy) {
+    // On ne tourne que s'il y a une vraie rue perpendiculaire : route encore présente à
+    // VIRAGE_ANTICIPATION px dans cette direction (plus que la largeur d'une rue). Sans ça, la
+    // largeur de la chaussée suffisait et la voiture zigzaguait d'un bord à l'autre.
+    const perpendiculaire = derniereHorizontale ? "y" : "x";
+    const sens = perpendiculaire === "x" ? dx : dy;
+    const rueLaterale = [VIRAGE_ANTICIPATION / 2, VIRAGE_ANTICIPATION].every(d => perpendiculaire === "x"
+      ? _pointRoute(x0 + sens * d, y0) : _pointRoute(x0, y0 + sens * d));
+    let tourne = false;
+    if (rueLaterale) {
+      _avancer(perpendiculaire, sens * vitesse, rayon);
+      tourne = Math.abs(joueur.x - x0) + Math.abs(joueur.y - y0) > 0.5;
+    }
+    if (!tourne) {
+      const axe = derniereHorizontale ? "x" : "y";
+      _avancer(axe, (axe === "x" ? dx : dy) * vitesse, rayon);
+    }
+  } else if (dx) {
+    _avancer("x", dx * vitesse, rayon);
+  } else if (dy) {
+    _avancer("y", dy * vitesse, rayon);
+  }
+  const mx = joueur.x - x0, my = joueur.y - y0;
+  if (Math.abs(mx) > Math.abs(my) * 1.2 && Math.abs(mx) > 0.5) { derniereHorizontale = true; faceGaucheMap = mx < 0; }
+  else if (Math.abs(my) > Math.abs(mx) * 1.2 && Math.abs(my) > 0.5) { derniereHorizontale = false; faceBasMap = my > 0; }
+}
+
 // Point de route (strict, sans tolérance de gabarit) le plus proche -- en descendant d'un
 // véhicule garé contre le trottoir, le piéton se retrouvait hors masque et bloqué net.
 function _pointRouteProche(px, py) {
@@ -1167,7 +1204,8 @@ function dessinerMap() {
   }
   ctx.save();
   if (!POLICE.horizontale && POLICE.dy > 0) { ctx.translate(px, py); ctx.scale(1, -1); ctx.translate(-px, -py); }
-  dessinerPersonnage(ctx, px, py, "pnj", poseP, POLICE.horizontale && POLICE.dx > 0, hP);
+  dessinerPersonnage(ctx, px, py, "pnj", poseP, POLICE.horizontale && POLICE.dx > 0, hP,
+    POLICE.horizontale ? undefined : TAILLE_VEHICULE.voiture.largeurHaut);
   ctx.restore();
   ctx.font = "16px sans-serif";
   ctx.textAlign = "center";
@@ -1195,7 +1233,8 @@ function dessinerMap() {
       ctx.translate(jx, jy); ctx.scale(1, -1); ctx.translate(-jx, -jy);
     }
     dessine = dessinerPersonnage(ctx, jx, jy, `vehicule_${personnage}`, pose,
-      horizontal && _retournerVehicule(joueur.vehicule, faceGaucheMap), h);
+      horizontal && _retournerVehicule(joueur.vehicule, faceGaucheMap), h,
+      horizontal ? undefined : TAILLE_VEHICULE[joueur.vehicule].largeurHaut);
     ctx.restore();
   } else {
     const poseMap = enMouvementMap ? poseAnimee(personnage, "marche", 0) : "repos";
@@ -2092,15 +2131,19 @@ function boucle() {
     const vehiculeActif = joueur.vehicule && VEHICULES.find(v => v.id === joueur.vehicule);
     const vitesse = vehiculeActif ? vehiculeActif.vitesse : VITESSE;
     const rayonPassage = vehiculeActif ? vehiculeActif.rayon : 0;
-    if (dx) {
-      _avancer("x", (dx / norme) * vitesse, rayonPassage);
-      faceGaucheMap = dx < 0;
-      derniereHorizontale = true;
-    }
-    if (dy) {
-      _avancer("y", (dy / norme) * vitesse, rayonPassage);
-      faceBasMap = dy > 0;
-      if (!dx) derniereHorizontale = false;
+    if (vehiculeActif) {
+      _conduire(dx, dy, vitesse, rayonPassage);
+    } else {
+      if (dx) {
+        _avancer("x", (dx / norme) * vitesse, rayonPassage);
+        faceGaucheMap = dx < 0;
+        derniereHorizontale = true;
+      }
+      if (dy) {
+        _avancer("y", (dy / norme) * vitesse, rayonPassage);
+        faceBasMap = dy > 0;
+        if (!dx) derniereHorizontale = false;
+      }
     }
     _majPolice();
     dessinerMap();
@@ -2214,6 +2257,7 @@ function afficherEcranTitre() {
     `<p style="text-align:center;">Bonjour <b>${identite.nom_affiche}</b> (${identite.classe}) !</p>
      <p style="text-align:center;">Explore la ville et capture les formes des verbes
      irréguliers du jour dans les 4 lieux de la carte.</p>
+     ${_modeDemo ? _AVERTISSEMENT_DEMO : ""}
      <button class="bouton" onclick="afficherChoixPersonnage()">▶ Commencer</button>
      <button class="bouton" onclick="afficherClassement()">🏆 Classement</button>
      <button class="bouton" onclick="identite = null; _sauverIdentite(); afficherChoixClasse();">🔄 Changer de joueur</button>`;
@@ -2278,6 +2322,13 @@ function choisirIdentite(eleve) {
 // --- CLASSEMENT (décision du 24/12/2026) : liste du jour (meilleure partie de chaque élève de
 // la classe sur ce lien) + classement général (total des comptes : meilleure partie de chaque
 // liste, additionnée). Élèves partis (actif = false) exclus. ---
+// Sans liste de verbes dans le lien (?l= / ?v=), le jeu tourne en démo et n'enregistre rien --
+// signalé 2026-12-26 : une partie jouée ainsi n'apparaissait pas au classement, sans explication.
+const _AVERTISSEMENT_DEMO =
+  `<p style="text-align:center;background:#3a2a00;border:1px solid #ffd166;border-radius:8px;padding:8px;color:#ffd166;">
+     ⚠️ <b>Partie d'essai</b> : ce lien ne contient pas de liste de verbes, la partie ne sera
+     <b>pas comptée</b> au classement. Ouvre le lien ou le QR code donné par ton professeur.</p>`;
+
 async function afficherClassement() {
   document.getElementById("overlay").style.display = "flex";
   document.getElementById("titreJeu").textContent = "🏆 Classement";
@@ -2305,6 +2356,7 @@ async function afficherClassement() {
          ${classe ? _bloc(`🏫 Général — ${classe}`, generalClasse.map(_ligne("score", false)).join("")) : ""}
          ${_bloc("🌍 Général — toutes classes", general.map(_ligne("score", true)).join(""))}
        </div>
+       ${_modeDemo ? _AVERTISSEMENT_DEMO : ""}
        ${_modeDemo ? "" : `<p class="aide">Liste du jour : ${verbesListe}. Seule ta meilleure partie sur chaque liste compte.</p>`}
        <button class="bouton" style="margin-top:14px;" onclick="afficherEcranTitre()">⬅ Retour</button>`;
   } catch (e) {
