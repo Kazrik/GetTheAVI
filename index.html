@@ -503,18 +503,31 @@ const stations = [
   { id: "poursuite", nom: "The Chase",    emoji: "🚨", x: 965, y: 745, queue: [] },  // hôpital, bas droite
 ];
 
-// Une épreuve = un verbe et TOUJOURS ses 3 formes, même identiques : cut / cut / cut fait 3
-// réponses (décision 2026-12-26 : "ce n'est pas un problème, ça aide à les retenir"). Avant,
-// les formes identiques étaient fusionnées et l'épreuve se réduisait à 1 ou 2 réponses.
-// groupeCourant reste un tableau (un seul verbe) pour garder formesEpreuve() générique.
-function _grouperVerbes(liste) {
-  return liste.map(v => [v]);
+// ÉPREUVES (moteur générique, 2026-12-26, prépare Vocabulary / Grammar) : les 4 lieux ne
+// connaissent que des épreuves = { id, sujet, titre, faute, elements, reponses } où chaque
+// réponse = { role (unique), type, label (ce qu'on demande), value (la réponse), decoys }.
+// `elements` = ce qui compte comme capturé / acquis (un verbe, un mot, une phrase).
+// Verbes : une épreuve = un verbe et TOUJOURS ses 3 formes, même identiques (cut / cut / cut =
+// 3 réponses, décision 2026-12-26 : "ça aide à les retenir").
+function _epreuveVerbe(v) {
+  const cle = _sansIndication(v.base).toLowerCase(), BASE = cle.toUpperCase();
+  return {
+    id: "vi:" + cle, sujet: BASE, titre: "TO " + BASE, elements: ["vi:" + cle],
+    faute: `n'est pas une forme de ${BASE}`,
+    reponses: formesVerbe(v).map(f => ({
+      role: cle + "|" + f.role, type: f.role, label: f.label, value: f.value,
+      decoys: (v.decoys && v.decoys[f.role]) || [],
+    })),
+  };
 }
+let EPREUVES = [];
+function construireEpreuves() { EPREUVES = VERBES.map(_epreuveVerbe); }
 
 function reconstruireStations() {
   stations.forEach(s => { s.queue = []; });
-  if (!VERBES.length) return;
-  const groupes = _grouperVerbes(VERBES);
+  if (!EPREUVES.length) construireEpreuves();
+  if (!EPREUVES.length) return;
+  const groupes = EPREUVES;
   groupes.forEach((g, i) => stations[i % stations.length].queue.push(g));
   // Moins de verbes que de stations (ex: 3 verbes pour 4 lieux, cas réel de la démo) : le
   // round-robin ci-dessus laisse certaines stations sans AUCUN verbe, affichées "✓ fait"
@@ -538,8 +551,7 @@ let vies = VIES_DEPART;
 let score = 0;
 let erreurs = 0;            // mauvaises réponses (vie perdue ou mauvais passant) -> malus du barème
 let partieEnregistree = false;
-let verbeCourant = null;   // premier verbe de l'épreuve (compatibilité)
-let groupeCourant = [];    // verbes de l'épreuve en cours
+let epreuveCourante = null;  // épreuve du lieu où l'on est entré (voir ÉPREUVES)
 let miniJeuActif = null;
 let mapActive = false;
 let partieTerminee = false;
@@ -559,26 +571,11 @@ function formesVerbe(v) {
     { role: "participe", label: "Participe passé", value: _sansIndication(v.participe) },
   ];
 }
-// Formes à trouver dans l'épreuve en cours (groupe d'un ou plusieurs verbes). Rôles préfixés
-// par le verbe pour rester uniques ; avec plusieurs verbes, le libellé précise le verbe et le
-// prétérit est demandé en premier (la base, souvent identique, est alors validée d'office).
-function formesEpreuve() {
-  const multi = groupeCourant.length > 1;
-  return groupeCourant.flatMap(v => {
-    const f = formesVerbe(v).map(x => ({
-      ...x, role: _sansIndication(v.base) + "|" + x.role, type: x.role, verbe: v,
-      label: multi ? `${x.label} de ${_sansIndication(v.base).toUpperCase()}` : x.label,
-    }));
-    return multi ? [f[1], f[2], f[0]] : f;
-  });
-}
-function _basesEpreuve() {
-  return groupeCourant.map(v => _sansIndication(v.base).toUpperCase()).join(" · ");
-}
-function _decoysEpreuve(types) {
-  const d = [];
-  groupeCourant.forEach(v => types.forEach(r => (v.decoys[r] || []).forEach(x => d.push(x.toLowerCase()))));
-  return d;
+// Réponses à trouver dans l'épreuve en cours.
+function formesEpreuve() { return epreuveCourante ? epreuveCourante.reponses : []; }
+function _basesEpreuve() { return epreuveCourante ? epreuveCourante.sujet : ""; }
+function _decoysEpreuve() {
+  return formesEpreuve().flatMap(r => r.decoys.map(x => String(x).toLowerCase()));
 }
 
 function melanger(arr) {
@@ -1107,8 +1104,7 @@ function tenterEntrer() {
   const s = stationProche();
   if (!s || s.queue.length === 0) return;
   if (joueur.vehicule) descendreVehicule(); // on se gare devant et on entre
-  groupeCourant = s.queue.shift();
-  verbeCourant = groupeCourant[0];
+  epreuveCourante = s.queue.shift();
   if (POLICE.enAlerte) _eloignerPolice();   // refuge : la poursuite s'arrête à la porte
   mapActive = false;
   miniJeuActif = s.id;
@@ -1120,8 +1116,8 @@ function tenterEntrer() {
 }
 
 function finMiniJeu() {
-  groupeCourant.forEach(v => {
-    if (!versCaptures.has(v.base)) { versCaptures.add(v.base); captures++; }
+  epreuveCourante.elements.forEach(id => {
+    if (!versCaptures.has(id)) { versCaptures.add(id); captures++; }
   });
   majHud();
   document.getElementById("overlay").style.display = "none";
@@ -1448,7 +1444,7 @@ function demarrerFoule() {
   const valeursUniques = [...new Set(formes.map(f => f.value.toLowerCase()))];
   // Distracteurs = vrais verbes à l'orthographe proche, précalculés côté Python (voir
   // generer_verbquest_html/_decoys_reels_vi) -- jamais de mots inventés (demande explicite).
-  let decoys = _decoysEpreuve(["base", "preterit", "participe"]);
+  let decoys = _decoysEpreuve();
   decoys = melanger([...new Set(decoys)].filter(d => !valeursUniques.includes(d))).slice(0, 7);
   const tousLesMots = melanger([...formes.map(f => f.value.toLowerCase()), ...decoys]);
 
@@ -1633,7 +1629,7 @@ function captureProcheFoule() {
     foule.popups.push({ texte: `−${POINTS_FOULE_KO}`, x: cible.x, y: cible.y - 100, t: 50, ok: false });
     cible.vx = -cible.vx * 2; cible.vy = -cible.vy * 2; cible.duree = 40; cible.pause = 0; // il s'enfuit
     document.getElementById("feedbackJeu").innerHTML =
-      `<span class="ko">❌ « ${cible.val} » n'est pas une forme de ${_basesEpreuve()} — −${POINTS_FOULE_KO} points.</span>`;
+      `<span class="ko">❌ « ${cible.val} » ${epreuveCourante.faute} — −${POINTS_FOULE_KO} points.</span>`;
     return;
   }
   cible.capture = true;
@@ -1666,9 +1662,9 @@ function prochainRolePolice() {
   const r = restants[0];
   policeAttendu = r.value.toLowerCase();
   policeRoleCourant = r.role;
-  document.getElementById("titreJeu").textContent = `🚓 The Precinct — TO ${_basesEpreuve()}`;
+  document.getElementById("titreJeu").textContent = `🚓 The Precinct — ${epreuveCourante.titre}`;
   const valeursUniquesP = new Set(policeRoles.map(f => f.value.toLowerCase()));
-  const decoys = melanger((r.verbe.decoys[r.type] || []).filter(
+  const decoys = melanger(r.decoys.filter(
     d => !valeursUniquesP.has(d.toLowerCase())
   )).slice(0, 5);
   const options = melanger([r.value, ...decoys]);
@@ -1738,7 +1734,7 @@ function prochainRoleCoffre() {
   const r = restants[0];
   coffreAttendu = r.value.toLowerCase();
   coffreRoleCourant = r.role;
-  document.getElementById("titreJeu").textContent = `🔐 The Vault — TO ${_basesEpreuve()}`;
+  document.getElementById("titreJeu").textContent = `🔐 The Vault — ${epreuveCourante.titre}`;
   document.getElementById("panneau").classList.add("panneau-large");
   const idTerminal = `${10 + Math.floor(Math.random() * 89)}-${100 + Math.floor(Math.random() * 899)}`;
   document.getElementById("zoneJeu").innerHTML =
@@ -1850,7 +1846,7 @@ function _nouveauMechant(xDepart) {
 function _lancerRondePoursuite() {
   const formes = formesEpreuve();
   const valeursUniques = [...new Set(formes.map(f => f.value.toLowerCase()))];
-  let decoys = _decoysEpreuve(["base", "preterit", "participe"]);
+  let decoys = _decoysEpreuve();
   decoys = melanger([...new Set(decoys)].filter(d => !valeursUniques.includes(d))).slice(0, 4);
   const typesPolicier = Object.keys(SPRITES.policiers || {});
   const tireType = (liste) => liste.length ? liste[Math.floor(Math.random() * liste.length)] : null;
@@ -2074,7 +2070,7 @@ function dessinerPoursuite() {
       m.traitee = true;
       if (poursuite.sautY > POURSUITE_SEUIL_SAUT) continue; // sauté par-dessus : ni gain ni perte
       if (!m.estCorrect) {
-        _arreterHeros(`🚨 « ${m.val} » n'est pas une forme de ${_basesEpreuve()} — il fallait l'éviter ! Arrêté, on recommence.`);
+        _arreterHeros(`🚨 « ${m.val} » ${epreuveCourante.faute} — il fallait l'éviter ! Arrêté, on recommence.`);
         interrompue = true;
         break;
       }
@@ -2357,8 +2353,7 @@ function reinitialiserPartie() {
   vies = VIES_DEPART;
   score = 0;
   partieTerminee = false;
-  verbeCourant = null;
-  groupeCourant = [];
+  epreuveCourante = null;
   arrestation = null;
   miniJeuActif = null;
   foule = null;
