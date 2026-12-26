@@ -48,6 +48,8 @@
   /* Mot à deviner écrit sur la pancarte tenue par le suspect (demande explicite 2026-11-24)
      plutôt qu'en étiquette séparée -- la pancarte occupe toujours la même zone (bas-centre)
      sur ces 24 portraits, détourés depuis le même gabarit. */
+  .mot-legende { margin-top: 4px; font-size: 13px; font-weight: bold; color: #fff; line-height: 1.15;
+                 min-height: 30px; display: flex; align-items: center; justify-content: center; overflow-wrap: anywhere; }
   .mot-pancarte { position: absolute; /* left/top/right/bottom : par portrait (PLAQUES_MUGSHOTS) */
                   display: flex; align-items: center; justify-content: center; padding: 0 2%;
                   color: #fff; font-weight: bold; font-size: clamp(9px, 11cqw, 20px); line-height: 1.05;
@@ -62,6 +64,15 @@
   .feedback { min-height: 20px; text-align: center; font-weight: bold; font-size: 14px; margin-top: 10px; }
   .feedback .ok { color: #2ecc71; }
   .feedback .ko { color: #ff5d7a; }
+  /* Menu d'un parcours (2026-12-26) */
+  .parc-entete { text-align: center; font-size: 18px; font-weight: bold; color: #ffd166; margin: 4px 0 8px; }
+  .parc-partie { background: #0f0f26; border: 2px solid #334; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+  .parc-titre { font-weight: bold; font-size: 16px; }
+  .parc-titre small { font-weight: normal; color: #aaa; font-size: 12px; }
+  .parc-barre { height: 8px; background: #223; border-radius: 4px; margin: 8px 0 3px; overflow: hidden; }
+  .parc-barre span { display: block; height: 100%; background: linear-gradient(90deg, #00eaff, #2ecc71); }
+  .parc-info { font-size: 12px; color: #aaa; }
+  .bouton.bouton-second { background: #334; color: #eee; }
   /* Révisions (2026-12-26) */
   .rev-onglets { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-bottom: 8px; }
   .rev-onglet, .rev-puce, .rev-outil { background: #1a1a3a; color: #eee; border: 2px solid #334; border-radius: 16px;
@@ -84,6 +95,8 @@
   .rev-forme.cachee b { color: #ffd166; }
   .rev-forme.joue { border-color: #ffd166; transform: scale(1.05); }
   .rev-ipa { display: block; font-size: 12px; color: #00eaff; min-height: 14px; }
+  .rev-ligne-voc { grid-template-columns: 40px 1fr 1.2fr; }
+  .rev-fr { color: #ddd; font-size: 14px; text-align: center; }
   .rev-trad { display: block; font-size: 11px; color: #999; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .rev-forme.revelee { animation: revele 0.35s; }
   @keyframes revele { from { transform: rotateY(90deg); } to { transform: none; } }
@@ -107,6 +120,7 @@
   body.tactile .rev-onglets, body.tactile .rev-outils { margin: 0 0 4px; gap: 4px; }
   body.tactile .rev-onglet, body.tactile .rev-outil, body.tactile .rev-puce { padding: 3px 9px; font-size: 12px; }
   body.tactile .rev-entete { display: none; }
+  body.tactile .rev-ligne.rev-ligne-voc { grid-template-columns: 32px 1fr 1.2fr; }
   body.tactile .rev-ligne { padding: 3px 4px; grid-template-columns: 32px 1fr 1fr 1fr; }
   body.tactile .rev-forme { padding: 2px; }
   body.tactile .rev-forme b { font-size: 14px; }
@@ -266,7 +280,7 @@
 </div>
 <div class="conteneur">
   <h1 id="titreH1">🌃 Get The A : VI</h1>
-  <div class="sous-titre">Explore la ville, entre dans un lieu (⏎) et capture les formes de chaque verbe.</div>
+  <div class="sous-titre" id="sousTitre">Explore la ville, entre dans un lieu (⏎) et capture les formes de chaque verbe.</div>
   <div class="hud">
     <div id="hud-score">🎯 Capturés : 0 / 0</div>
     <div id="hud-chrono">⏱️ 0:00</div>
@@ -287,8 +301,8 @@
   <div class="accueil-titre">
     <div class="ligne"><span class="mot" style="--i:0">Get</span></div>
     <div class="ligne petite"><span class="mot" style="--i:1">The</span> <span class="mot rose" style="--i:2">A</span></div>
-    <div class="ligne jaune"><span class="mot" style="--i:3">Verbes</span></div>
-    <div class="ligne jaune"><span class="mot" style="--i:4">Irréguliers</span></div>
+    <div class="ligne jaune"><span class="mot" id="accueilMot1" style="--i:3">Verbes</span></div>
+    <div class="ligne jaune"><span class="mot" id="accueilMot2" style="--i:4">Irréguliers</span></div>
   </div>
   <div class="press-start">★ Press Start ★</div>
 </div>
@@ -320,8 +334,16 @@ const VERBES_DEMO = [
 ];
 
 const _paramsURL = new URLSearchParams(location.search);
+const SUPABASE_URL = "https://dkcizzhtrtdbuqyikhrw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_rffGYLUyLJvr6FRQej11uA_SDe0d7zn";
 let VERBES = VERBES_DEMO;
 let _modeDemo = true;
+function _chargerDicoVI() {
+  const xhr = new XMLHttpRequest();
+  xhr.open("GET", "verbes_vi.json", false);
+  xhr.send();
+  return xhr.status === 200 ? JSON.parse(xhr.responseText) : {};
+}
 const _vParam = _paramsURL.get("v");
 // Lien court (2026-12-24) : `l` = bases verbales séparées par des virgules ; formes et pièges
 // sont lus dans verbes_vi.json (dictionnaire exporté par Evaluator dans ce dépôt). L'ancien
@@ -331,14 +353,9 @@ const _vParam = _paramsURL.get("v");
 const _lParam = _paramsURL.get("l");
 if (_lParam && !_vParam) {
   try {
-    const xhr = new XMLHttpRequest();
-    xhr.open("GET", "verbes_vi.json", false);
-    xhr.send();
-    if (xhr.status === 200) {
-      const dico = JSON.parse(xhr.responseText);
-      const trouves = _lParam.split(",").map(b => dico[b.trim().toLowerCase()]).filter(Boolean);
-      if (trouves.length) { VERBES = trouves; _modeDemo = false; }
-    }
+    const dico = _chargerDicoVI();
+    const trouves = _lParam.split(",").map(b => dico[b.trim().toLowerCase()]).filter(Boolean);
+    if (trouves.length) { VERBES = trouves; _modeDemo = false; }
   } catch (e) {
     console.error("Dictionnaire de verbes indisponible, bascule sur la démo :", e);
   }
@@ -351,14 +368,63 @@ if (_vParam) {
     console.error("Lien de verbes invalide, bascule sur la démo :", e);
   }
 }
-const TITRE_PAGE = _paramsURL.get("t") || (_modeDemo ? "Get The A : VI (démo)" : "Get The A : VI");
+// PARCOURS (2026-12-26) : `?p=code` -> contenu lu dans Supabase (lire_parcours), créé par
+// Evaluator : { titre, classe, mode: "detail" | "melange", parties: [
+//   { type: "vi", titre, bases: [...] },
+//   { type: "voc", titre, mots: [{ en, fr, pieges: [...] }] } ] }.
+// "detail" : l'élève joue chaque partie séparément (menu) ; "melange" : une seule partie avec
+// tout. Lecture synchrone, comme verbes_vi.json : tout le reste du script en dépend.
+const _pParam = (_paramsURL.get("p") || "").trim().toLowerCase();
+let PARCOURS = null;
+if (_pParam) {
+  try {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `${SUPABASE_URL}/rest/v1/rpc/lire_parcours`, false);
+    xhr.setRequestHeader("apikey", SUPABASE_KEY);
+    xhr.setRequestHeader("Authorization", `Bearer ${SUPABASE_KEY}`);
+    xhr.setRequestHeader("Content-Type", "application/json");
+    xhr.send(JSON.stringify({ p_code: _pParam }));
+    const d = xhr.status === 200 ? JSON.parse(xhr.responseText || "null") : null;
+    if (d && Array.isArray(d.parties) && d.parties.length) PARCOURS = { ...d, code: _pParam };
+  } catch (e) {
+    console.error("Parcours introuvable, bascule sur la démo :", e);
+  }
+}
+if (PARCOURS) {
+  const dico = PARCOURS.parties.some(p => p.type === "vi") ? _chargerDicoVI() : {};
+  PARCOURS.parties = PARCOURS.parties.filter(p => {
+    if (p.type === "vi") p.verbes = (p.bases || []).map(b => dico[String(b).trim().toLowerCase()]).filter(Boolean);
+    if (p.type === "voc") p.mots = (p.mots || []).filter(m => m && m.en && m.fr);
+    return (p.verbes && p.verbes.length) || (p.mots && p.mots.length);
+  });
+  if (PARCOURS.parties.length) {
+    _modeDemo = false;
+    VERBES = PARCOURS.parties.flatMap(p => p.verbes || []);
+  } else PARCOURS = null;
+}
+const _TYPES_PARTIE = { vi: "VI", voc: "Vocabulary", gram: "Grammar" };
+// Écran d'accueil : le titre suit le contenu du parcours (Verbes Irréguliers / Vocabulary /
+// Grammar, « Révisions » quand le parcours mélange plusieurs types).
+if (PARCOURS) {
+  const types = [...new Set(PARCOURS.parties.map(p => p.type))];
+  const mots = types.length > 1 ? ["Révisions", ""] : types[0] === "voc" ? ["Vocabulary", ""]
+    : types[0] === "gram" ? ["Grammar", ""] : ["Verbes", "Irréguliers"];
+  document.getElementById("accueilMot1").textContent = mots[0];
+  const m2 = document.getElementById("accueilMot2");
+  if (mots[1]) m2.textContent = mots[1]; else m2.parentElement.remove();
+  document.getElementById("sousTitre").textContent = "Explore la ville, entre dans un lieu (⏎) et capture les bonnes réponses.";
+}
+const TITRE_PAGE = _paramsURL.get("t") || (PARCOURS ? PARCOURS.titre || "Get The A" :
+  (_modeDemo ? "Get The A : VI (démo)" : "Get The A : VI"));
 document.title = TITRE_PAGE;
 document.getElementById("titrePage").textContent = TITRE_PAGE;
 document.getElementById("titreH1").textContent = "🌃 " + TITRE_PAGE;
-const N_TOTAL = VERBES.length;
-// Identifiant de la liste de verbes du lien (bases triées) : sert au classement "liste du jour"
-// et à ne compter que la MEILLEURE partie de chaque élève sur une même liste.
-const LISTE_ID = [...new Set(VERBES.map(v => String(v.base).toLowerCase()))].sort().join(",");
+// N_TOTAL = éléments à capturer dans la partie (verbes, mots) ; LISTE_ID = identifiant de la
+// liste jouée (classement "liste du jour", seule la MEILLEURE partie de chaque élève compte) :
+// bases triées pour un lien de verbes, "p:code:partie" pour un parcours. Recalculés par
+// construireEpreuves() quand on choisit une partie du parcours.
+let N_TOTAL = VERBES.length;
+let LISTE_ID = [...new Set(VERBES.map(v => String(v.base).toLowerCase()))].sort().join(",");
 
 // Barème (décision du 24/12/2026) : points par verbe capturé, bonus de rapidité (victoire
 // seulement), malus par erreur, multiplicateur de difficulté ; les gains en jeu (pièces de
@@ -370,6 +436,10 @@ const BAREME = {
   parErreur: 5,
   multiplicateur: { facile: 1, normal: 1.5, difficile: 2 },
 };
+function _nomElements() {
+  const types = new Set(EPREUVES.flatMap(e => e.elements.map(id => id.split(":")[0])));
+  return types.size > 1 ? "éléments" : types.has("voc") ? "mots" : "verbes";
+}
 function calculerPoints(victoire) {
   const base = BAREME.parVerbe * captures;
   const secondes = Math.round(((tempsFinal || (tempsDebut ? Date.now() - tempsDebut : 0))) / 1000);
@@ -403,8 +473,6 @@ Object.keys(SPRITES).forEach(perso => {
 // autres". Pas de mot de passe (décision explicite, public mineur) -- la clé "publishable"
 // ci-dessous est volontairement publique (protégée côté serveur par les policies RLS de la
 // table "joueurs", jamais par le secret de cette clé).
-const SUPABASE_URL = "https://dkcizzhtrtdbuqyikhrw.supabase.co";
-const SUPABASE_KEY = "sb_publishable_rffGYLUyLJvr6FRQej11uA_SDe0d7zn";
 
 async function _supabaseGet(chemin) {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${chemin}`, {
@@ -425,7 +493,8 @@ async function _supabaseRpc(fonction, args, options = {}) {
     keepalive: !!options.keepalive, // pour un envoi qui doit survivre à la fermeture de la page
   });
   if (!res.ok) throw new Error(`Supabase RPC ${fonction} -> ${res.status} ${await res.text()}`);
-  return res.json();
+  const texte = await res.text();
+  return texte ? JSON.parse(texte) : null;
 }
 
 // Identité mémorisée sur CET appareil (pas de compte réel, pas de mot de passe -- demande
@@ -513,21 +582,88 @@ function _epreuveVerbe(v) {
   const cle = _sansIndication(v.base).toLowerCase(), BASE = cle.toUpperCase();
   return {
     id: "vi:" + cle, sujet: BASE, titre: "TO " + BASE, elements: ["vi:" + cle],
+    cible: `les formes de "${BASE}"`,
     faute: `n'est pas une forme de ${BASE}`,
+    question: r => `Qui est <b>${r.label.toUpperCase()}</b> ?`,
+    invite: "ENTER CODE",
     reponses: formesVerbe(v).map(f => ({
       role: cle + "|" + f.role, type: f.role, label: f.label, value: f.value,
       decoys: (v.decoys && v.decoys[f.role]) || [],
     })),
   };
 }
+// Vocabulaire : une épreuve = 3 mots (au moins 3 réponses par épreuve, règle du 25/12) ; on
+// donne le français, on cherche l'anglais. Pièges = pièges précalculés par Evaluator + les autres
+// mots de la même partie (les plus crédibles).
+function _cleVoc(texte) {
+  return String(texte).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+}
+function _epreuveVocab(partie, mots) {
+  const ids = mots.map(m => "voc:" + _cleVoc(m.en));
+  return {
+    id: ids.join("+"), sujet: partie.titre, titre: partie.titre, elements: ids,
+    cible: "la traduction de " + mots.map(m => `« ${m.fr} »`).join(", "),
+    faute: "n'est pas une des traductions demandées",
+    question: r => `Comment dit-on <b>${r.label}</b> en anglais ?`,
+    invite: "TRANSLATE",
+    reponses: mots.map((m, i) => ({
+      role: ids[i], type: "voc", label: m.fr, value: m.en,
+      decoys: [...(m.pieges || []), ...partie.mots.filter(x => !mots.includes(x)).map(x => x.en)],
+    })),
+  };
+}
+function _epreuvesVocab(partie) {
+  const mots = melanger(partie.mots), groupes = [];
+  for (let i = 0; i < mots.length; i += 3) groupes.push(mots.slice(i, i + 3));
+  const dernier = groupes[groupes.length - 1];
+  if (dernier.length < 3 && mots.length >= 3) {
+    // complété avec des mots déjà vus dans une autre épreuve (comptés une seule fois)
+    melanger(mots.filter(m => !dernier.includes(m))).slice(0, 3 - dernier.length).forEach(m => dernier.push(m));
+  }
+  return groupes.map(g => _epreuveVocab(partie, g));
+}
+// Éléments du parcours (id -> source), pour reconstruire une épreuve sauvegardée.
+const ELEMENTS = {};
+(PARCOURS ? PARCOURS.parties : [{ type: "vi", verbes: VERBES }]).forEach(p => {
+  (p.verbes || []).forEach(v => { ELEMENTS["vi:" + _sansIndication(v.base).toLowerCase()] = { partie: p, verbe: v }; });
+  (p.mots || []).forEach(m => { ELEMENTS["voc:" + _cleVoc(m.en)] = { partie: p, mot: m }; });
+});
+function _epreuveDepuisElements(ids) {
+  const src = ids.map(id => ELEMENTS[id]);
+  if (!src.length || src.some(x => !x)) return null;
+  if (src[0].verbe) return _epreuveVerbe(src[0].verbe);
+  return _epreuveVocab(src[0].partie, src.map(x => x.mot));
+}
+
 let EPREUVES = [];
-function construireEpreuves() { EPREUVES = VERBES.map(_epreuveVerbe); }
+let PARTIE_CHOISIE = null;   // parcours "detail" : index de la partie jouée ; "melange" : "tout"
+function _partiesActives() {
+  if (!PARCOURS) return null;
+  if (PARCOURS.mode === "melange" || PARTIE_CHOISIE === "tout") return PARCOURS.parties;
+  return [PARCOURS.parties[PARTIE_CHOISIE || 0]];
+}
+function _clePartie() { return !PARCOURS ? "" : (PARCOURS.mode === "melange" ? "tout" : String(PARTIE_CHOISIE || 0)); }
+function construireEpreuves() {
+  const parties = _partiesActives();
+  if (!parties) EPREUVES = VERBES.map(_epreuveVerbe);
+  else {
+    EPREUVES = parties.flatMap(p => p.type === "vi" ? p.verbes.map(_epreuveVerbe) : _epreuvesVocab(p));
+    if (parties.length > 1) EPREUVES = melanger(EPREUVES);   // mélangé : les lieux alternent les types
+  }
+  N_TOTAL = new Set(EPREUVES.flatMap(e => e.elements)).size;
+  if (PARCOURS) LISTE_ID = `p:${PARCOURS.code}:${_clePartie()}`;
+}
 
 function reconstruireStations() {
   stations.forEach(s => { s.queue = []; });
   if (!EPREUVES.length) construireEpreuves();
   if (!EPREUVES.length) return;
-  const groupes = EPREUVES;
+  _remplirStations(EPREUVES);
+}
+function _remplirStations(epreuves) {
+  stations.forEach(s => { s.queue = []; });
+  const groupes = epreuves;
   groupes.forEach((g, i) => stations[i % stations.length].queue.push(g));
   // Moins de verbes que de stations (ex: 3 verbes pour 4 lieux, cas réel de la démo) : le
   // round-robin ci-dessus laisse certaines stations sans AUCUN verbe, affichées "✓ fait"
@@ -657,10 +793,11 @@ function afficherDefaite() {
   miniJeuActif = null;
   if (tempsDebut && !tempsFinal) tempsFinal = Date.now() - tempsDebut;
   document.getElementById("overlay").style.display = "flex";
+  _progressionFinPartie();
   document.getElementById("titreJeu").textContent = "💀 Plus de vies !";
   document.getElementById("zoneJeu").innerHTML =
     `${_imgTagPerso(personnage, "assomme", 90)}
-     <p style="text-align:center;">Tu as capturé ${captures} / ${N_TOTAL} verbe(s).</p>
+     <p style="text-align:center;">Tu as capturé ${captures} / ${N_TOTAL} ${_nomElements()}.</p>
      ${_htmlDetailPoints(calculerPoints(false))}
      <button class="bouton" onclick="reinitialiserPartie()">🔄 Recommencer</button>
      <button class="bouton" onclick="afficherClassement()">🏆 Classement</button>`;
@@ -771,8 +908,36 @@ function _distance(a, b) {   // Levenshtein sur les transcriptions sans accents 
 // Questions : formes (à transcription distincte) des verbes du jour, tirées au hasard.
 // Distracteurs : une autre forme du même verbe si elle se prononce autrement (piège
 // read/read), complétée par les transcriptions les plus proches du reste de la table.
+// Vocabulaire : transcription de chaque expression (assets/sons/voc/index.json, générée par
+// outils/generer_sons_vocab.py), chargée seulement si le parcours contient du vocabulaire.
+let VOC_API = {};
+if (PARCOURS && PARCOURS.parties.some(p => p.type === "voc")) {
+  fetch("assets/sons/voc/index.json").then(r => r.ok ? r.json() : {}).then(d => { VOC_API = d || {}; }).catch(() => {});
+}
+function _jouerVoc(en) {
+  jouerSons(["voc/" + _cleVoc(en)], () => _direSynthese(en.replace(/\//g, " or ")));
+}
+function _questionsVocab(n) {
+  const parties = _partiesActives() || [];
+  const pool = parties.flatMap(p => p.mots || []).filter(m => VOC_API[_cleVoc(m.en)]).map(m => ({
+    mot: m.en, sous: `« ${m.fr} »`, ipa: VOC_API[_cleVoc(m.en)], jouer: () => _jouerVoc(m.en),
+  }));
+  const toutes = [...new Set(Object.values(VOC_API))];
+  const sansEspace = x => x.replace(/[ ˈˌ]/g, "");
+  return melanger(pool).slice(0, n).map(q => ({
+    // pas de piège qui contient la bonne réponse (« ə məʊn » pour « Moan ») ou l'inverse
+    ...q, options: melanger([q.ipa, ...melanger(toutes.filter(x => !sansEspace(x).includes(sansEspace(q.ipa))
+                                                              && !sansEspace(q.ipa).includes(sansEspace(x))))
+      .sort((a, b) => _distance(a, q.ipa) - _distance(b, q.ipa)).slice(0, 2)]),
+  }));
+}
 function _questionsPrononciation(n) {
-  let verbes = VERBES.filter(v => PHONETIQUE[_cleBase(v)]);
+  const actifs = _partiesActives();
+  const verbesActifs = actifs ? actifs.flatMap(p => p.verbes || []) : VERBES;
+  // Parcours sans verbes : prononciation du vocabulaire ; mélangé : un peu des deux.
+  const voc = actifs ? _questionsVocab(n) : [];
+  let verbes = verbesActifs.filter(v => PHONETIQUE[_cleBase(v)]);
+  if (!verbes.length && voc.length) return voc;
   if (!verbes.length) verbes = Object.keys(PHONETIQUE).map(b => ({ base: b }));
   const pool = [];
   verbes.forEach(v => {
@@ -793,8 +958,10 @@ function _questionsPrononciation(n) {
     melanger(toutes.filter(x => x !== q.ipa && !distracteurs.includes(x)))
       .sort((a, b) => _distance(a, q.ipa) - _distance(b, q.ipa))
       .slice(0, 2 - distracteurs.length).forEach(x => distracteurs.push(x));
-    return { ...q, options: melanger([q.ipa, ...distracteurs]) };
-  });
+    return { ...q, options: melanger([q.ipa, ...distracteurs]),
+             sous: `${LIBELLES_ROLES[q.role]} de TO ${q.cle.toUpperCase()}`,
+             jouer: () => direMot(q.cle, q.role, q.mot) };
+  }).concat(voc).sort(() => Math.random() - 0.5).slice(0, n);
 }
 
 // Prononciation : fichier de la banque de sons (assets/sons, voir RÉVISIONS) ; repli sur la
@@ -852,12 +1019,11 @@ function demarrerArrestation() {
 function _questionArrestation() {
   const a = arrestation, q = a.questions[a.i];
   a.repondu = false;
-  const ecoute = "speechSynthesis" in window
-    ? `<button class="bouton btn-ecoute" onclick="direMot('${q.cle}', '${q.role}', '${q.mot.replace(/'/g, "\\'")}')">🔊 Écouter</button>` : "";
+  const ecoute = `<button class="bouton btn-ecoute" onclick="arrestation.questions[arrestation.i].jouer()">🔊 Écouter</button>`;
   document.getElementById("zoneJeu").innerHTML =
     `<p class="consigne">Question ${a.i + 1}/${a.questions.length} — il faut ${ARRESTATION_REQUIS} bonnes réponses.</p>
      <p class="arrest-mot">${q.mot}</p>
-     <p class="arrest-role">${LIBELLES_ROLES[q.role]} de TO ${q.cle.toUpperCase()}</p>
+     <p class="arrest-role">${q.sous}</p>
      ${ecoute}
      <p class="consigne">Quelle est la bonne prononciation ?</p>
      <div class="arrest-options">${q.options.map(o =>
@@ -880,7 +1046,7 @@ function repondreArrestation(btn) {
   document.getElementById("feedbackJeu").innerHTML = juste
     ? '<span class="ok">✅ Bien prononcé !</span>'
     : `<span class="ko">❌ On dit /${q.ipa}/.</span>`;
-  direMot(q.cle, q.role, q.mot);
+  q.jouer();
   setTimeout(() => {
     a.i++;
     if (a.i < a.questions.length) _questionArrestation();
@@ -1124,15 +1290,16 @@ function finMiniJeu() {
   document.getElementById("panneau").classList.remove("panneau-large");
   miniJeuActif = null;
   mapActive = true;
-  if (stations.every(s => s.queue.length === 0)) {
-    setTimeout(afficherVictoire, 150);
-  }
+  const fini = stations.every(s => s.queue.length === 0);
+  _progressionApresLieu(fini);
+  if (fini) setTimeout(afficherVictoire, 150);
 }
 
 // Détail du calcul affiché en fin de partie, + emplacement où s'affiche le résultat de
 // l'enregistrement (meilleur score ou non, total du compte).
 function _htmlDetailPoints(p) {
-  const lignes = [`✅ Verbes : ${captures} × ${BAREME.parVerbe} = ${p.base}`];
+  const nom = _nomElements();
+  const lignes = [`✅ ${nom[0].toUpperCase() + nom.slice(1)} : ${captures} × ${BAREME.parVerbe} = ${p.base}`];
   if (p.rapidite) lignes.push(`⚡ Rapidité : +${p.rapidite}`);
   if (p.malus) lignes.push(`❌ Erreurs : ${erreurs} × ${BAREME.parErreur} = −${p.malus}`);
   if (p.mult !== 1) lignes.push(`🎚️ Difficulté ${difficulte} : ×${p.mult}`);
@@ -1150,7 +1317,7 @@ function afficherVictoire() {
   document.getElementById("zoneJeu").innerHTML =
     `${_imgTagPerso(personnage, "attraper", 90)}
      <p style="text-align:center;font-size:40px;margin:10px 0;">${captures} / ${N_TOTAL}</p>
-     <p style="text-align:center;">Tous les verbes irréguliers du jour ont été capturés.</p>
+     <p style="text-align:center;">${PARCOURS ? `Tous les ${_nomElements()} de la partie ont été capturés.` : "Tous les verbes irréguliers du jour ont été capturés."}</p>
      <p style="text-align:center;font-size:22px;">⏱️ Temps : <strong>${_formatChrono(tempsFinal)}</strong></p>
      ${_htmlDetailPoints(calculerPoints(true))}
      <button class="bouton" onclick="reinitialiserPartie()">🔄 Recommencer</button>
@@ -1432,7 +1599,7 @@ function _echelleFoule(y) {
 
 function demarrerFoule() {
   document.getElementById("titreJeu").textContent =
-    `🌀 The Crowd — interpelle les formes de "${_basesEpreuve()}"`;
+    `🌀 The Crowd — interpelle ${epreuveCourante.cible}`;
   document.getElementById("panneau").classList.add("panneau-large");
   document.getElementById("zoneJeu").innerHTML =
     `<canvas id="foule-canvas" width="${FOULE_L}" height="${FOULE_H}" style="max-width:100%;"></canvas>
@@ -1669,14 +1836,17 @@ function prochainRolePolice() {
   )).slice(0, 5);
   const options = melanger([r.value, ...decoys]);
   const surnoms = melanger(SURNOMS).slice(0, options.length);
+  // Expressions longues (vocabulaire) : illisibles sur la petite pancarte -> écrites sous la photo.
+  const surPancarte = options.every(o => o.length <= 10);
   const visages = _mugshotsAléatoires(options.length);
   document.getElementById("zoneJeu").innerHTML =
-    `<p class="consigne">Qui est <b>${r.label.toUpperCase()}</b> ?</p>
+    `<p class="consigne">${epreuveCourante.question(r)}</p>
      <div class="mugshots">${options.map((o, i) =>
-        `<div class="mugshot" onclick="repondrePolice(this.dataset.v)" data-v="${o.replace(/"/g, '&quot;')}">
+        `<div class="mugshot${surPancarte ? "" : " mugshot-legende"}" onclick="repondrePolice(this.dataset.v)" data-v="${o.replace(/"/g, '&quot;')}">
            <div class="surnom">${surnoms[i]}</div>
-           <div class="visage"><img src="${visages[i].src}" alt=""><span class="mot-pancarte"
-             style="left:${visages[i].plaque[0]}%;top:${visages[i].plaque[1]}%;right:${visages[i].plaque[2]}%;bottom:${visages[i].plaque[3]}%">${o}</span></div>
+           <div class="visage"><img src="${visages[i].src}" alt="">${surPancarte ? `<span class="mot-pancarte"
+             style="left:${visages[i].plaque[0]}%;top:${visages[i].plaque[1]}%;right:${visages[i].plaque[2]}%;bottom:${visages[i].plaque[3]}%">${o}</span>` : ""}</div>
+           ${surPancarte ? "" : `<div class="mot-legende">${o}</div>`}
          </div>`
       ).join("")}</div>`;
   document.getElementById("feedbackJeu").textContent = "";
@@ -1739,7 +1909,7 @@ function prochainRoleCoffre() {
   const idTerminal = `${10 + Math.floor(Math.random() * 89)}-${100 + Math.floor(Math.random() * 899)}`;
   document.getElementById("zoneJeu").innerHTML =
     `<div class="coffre-cadre"><div class="coffre-ecran"><div class="coffre-texte">
-       <div class="coffre-ligne">&gt;ENTER CODE: ${r.label.toUpperCase()}</div>
+       <div class="coffre-ligne">&gt;${epreuveCourante.invite}: ${r.label.toUpperCase()}</div>
        <div class="coffre-ligne coffre-code" id="coffreAffichage">${_affichageCoffre("")}</div>
        <div class="coffre-ligne coffre-statut coffre-deco">ACCESS TERMINAL: ${idTerminal}</div>
        <div class="coffre-ligne coffre-indice">&gt; TOUCHE ICI</div>
@@ -1761,12 +1931,33 @@ function prochainRoleCoffre() {
   }, 30);
 }
 
+// Réponse tapée : casse, espaces, apostrophes typographiques et ponctuation finale ignorées.
+// Acceptées aussi : une seule des formes séparées par " / " (was / were), une des variantes
+// collées par "/" (his/her weapon -> his weapon, her weapon) et, en vocabulaire, le mot sans
+// son article (a waterfall -> waterfall).
+function _normReponse(s) {
+  return String(s || "").toLowerCase().replace(/[’‘`]/g, "'").replace(/\s+/g, " ")
+    .replace(/\s*([?!.])+\s*$/g, "").replace(/\s*\/\s*/g, " / ").trim();
+}
+function _variantesReponse(attendu) {
+  const a = _normReponse(attendu), v = new Set([a, a.replace(/ \/ /g, "/")]);
+  a.split(" / ").forEach(x => v.add(x.trim()));
+  [...v].forEach(x => {
+    const mots = x.split(" ");
+    const i = mots.findIndex(m => /^[^/]+\/[^/]+$/.test(m));
+    if (i >= 0) mots[i].split("/").forEach(alt => v.add([...mots.slice(0, i), alt, ...mots.slice(i + 1)].join(" ")));
+  });
+  [...v].forEach(x => { const sans = x.replace(/^(a|an|the|to) /, ""); if (sans !== x) v.add(sans); });
+  return v;
+}
+function _reponseAcceptee(saisie, attendu) {
+  const s = _normReponse(saisie);
+  return _variantesReponse(attendu).has(s) || _variantesReponse(attendu).has(s.replace(/ \/ /g, "/"));
+}
+
 function validerCoffre() {
   const champ = document.getElementById("codeCoffre");
-  const val = (champ.value || "").trim().toLowerCase().replace(/\s+/g, " ");
-  // "was / were" : l'une ou l'autre forme (ou les deux) est acceptée.
-  const variantes = [coffreAttendu, coffreAttendu.replace(/\s*\/\s*/g, "/"), ...coffreAttendu.split("/").map(s => s.trim())];
-  if (variantes.includes(val) || variantes.includes(val.replace(/\s*\/\s*/g, "/"))) {
+  if (_reponseAcceptee(champ.value, coffreAttendu)) {
     coffreRolesFaits.add(coffreRoleCourant);
     document.getElementById("feedbackJeu").innerHTML = '<span class="ok">✅ Coffre déverrouillé !</span>';
     setTimeout(prochainRoleCoffre, 500);
@@ -1808,7 +1999,7 @@ const POURSUITE_HAUTEUR_PERSO = 128;     // même gabarit pour tout le monde, à
 const POURSUITE_HAUTEUR_OBJET = 64;
 function demarrerPoursuite() {
   document.getElementById("titreJeu").textContent =
-    `🚨 The Chase — attrape les formes de "${_basesEpreuve()}"`;
+    `🚨 The Chase — attrape ${epreuveCourante.cible}`;
   document.getElementById("panneau").classList.add("panneau-large");
   document.getElementById("zoneJeu").innerHTML =
     `<canvas id="poursuite-canvas" width="${POURSUITE_LARGEUR}" height="${POURSUITE_HAUTEUR}" style="max-width:100%;"></canvas>
@@ -2346,6 +2537,13 @@ function basculerPleinEcran() {
 // toujours visible, même pendant un mini-jeu).
 function reinitialiserPartie() {
   if (!partieEnregistree && captures > 0) _enregistrerSessionSupabase(false); // abandon en cours de partie
+  _etatInitialPartie();
+  document.getElementById("overlay").style.display = "none";
+  mapActive = true;
+  majHud();
+}
+// Remise à zéro d'une partie (nouvelle répartition des épreuves dans les lieux).
+function _etatInitialPartie() {
   partieEnregistree = false;
   erreurs = 0;
   captures = 0;
@@ -2366,10 +2564,8 @@ function reinitialiserPartie() {
   VEHICULES[0].x = 650; VEHICULES[0].y = 490; VEHICULES[0].versGauche = false;
   VEHICULES[1].x = 550; VEHICULES[1].y = 490; VEHICULES[1].versGauche = false;
   _placerPolice();
+  construireEpreuves();
   reconstruireStations();
-  document.getElementById("overlay").style.display = "none";
-  mapActive = true;
-  majHud();
 }
 
 // Repasse par l'écran titre (re-choix du personnage et de la difficulté) -- appelable à tout
@@ -2418,17 +2614,22 @@ document.addEventListener("keydown", e => {
 function afficherEcranTitre() {
   if (!identite) { afficherChoixClasse(); return; }
   document.getElementById("overlay").style.display = "flex";
-  document.getElementById("titreJeu").textContent = "🌃 Get The A : VI";
+  document.getElementById("titreJeu").textContent = PARCOURS ? "🌃 Get The A" : "🌃 Get The A : VI";
   document.getElementById("zoneJeu").innerHTML =
     `<p style="text-align:center;">Bonjour <b>${identite.nom_affiche}</b> (${identite.classe}) !</p>
-     <p style="text-align:center;">Explore la ville et capture les formes des verbes
+     ${PARCOURS ? `<p class="parc-entete">${PARCOURS.titre || "Parcours"}</p><div id="parcMenu"><p style="text-align:center;">Chargement de ta progression…</p></div>`
+     : `<p style="text-align:center;">Explore la ville et capture les formes des verbes
      irréguliers du jour dans les 4 lieux de la carte.</p>
      ${_modeDemo ? _AVERTISSEMENT_DEMO : ""}
-     <button class="bouton" onclick="afficherChoixPersonnage()">▶ Commencer</button>
+     <button class="bouton" onclick="afficherChoixPersonnage()">▶ Commencer</button>`}
      <button class="bouton" onclick="afficherRevisions('titre')">📖 Révisions et prononciation</button>
      <button class="bouton" onclick="afficherClassement()">🏆 Classement</button>
      <button class="bouton" onclick="identite = null; _sauverIdentite(); afficherChoixClasse();">🔄 Changer de joueur</button>`;
   document.getElementById("feedbackJeu").textContent = "";
+  if (PARCOURS) chargerProgression().then(() => {
+    const zone = document.getElementById("parcMenu");
+    if (zone) zone.innerHTML = _htmlParcours();
+  });
 }
 
 // --- RÉVISIONS (demande 2026-12-26) : toutes les formes avec leur VRAIE prononciation ---
@@ -2440,11 +2641,21 @@ let _revision = null;
 const rev = { vue: "az", famille: 0, tranche: 0, cache: false, defi: null, lecture: 0, retour: "titre" };
 const REV_TRANCHE = 10;
 
+// Vocabulaire d'un parcours : un onglet par partie (« voc:<n> »), français -> anglais avec le son.
+function _partiesVocRev() { return PARCOURS ? PARCOURS.parties.filter(p => p.type === "voc") : []; }
+function _estVocRev() { return rev.vue.startsWith("voc:"); }
+function _rolesRev() { return _estVocRev() ? ["en"] : ROLES_ORDRE; }
+
 async function _chargerRevision() {
   if (_revision) return _revision;
-  const r = await fetch("revision_vi.json");
-  if (!r.ok) throw new Error("revision_vi.json " + r.status);
-  const d = await r.json();
+  let d = { familles: [] };
+  try {
+    const r = await fetch("revision_vi.json");
+    if (!r.ok) throw new Error("revision_vi.json " + r.status);
+    d = await r.json();
+  } catch (e) {
+    if (!_partiesVocRev().length) throw e;   // sans vocabulaire, rien à montrer
+  }
   const verbes = d.familles.flatMap(f => f.verbes.map(v => ({ ...v, famille: f.titre })));
   verbes.sort((a, b) => a.base.localeCompare(b.base));
   _revision = { familles: d.familles.map(f => ({ titre: f.titre, verbes: verbes.filter(v => v.famille === f.titre) })), verbes };
@@ -2453,6 +2664,10 @@ async function _chargerRevision() {
 
 function _selectionRevision() {
   const R = _revision;
+  if (_estVocRev()) {
+    const p = _partiesVocRev()[+rev.vue.slice(4)];
+    return p ? p.mots.map(m => ({ fr: m.fr, en: m.en, sons: { en: ["voc/" + _cleVoc(m.en)] } })) : [];
+  }
   if (rev.vue === "familles") return R.familles[rev.famille].verbes;
   if (rev.vue === "tranches") return R.verbes.slice(rev.tranche * REV_TRANCHE, (rev.tranche + 1) * REV_TRANCHE);
   if (rev.vue === "jour") {
@@ -2463,6 +2678,7 @@ function _selectionRevision() {
 }
 
 function _ipaRevision(v, role) {
+  if (role === "en") return VOC_API[_cleVoc(v.en)] || "";
   const p = PHONETIQUE[v.base.toLowerCase()];
   return p ? p[ROLES_ORDRE.indexOf(role)] : "";
 }
@@ -2482,7 +2698,10 @@ async function afficherRevisions(retour) {
        <button class="bouton" onclick="quitterRevisions()">⬅ Retour</button>`;
     return;
   }
-  if (rev.vue === "jour" && _modeDemo) rev.vue = "az";
+  if (rev.vue === "jour" && (_modeDemo || !VERBES.length)) rev.vue = "az";
+  if (!rev.vueChoisie && _partiesVocRev().length) rev.vue = "voc:0";
+  if (!_revision.verbes.length && !_estVocRev()) rev.vue = "voc:0";
+  rev.vueChoisie = true;
   _rendreRevisions();
 }
 
@@ -2511,14 +2730,26 @@ function _rendreRevisions() {
   }
   const record = _recordDefi();
   const cellule = (v, i, role) => {
-    const cache = rev.cache && role !== "base";
+    const cache = rev.cache && role !== "base" && !(role === "en" && !rev.cache);
     return `<div class="rev-forme${cache ? " cachee" : ""}" data-i="${i}" data-role="${role}" onclick="_toucherForme(this)">
       <b>${cache ? "❓" : v[role]}</b><span class="rev-ipa">${cache ? "&nbsp;" : (_ipaRevision(v, role) ? "/" + _ipaRevision(v, role) + "/" : "")}</span>${role === "base" ? `<span class="rev-trad">${v.traduction}</span>` : ""}</div>`;
   };
+  const voc = _estVocRev();
+  const ongletsVI = R.verbes.length ? `${onglet("az", "🔤 Verbes A → Z")}${onglet("familles", "📚 Familles")}${onglet("tranches", "🎯 Par 10")}
+      ${_modeDemo || !VERBES.length ? "" : onglet("jour", PARCOURS ? "📋 Verbes du parcours" : "📋 Verbes du jour")}` : "";
+  const ongletsVoc = _partiesVocRev().map((p, i) => onglet("voc:" + i, "📘 " + p.titre)).join("");
+  const lignes = voc
+    ? sel.map((v, i) => `<div class="rev-ligne rev-ligne-voc" id="revLigne${i}">
+        <button class="rev-play" onclick="_lireVerbe(${i})" aria-label="Écouter">🔊</button>
+        <div class="rev-fr">${v.fr}</div>${cellule(v, i, "en")}
+      </div>`).join("")
+    : sel.map((v, i) => `<div class="rev-ligne" id="revLigne${i}">
+        <button class="rev-play" onclick="_lireVerbe(${i})" aria-label="Écouter ${v.base}">🔊</button>
+        ${cellule(v, i, "base")}${cellule(v, i, "preterit")}${cellule(v, i, "participe")}
+      </div>`).join("");
   document.getElementById("zoneJeu").innerHTML = `
     <div class="rev-barre"><div class="rev-onglets">
-      ${onglet("az", "🔤 A → Z")}${onglet("familles", "📚 Familles")}${onglet("tranches", "🎯 Par 10")}
-      ${_modeDemo ? "" : onglet("jour", "📋 Verbes du jour")}
+      ${ongletsVoc}${ongletsVI}
     </div>
     <div class="rev-outils">
       <button class="rev-outil" onclick="_lireListe()">▶ Tout écouter</button>
@@ -2526,14 +2757,11 @@ function _rendreRevisions() {
       <button class="rev-outil defi" onclick="_demarrerDefi()">🎧 Défi écoute${record ? ` · record ${record}/10` : ""}</button>
     </div></div>
     ${sous}
-    <div class="rev-ligne rev-entete"><span></span><span>Base verbale</span><span>Prétérit</span><span>Participe passé</span></div>
-    <div class="rev-liste" id="revListe">
-      ${sel.map((v, i) => `<div class="rev-ligne" id="revLigne${i}">
-        <button class="rev-play" onclick="_lireVerbe(${i})" aria-label="Écouter ${v.base}">🔊</button>
-        ${cellule(v, i, "base")}${cellule(v, i, "preterit")}${cellule(v, i, "participe")}
-      </div>`).join("")}
-    </div>
-    <p class="aide">${rev.cache ? "Dis la forme à voix haute, puis touche ❓ pour vérifier." : "Touche une forme pour l'écouter, 🔊 pour les trois."} ${sel.length} verbe${sel.length > 1 ? "s" : ""}.</p>
+    ${voc ? `<div class="rev-ligne rev-ligne-voc rev-entete"><span></span><span>Français</span><span>Anglais</span></div>`
+          : `<div class="rev-ligne rev-entete"><span></span><span>Base verbale</span><span>Prétérit</span><span>Participe passé</span></div>`}
+    <div class="rev-liste" id="revListe">${lignes}</div>
+    <p class="aide">${rev.cache ? (voc ? "Dis le mot anglais à voix haute, puis touche ❓ pour vérifier." : "Dis la forme à voix haute, puis touche ❓ pour vérifier.")
+      : (voc ? "Touche un mot anglais pour l'écouter." : "Touche une forme pour l'écouter, 🔊 pour les trois.")} ${sel.length} ${voc ? "mot" : "verbe"}${sel.length > 1 ? "s" : ""}.</p>
     <button class="bouton" onclick="quitterRevisions()">⬅ Retour</button>`;
 }
 
@@ -2564,8 +2792,9 @@ function _lireVerbe(i, fin, jeton) {
   let k = 0;
   const suivant = () => {
     if (jeton !== rev.lecture) return;
-    if (k >= ROLES_ORDRE.length) { if (fin) setTimeout(fin, 500); return; }
-    const role = ROLES_ORDRE[k], el = cellules[k++];
+    const roles = _rolesRev();
+    if (k >= roles.length) { if (fin) setTimeout(fin, 500); return; }
+    const role = roles[k], el = cellules[k++];
     _jouerForme(v, role, el, () => setTimeout(suivant, 250));
   };
   suivant();
@@ -2584,16 +2813,16 @@ function _lireListe() {
 }
 
 // --- Défi écoute : on entend une forme, on choisit comment elle s'écrit (10 questions) ---
-function _cleRecord() { return "gtavi_rev_record_" + rev.vue + "_" + (rev.vue === "familles" ? rev.famille : rev.vue === "tranches" ? rev.tranche : ""); }
+function _cleRecord() { return "gtavi_rev_record_" + (_estVocRev() ? "voc_" + (PARCOURS ? PARCOURS.code : "") + "_" + rev.vue : rev.vue) + "_" + (rev.vue === "familles" ? rev.famille : rev.vue === "tranches" ? rev.tranche : ""); }
 function _recordDefi() { try { return +localStorage.getItem(_cleRecord()) || 0; } catch (e) { return 0; } }
 
 function _demarrerDefi() {
   _arreterSons(); rev.lecture++;
   const sel = _selectionRevision();
   const items = [];
-  sel.forEach(v => ROLES_ORDRE.forEach(role => items.push({ v, role })));
-  const mots = [...new Set(sel.flatMap(v => ROLES_ORDRE.map(r => v[r])))];
-  if (mots.length < 3) { document.getElementById("feedbackJeu").textContent = "Choisis au moins 2 verbes pour le défi."; return; }
+  sel.forEach(v => _rolesRev().forEach(role => items.push({ v, role })));
+  const mots = [...new Set(sel.flatMap(v => _rolesRev().map(r => v[r])))];
+  if (mots.length < 4) { document.getElementById("feedbackJeu").textContent = "Il faut au moins 4 mots différents pour le défi."; return; }
   for (let i = items.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [items[i], items[j]] = [items[j], items[i]]; }
   const questions = [];
   for (let i = 0; questions.length < 10; i++) questions.push(items[i % items.length]);
@@ -2605,7 +2834,7 @@ function _questionDefi() {
   const d = rev.defi, q = d.questions[d.i];
   const juste = q.v[q.role];
   // 3 pièges : d'abord les autres formes du même verbe (le vrai piège), puis d'autres verbes.
-  const memes = ROLES_ORDRE.map(r => q.v[r]).filter(m => m !== juste);
+  const memes = _rolesRev().map(r => q.v[r]).filter(m => m !== juste);
   const autres = d.mots.filter(m => m !== juste && !memes.includes(m)).sort(() => Math.random() - 0.5);
   const pieges = [...new Set([...memes, ...autres])].slice(0, 3);
   const choix = [juste, ...pieges].sort(() => Math.random() - 0.5);
@@ -2631,9 +2860,10 @@ function _repondreDefi(k, btn) {
   });
   if (ok) { d.justes++; d.serie++; d.meilleureSerie = Math.max(d.meilleureSerie, d.serie); }
   else d.serie = 0;
+  const info = q.role === "en" ? `« ${q.v.fr} »` : `${LIBELLES_ROLES[q.role]} de ${q.v.base.toLowerCase()}`;
   document.getElementById("feedbackJeu").innerHTML = ok
-    ? `<span class="ok">✅ ${juste} : ${LIBELLES_ROLES[q.role]} de ${q.v.base.toLowerCase()}</span>`
-    : `<span class="ko">❌ C'était « ${juste} », ${LIBELLES_ROLES[q.role]} de ${q.v.base.toLowerCase()}</span>`;
+    ? `<span class="ok">✅ ${juste} : ${info}</span>`
+    : `<span class="ko">❌ C'était « ${juste} », ${info}</span>`;
   setTimeout(() => {
     if (rev.defi !== d) return;
     d.i++;
@@ -2793,6 +3023,102 @@ window.addEventListener("pagehide", () => {
   if (!partieTerminee && !partieEnregistree && captures > 0) _enregistrerSessionSupabase(false, { keepalive: true });
 });
 
+// --- PROGRESSION DANS UN PARCOURS (2026-12-26) ---
+// { acquis: [ids d'éléments réussis], parties: { cléPartie: partie en cours }, maj }. La partie
+// en cours est enregistrée à la sortie de chaque lieu TERMINÉ (décision : seules les étapes
+// finalisées comptent) : on la reprend devant une porte, un lieu quitté en cours est à refaire.
+// Copie locale (appareil) + Supabase (sauver_progression / lire_progression) : la plus récente gagne.
+let PROGRESSION = { acquis: [], parties: {}, maj: 0 };
+function _cleLocaleProgression() { return `gtavi_prog_${PARCOURS.code}_${identite ? identite.id : "anonyme"}`; }
+async function chargerProgression() {
+  if (!PARCOURS) return;
+  let locale = null, distante = null;
+  try { locale = JSON.parse(localStorage.getItem(_cleLocaleProgression())); } catch (e) {}
+  if (identite) {
+    try { distante = await _supabaseRpc("lire_progression", { p_joueur: identite.id, p_parcours: PARCOURS.code }); }
+    catch (e) { console.warn("Progression en ligne indisponible :", e); }
+  }
+  const recente = [locale, distante].filter(Boolean).sort((a, b) => (b.maj || 0) - (a.maj || 0))[0];
+  PROGRESSION = { acquis: [], parties: {}, maj: 0, ...(recente || {}) };
+  PROGRESSION.acquis = [...new Set([...((locale && locale.acquis) || []), ...((distante && distante.acquis) || [])])];
+}
+function _sauverProgression() {
+  if (!PARCOURS) return;
+  PROGRESSION.maj = Date.now();
+  try { localStorage.setItem(_cleLocaleProgression(), JSON.stringify(PROGRESSION)); } catch (e) {}
+  if (identite) _supabaseRpc("sauver_progression", { p_joueur: identite.id, p_parcours: PARCOURS.code, p_etat: PROGRESSION })
+    .catch(e => console.warn("Progression non enregistrée en ligne :", e));
+}
+function _instantanePartie() {
+  return {
+    stations: stations.map(s => s.queue.map(e => e.elements)), captures: [...versCaptures],
+    vies, score, erreurs, difficulte, personnage, duree: tempsDebut ? Date.now() - tempsDebut : 0,
+    joueur: { x: Math.round(joueur.x), y: Math.round(joueur.y) },
+    vehicules: VEHICULES.map(v => ({ x: Math.round(v.x), y: Math.round(v.y), versGauche: v.versGauche })),
+    total: N_TOTAL, faits: captures,
+  };
+}
+function _progressionApresLieu(fini) {
+  if (!PARCOURS) return;
+  PROGRESSION.acquis = [...new Set([...PROGRESSION.acquis, ...versCaptures])];
+  if (fini) delete PROGRESSION.parties[_clePartie()];
+  else PROGRESSION.parties[_clePartie()] = _instantanePartie();
+  _sauverProgression();
+}
+function _progressionFinPartie() {
+  if (!PARCOURS || !PROGRESSION.parties[_clePartie()]) return;
+  delete PROGRESSION.parties[_clePartie()];
+  _sauverProgression();
+}
+function _reprendrePartie(etat) {
+  _etatInitialPartie();
+  personnage = etat.personnage || personnage;
+  difficulte = etat.difficulte || "normal";
+  stations.forEach((s, i) => { s.queue = (etat.stations[i] || []).map(_epreuveDepuisElements).filter(Boolean); });
+  versCaptures = new Set(etat.captures || []);
+  captures = versCaptures.size;
+  vies = etat.vies || VIES_DEPART; score = etat.score || 0; erreurs = etat.erreurs || 0;
+  if (etat.joueur) { joueur.x = etat.joueur.x; joueur.y = etat.joueur.y; }
+  (etat.vehicules || []).forEach((v, i) => { if (VEHICULES[i]) Object.assign(VEHICULES[i], v); });
+  tempsDebut = Date.now() - (etat.duree || 0);
+  _pleinEcranMobile();
+  document.getElementById("overlay").style.display = "none";
+  mapActive = true;
+  majHud();
+  if (stations.every(s => s.queue.length === 0)) afficherVictoire();
+}
+
+const ICONES_PARTIE = { vi: "🔤", voc: "📘", gram: "✏️" };
+function _idsPartie(p) { return Object.keys(ELEMENTS).filter(id => !p || ELEMENTS[id].partie === p); }
+function _htmlParcours() {
+  const acquis = new Set(PROGRESSION.acquis);
+  const carte = (cle, titre, ids) => {
+    const faits = ids.filter(id => acquis.has(id)).length, pct = ids.length ? Math.round(100 * faits / ids.length) : 0;
+    const enCours = PROGRESSION.parties[cle];
+    return `<div class="parc-partie">
+      <div class="parc-titre">${titre}</div>
+      <div class="parc-barre"><span style="width:${pct}%"></span></div>
+      <div class="parc-info">${faits} / ${ids.length} acquis${pct === 100 ? " 🏆" : ""}</div>
+      ${enCours
+        ? `<button class="bouton" onclick="lancerPartie('${cle}', true)">⏯ Reprendre ma partie (${enCours.faits}/${enCours.total})</button>
+           <button class="bouton bouton-second" onclick="lancerPartie('${cle}', false)">🔄 Nouvelle partie</button>`
+        : `<button class="bouton" onclick="lancerPartie('${cle}', false)">▶ Jouer</button>`}
+    </div>`;
+  };
+  if (PARCOURS.mode === "melange") {
+    const titres = PARCOURS.parties.map(p => `${ICONES_PARTIE[p.type] || ""} ${p.titre}`).join(" · ");
+    return carte("tout", `🎲 Tout le parcours<br><small>${titres}</small>`, _idsPartie(null));
+  }
+  return PARCOURS.parties.map((p, i) => carte(String(i), `${ICONES_PARTIE[p.type] || ""} ${p.titre}`, _idsPartie(p))).join("");
+}
+function lancerPartie(cle, reprendre) {
+  PARTIE_CHOISIE = cle === "tout" ? "tout" : +cle;
+  const etat = reprendre && PROGRESSION.parties[cle];
+  construireEpreuves();
+  if (etat) { _reprendrePartie(etat); return; }
+  afficherChoixPersonnage();
+}
+
 // --- ÉCRANS DE DÉMARRAGE (personnage puis difficulté) ---
 function choisirPersonnage(p) {
   personnage = p;
@@ -2814,6 +3140,8 @@ function afficherChoixPersonnage() {
 
 function choisirDifficulte(d) {
   _pleinEcranMobile();
+  _etatInitialPartie();
+  majHud();
   difficulte = d;
   partieEnregistree = false;
   erreurs = 0;
