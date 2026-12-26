@@ -403,29 +403,12 @@ const stations = [
   { id: "poursuite", nom: "The Chase",    emoji: "🚨", x: 965, y: 745, queue: [] },  // hôpital, bas droite
 ];
 
-// Chaque épreuve porte sur un GROUPE de verbes totalisant au moins 3 formes distinctes
-// (demande 2026-12-25) : 64 verbes sur 111 n'en ont qu'1 ou 2 (cut/cut/cut, buy/bought/bought),
-// l'épreuve se réduisait alors à une ou deux réponses. On regroupe les verbes de la liste dans
-// l'ordre ; le dernier groupe, s'il reste incomplet, est complété par des verbes déjà vus
-// (révision, comptés une seule fois grâce à versCaptures).
-function _nbFormesDistinctes(v) {
-  return new Set(formesVerbe(v).map(f => f.value.toLowerCase())).size;
-}
+// Une épreuve = un verbe et TOUJOURS ses 3 formes, même identiques : cut / cut / cut fait 3
+// réponses (décision 2026-12-26 : "ce n'est pas un problème, ça aide à les retenir"). Avant,
+// les formes identiques étaient fusionnées et l'épreuve se réduisait à 1 ou 2 réponses.
+// groupeCourant reste un tableau (un seul verbe) pour garder formesEpreuve() générique.
 function _grouperVerbes(liste) {
-  const groupes = [];
-  let g = [], n = 0;
-  liste.forEach(v => {
-    g.push(v); n += _nbFormesDistinctes(v);
-    if (n >= 3) { groupes.push(g); g = []; n = 0; }
-  });
-  if (g.length) {
-    for (const v of melanger(liste.filter(v => !g.includes(v)))) {
-      if (n >= 3) break;
-      g.push(v); n += _nbFormesDistinctes(v);
-    }
-    groupes.push(g);
-  }
-  return groupes;
+  return liste.map(v => [v]);
 }
 
 function reconstruireStations() {
@@ -1224,7 +1207,7 @@ function demarrerFoule() {
   // generer_verbquest_html/_decoys_reels_vi) -- jamais de mots inventés (demande explicite).
   let decoys = _decoysEpreuve(["base", "preterit", "participe"]);
   decoys = melanger([...new Set(decoys)].filter(d => !valeursUniques.includes(d))).slice(0, 7);
-  const tousLesMots = melanger([...valeursUniques, ...decoys]);
+  const tousLesMots = melanger([...formes.map(f => f.value.toLowerCase()), ...decoys]);
 
   const types = melanger(Object.keys(SPRITES.mechants || {}));
   const multVitesse = difficulte === "difficile" ? 1.8 : 1;
@@ -1416,9 +1399,9 @@ function captureProcheFoule() {
   majHud();
   foule.popups.push({ texte: `+${POINTS_FOULE_OK}`, x: cible.x, y: cible.y - 100, t: 50, ok: true });
   const totalRoles = formesEpreuve().length;
-  formesEpreuve().forEach(f => {
-    if (f.value.toLowerCase() === cible.val) foule.rolesRestants.delete(f.role);
-  });
+  // Une capture = une forme (la première encore à trouver qui a cette orthographe).
+  const f1 = formesEpreuve().find(f => f.value.toLowerCase() === cible.val && foule.rolesRestants.has(f.role));
+  if (f1) foule.rolesRestants.delete(f1.role);
   const faites = totalRoles - foule.rolesRestants.size;
   document.getElementById("feedbackJeu").innerHTML =
     `<span class="ok">✅ « ${cible.val} » interpellé ! (${faites}/${totalRoles}) +${POINTS_FOULE_OK}</span>`;
@@ -1426,7 +1409,7 @@ function captureProcheFoule() {
 }
 
 // --- MINI-JEU 2 : LE POSTE (MUGSHOTS) ---
-let policeRoles = null, policeRolesFaits = null, policeAttendu = null;
+let policeRoles = null, policeRolesFaits = null, policeAttendu = null, policeRoleCourant = null;
 
 function demarrerPolice() {
   policeRoles = formesEpreuve();
@@ -1439,6 +1422,7 @@ function prochainRolePolice() {
   if (restants.length === 0) { finMiniJeu(); return; }
   const r = restants[0];
   policeAttendu = r.value.toLowerCase();
+  policeRoleCourant = r.role;
   document.getElementById("titreJeu").textContent = `🚓 The Precinct — TO ${_basesEpreuve()}`;
   const valeursUniquesP = new Set(policeRoles.map(f => f.value.toLowerCase()));
   const decoys = melanger((r.verbe.decoys[r.type] || []).filter(
@@ -1461,9 +1445,7 @@ function prochainRolePolice() {
 
 function repondrePolice(valeur) {
   if (valeur.toLowerCase() === policeAttendu) {
-    policeRoles.forEach(f => {
-      if (f.value.toLowerCase() === policeAttendu) policeRolesFaits.add(f.role);
-    });
+    policeRolesFaits.add(policeRoleCourant);
     document.getElementById("feedbackJeu").innerHTML = '<span class="ok">✅ Identifié !</span>';
     setTimeout(prochainRolePolice, 500);
   } else {
@@ -1474,7 +1456,7 @@ function repondrePolice(valeur) {
 }
 
 // --- MINI-JEU 3 : LE COFFRE ---
-let coffreRoles = null, coffreRolesFaits = null, coffreAttendu = null;
+let coffreRoles = null, coffreRolesFaits = null, coffreAttendu = null, coffreRoleCourant = null;
 
 function demarrerCoffre() {
   coffreRoles = formesEpreuve();
@@ -1512,6 +1494,7 @@ function prochainRoleCoffre() {
   if (restants.length === 0) { _animationOuvertureCoffre(); return; }
   const r = restants[0];
   coffreAttendu = r.value.toLowerCase();
+  coffreRoleCourant = r.role;
   document.getElementById("titreJeu").textContent = `🔐 The Vault — TO ${_basesEpreuve()}`;
   document.getElementById("panneau").classList.add("panneau-large");
   const idTerminal = `${10 + Math.floor(Math.random() * 89)}-${100 + Math.floor(Math.random() * 899)}`;
@@ -1545,9 +1528,7 @@ function validerCoffre() {
   // "was / were" : l'une ou l'autre forme (ou les deux) est acceptée.
   const variantes = [coffreAttendu, coffreAttendu.replace(/\s*\/\s*/g, "/"), ...coffreAttendu.split("/").map(s => s.trim())];
   if (variantes.includes(val) || variantes.includes(val.replace(/\s*\/\s*/g, "/"))) {
-    coffreRoles.forEach(f => {
-      if (f.value.toLowerCase() === coffreAttendu) coffreRolesFaits.add(f.role);
-    });
+    coffreRolesFaits.add(coffreRoleCourant);
     document.getElementById("feedbackJeu").innerHTML = '<span class="ok">✅ Coffre déverrouillé !</span>';
     setTimeout(prochainRoleCoffre, 500);
   } else {
@@ -1649,7 +1630,7 @@ function _lancerRondePoursuite() {
     buffVitesse: 0,
     buffSaut: 0,
     decoys: decoys.length ? decoys : ["xxx"], // garde-fou si jamais aucun piège fourni
-    file: melanger([...valeursUniques]),
+    file: melanger(formes.map(f => f.value.toLowerCase())),
     mechants: [],
     objets,
     policierType: tireType(typesPolicier),
@@ -1855,9 +1836,8 @@ function dessinerPoursuite() {
         break;
       }
       poursuite.animAttraper = 16;
-      formesEpreuve().forEach(f => {
-        if (f.value.toLowerCase() === m.val) poursuite.rolesRestants.delete(f.role);
-      });
+      const f1 = formesEpreuve().find(f => f.value.toLowerCase() === m.val && poursuite.rolesRestants.has(f.role));
+      if (f1) poursuite.rolesRestants.delete(f1.role);
       const totalRoles = formesEpreuve().length;
       const faites = totalRoles - poursuite.rolesRestants.size;
       document.getElementById("feedbackJeu").innerHTML =
@@ -1872,9 +1852,13 @@ function dessinerPoursuite() {
   // (les bonnes formes arrivent toujours avant les pièges).
   poursuite.mechants.forEach(m => {
     if (m.x < -40) {
-      const encoreUtile = formesEpreuve().some(
-        f => f.value.toLowerCase() === m.val && poursuite.rolesRestants.has(f.role));
-      if (m.estCorrect && encoreUtile && !poursuite.file.includes(m.val)) poursuite.file.unshift(m.val);
+      // Encore utile si plus de formes restent à attraper avec cette orthographe qu'il n'y en a
+      // déjà en file d'attente ou à l'écran (cut / cut / cut = 3 exemplaires).
+      const restant = formesEpreuve().filter(
+        f => f.value.toLowerCase() === m.val && poursuite.rolesRestants.has(f.role)).length;
+      const prevus = poursuite.file.filter(v => v === m.val).length +
+        poursuite.mechants.filter(o => o !== m && o.estCorrect && !o.traitee && o.val === m.val && o.x >= -40).length;
+      if (m.estCorrect && restant > prevus) poursuite.file.unshift(m.val);
       Object.assign(m, _nouveauMechant());
     }
   });
