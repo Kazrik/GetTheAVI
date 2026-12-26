@@ -688,12 +688,12 @@ const OUBLI_MS = 5000;
 const POLICE = {
   x: 0, y: 0, cible: 1, vitesse: 1.3,
   horizontale: true, dx: 1, dy: 0,
-  circuit: CIRCUITS_POLICE[0], enAlerte: false, dernierVu: 0, dernierDrain: 0, dernierContact: 0,
+  circuit: CIRCUITS_POLICE[0], enAlerte: false, retour: false, dernierVu: 0, dernierDrain: 0, dernierContact: 0,
 };
 function _placerPolice() {
   POLICE.circuit = CIRCUITS_POLICE[Math.floor(Math.random() * CIRCUITS_POLICE.length)];
   POLICE.x = POLICE.circuit[0].x; POLICE.y = POLICE.circuit[0].y; POLICE.cible = 1;
-  POLICE.enAlerte = false;
+  POLICE.enAlerte = false; POLICE.retour = false; POLICE.vuEn = null;
 }
 // --- ARRESTATION : épreuve de prononciation pour être libéré (décision 2026-12-25) ---
 // Percuté par la voiture de police = arrêté. 3 formes des verbes du jour : l'élève choisit la
@@ -825,10 +825,9 @@ function _bilanArrestation() {
   document.getElementById("feedbackJeu").textContent = "";
 }
 
-function finArrestation() {
-  arrestation = null;
-  // La voiture repart du point de son circuit le plus éloigné du joueur : pas de nouvelle
-  // arrestation immédiate à la sortie.
+// La voiture repart du point de son circuit le plus éloigné du joueur, poursuite annulée :
+// pas de nouvelle arrestation immédiate à la sortie (arrestation, refuge dans un bâtiment).
+function _eloignerPolice() {
   let loin = 0, dmax = -1;
   POLICE.circuit.forEach((pt, i) => {
     const d = Math.hypot(pt.x - joueur.x, pt.y - joueur.y);
@@ -837,25 +836,89 @@ function finArrestation() {
   POLICE.x = POLICE.circuit[loin].x; POLICE.y = POLICE.circuit[loin].y;
   POLICE.cible = (loin + 1) % POLICE.circuit.length;
   POLICE.enAlerte = false;
+  POLICE.retour = false; POLICE.vuEn = null;
   POLICE.dernierContact = Date.now();
+}
+
+function finArrestation() {
+  arrestation = null;
+  _eloignerPolice();
   document.getElementById("overlay").style.display = "none";
   miniJeuActif = null;
   mapActive = true;
 }
 
+// Poursuite (décision 2026-12-26 : "on échappe trop facilement à la police") : repéré, la
+// voiture quitte sa ronde et suit le joueur PAR LES ROUTES, plus vite qu'à pied mais moins
+// vite qu'en voiture/moto -- à pied on se fait rattraper, en véhicule on peut la semer.
+// Entrer dans un bâtiment d'épreuve sert de refuge (poursuite annulée). Semée, elle rejoint
+// sa ronde par les routes. Chemin = champ de distances (parcours en largeur sur le masque de
+// route, 4 voisins) depuis la case cible, recalculé seulement quand la cible change de case.
+const VITESSE_POURSUITE = 3.5;     // piéton 3, voiture 5, moto 6.5 (px par image à 60 im/s)
+const VUE_POURSUITE = 260;         // pendant la poursuite, elle voit dans toutes les directions
+let _champPolice = null;
+function _champVers(px, py) {
+  const p = _pointRouteProche(px, py);
+  const cle = Math.floor(p.y / ROUTE_CELL) * ROUTE_COLS + Math.floor(p.x / ROUTE_CELL);
+  if (_champPolice && _champPolice.cle === cle) return _champPolice;
+  const dist = new Int16Array(ROUTE_COLS * ROUTE_LIGNES).fill(-1);
+  const file = new Int32Array(ROUTE_COLS * ROUTE_LIGNES);
+  let debut = 0, fin = 0;
+  if (MASQUE_ROUTE[cle] === 1) { dist[cle] = 0; file[fin++] = cle; }
+  while (debut < fin) {
+    const i = file[debut++], col = i % ROUTE_COLS, d = dist[i] + 1;
+    if (col > 0 && dist[i - 1] < 0 && MASQUE_ROUTE[i - 1] === 1) { dist[i - 1] = d; file[fin++] = i - 1; }
+    if (col < ROUTE_COLS - 1 && dist[i + 1] < 0 && MASQUE_ROUTE[i + 1] === 1) { dist[i + 1] = d; file[fin++] = i + 1; }
+    if (i >= ROUTE_COLS && dist[i - ROUTE_COLS] < 0 && MASQUE_ROUTE[i - ROUTE_COLS] === 1) { dist[i - ROUTE_COLS] = d; file[fin++] = i - ROUTE_COLS; }
+    if (i + ROUTE_COLS < dist.length && dist[i + ROUTE_COLS] < 0 && MASQUE_ROUTE[i + ROUTE_COLS] === 1) { dist[i + ROUTE_COLS] = d; file[fin++] = i + ROUTE_COLS; }
+  }
+  _champPolice = { cle, dist, x: px, y: py };
+  return _champPolice;
+}
+// Un pas de la police vers (cx, cy) en suivant le champ ; vise une case 4 crans plus loin sur
+// le chemin pour couper les virages en douceur. Renvoie true si la cible est atteinte.
+function _policeVers(cx, cy, pas) {
+  const champ = _champVers(cx, cy), dist = champ.dist;
+  const depart = _pointRouteProche(POLICE.x, POLICE.y);
+  let i = Math.floor(depart.y / ROUTE_CELL) * ROUTE_COLS + Math.floor(depart.x / ROUTE_CELL);
+  let vx = cx, vy = cy;
+  if (dist[i] > 0) {
+    for (let n = 0; n < 4 && dist[i] > 0; n++) {
+      const voisins = [i - 1, i + 1, i - ROUTE_COLS, i + ROUTE_COLS];
+      const suivant = voisins.find(j => j >= 0 && j < dist.length && dist[j] === dist[i] - 1
+        && Math.abs((j % ROUTE_COLS) - (i % ROUTE_COLS)) <= 1);
+      if (suivant === undefined) break;
+      i = suivant;
+    }
+    if (dist[i] > 0) { vx = (i % ROUTE_COLS + 0.5) * ROUTE_CELL; vy = (Math.floor(i / ROUTE_COLS) + 0.5) * ROUTE_CELL; }
+  }
+  return _deplacerPolice(vx, vy, pas) && vx === cx && vy === cy;
+}
+function _deplacerPolice(vx, vy, pas) {
+  const ddx = vx - POLICE.x, ddy = vy - POLICE.y, dist = Math.hypot(ddx, ddy);
+  if (dist <= pas) { POLICE.x = vx; POLICE.y = vy; return true; }
+  POLICE.x += (ddx / dist) * pas;
+  POLICE.y += (ddy / dist) * pas;
+  // Orientation avec hystérésis : pas de clignotement côté/dessus en coupant un virage.
+  if (Math.abs(ddx) > Math.abs(ddy) * 1.3) { POLICE.horizontale = true; POLICE.dx = ddx; }
+  else if (Math.abs(ddy) > Math.abs(ddx) * 1.3) { POLICE.horizontale = false; POLICE.dy = ddy; }
+  return false;
+}
+
 function _majPolice(echelle = 1) {
-  const but = POLICE.circuit[POLICE.cible];
-  const ddx = but.x - POLICE.x, ddy = but.y - POLICE.y;
-  const dist = Math.hypot(ddx, ddy);
-  const pasPolice = POLICE.vitesse * echelle;
-  if (dist < pasPolice) {
-    POLICE.x = but.x; POLICE.y = but.y;
-    POLICE.cible = (POLICE.cible + 1) % POLICE.circuit.length;
+  if (POLICE.enAlerte) {
+    // Elle fonce vers le DERNIER endroit où elle a vu le joueur (pas vers sa position réelle :
+    // sinon on ne pourrait jamais la semer).
+    const vise = POLICE.vuEn || joueur;
+    _policeVers(vise.x, vise.y, VITESSE_POURSUITE * echelle);
+  } else if (POLICE.retour) {
+    // Semée : retour par les routes au point de ronde le plus proche, puis ronde normale.
+    const but = POLICE.circuit[POLICE.cible];
+    if (_policeVers(but.x, but.y, POLICE.vitesse * 2 * echelle)) POLICE.retour = false;
   } else {
-    POLICE.x += (ddx / dist) * pasPolice;
-    POLICE.y += (ddy / dist) * pasPolice;
-    POLICE.horizontale = Math.abs(ddx) >= Math.abs(ddy);
-    POLICE.dx = ddx; POLICE.dy = ddy;
+    const but = POLICE.circuit[POLICE.cible];
+    if (_deplacerPolice(but.x, but.y, POLICE.vitesse * echelle))
+      POLICE.cible = (POLICE.cible + 1) % POLICE.circuit.length;
   }
 
   const distanceDetection = 150 + (difficulte === "difficile" ? 30 : 0);
@@ -863,7 +926,9 @@ function _majPolice(echelle = 1) {
   const devant = POLICE.horizontale
     ? (POLICE.dx >= 0 ? jdx > 0 : jdx < 0) && Math.abs(jdy) < COULOIR_DETECTION
     : (POLICE.dy >= 0 ? jdy > 0 : jdy < 0) && Math.abs(jdx) < COULOIR_DETECTION;
-  const vu = devant && Math.hypot(jdx, jdy) <= distanceDetection;
+  const vu = POLICE.enAlerte
+    ? Math.hypot(jdx, jdy) <= VUE_POURSUITE
+    : devant && Math.hypot(jdx, jdy) <= distanceDetection;
   const maintenant = Date.now();
 
   if (vu) {
@@ -872,6 +937,7 @@ function _majPolice(echelle = 1) {
       document.getElementById("feedbackJeu").innerHTML = '<span class="ko">🚨 Repéré par la police !</span>';
     }
     POLICE.dernierVu = maintenant;
+    POLICE.vuEn = { x: joueur.x, y: joueur.y };
     const intervalle = difficulte === "difficile" ? 350 : 500;
     if (maintenant - POLICE.dernierDrain > intervalle) {
       score = Math.max(0, score - DRAIN_REPERE);
@@ -880,6 +946,13 @@ function _majPolice(echelle = 1) {
     }
   } else if (POLICE.enAlerte && maintenant - POLICE.dernierVu > OUBLI_MS) {
     POLICE.enAlerte = false;
+    POLICE.retour = true;
+    let proche = 0, dmin = Infinity;
+    POLICE.circuit.forEach((pt, i) => {
+      const d = Math.hypot(pt.x - POLICE.x, pt.y - POLICE.y);
+      if (d < dmin) { dmin = d; proche = i; }
+    });
+    POLICE.cible = proche;
     document.getElementById("feedbackJeu").innerHTML = '<span class="ok">😮‍💨 Semée !</span>';
   }
 
@@ -957,6 +1030,7 @@ function tenterEntrer() {
   if (joueur.vehicule) descendreVehicule(); // on se gare devant et on entre
   groupeCourant = s.queue.shift();
   verbeCourant = groupeCourant[0];
+  if (POLICE.enAlerte) _eloignerPolice();   // refuge : la poursuite s'arrête à la porte
   mapActive = false;
   miniJeuActif = s.id;
   document.getElementById("overlay").style.display = "flex";
@@ -1255,7 +1329,7 @@ function dessinerMap() {
   const prox = stationProche();
   const vProx = vehiculeProche();
   const info = document.getElementById("info-action");
-  if (POLICE.enAlerte) info.textContent = "🚨 Repéré ! Éloigne-toi de la police pour la semer.";
+  if (POLICE.enAlerte) info.textContent = "🚨 Poursuivi ! Sème la police en véhicule ou réfugie-toi dans une épreuve.";
   else if (prox && prox.queue.length) info.textContent = `⏎ Entrée pour entrer dans « ${prox.nom} »`;
   else if (joueur.vehicule) info.textContent = "⌨️ V pour descendre";
   else if (prox) info.textContent = `✅ ${prox.nom} — terminé`;
