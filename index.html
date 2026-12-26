@@ -843,16 +843,17 @@ function finArrestation() {
   mapActive = true;
 }
 
-function _majPolice() {
+function _majPolice(echelle = 1) {
   const but = POLICE.circuit[POLICE.cible];
   const ddx = but.x - POLICE.x, ddy = but.y - POLICE.y;
   const dist = Math.hypot(ddx, ddy);
-  if (dist < POLICE.vitesse) {
+  const pasPolice = POLICE.vitesse * echelle;
+  if (dist < pasPolice) {
     POLICE.x = but.x; POLICE.y = but.y;
     POLICE.cible = (POLICE.cible + 1) % POLICE.circuit.length;
   } else {
-    POLICE.x += (ddx / dist) * POLICE.vitesse;
-    POLICE.y += (ddy / dist) * POLICE.vitesse;
+    POLICE.x += (ddx / dist) * pasPolice;
+    POLICE.y += (ddy / dist) * pasPolice;
     POLICE.horizontale = Math.abs(ddx) >= Math.abs(ddy);
     POLICE.dx = ddx; POLICE.dy = ddy;
   }
@@ -2112,24 +2113,14 @@ function _pleinEcranMobile() {
   }
 }
 
-// --- BOUCLE PRINCIPALE ---
-function boucle() {
-  _tempsAnim++;
-  majControlesTactiles();
-  _majChrono();
-  let dx = 0, dy = 0;
-  if (touches.has("arrowleft") || touches.has("q")) dx -= 1;
-  if (touches.has("arrowright") || touches.has("d")) dx += 1;
-  if (touches.has("arrowup") || touches.has("z")) dy -= 1;
-  if (touches.has("arrowdown") || touches.has("s")) dy += 1;
-  const norme = Math.hypot(dx, dy) || 1;
-
-  if (mapActive) {
+// Un sous-pas de déplacement sur la carte (echelle = fraction d'une image à 60 im/s).
+let _derniereFrameMap = 0;
+function _majDeplacementMap(dx, dy, norme, echelle) {
     // Déplacement contraint aux chemins (route/porte) -- façon carte du monde Mario, demande
     // explicite : "il ne peut pas traverser librement la map". Collision par axe (le héros
     // glisse le long d'un mur plutôt que de se bloquer net en diagonale).
     const vehiculeActif = joueur.vehicule && VEHICULES.find(v => v.id === joueur.vehicule);
-    const vitesse = vehiculeActif ? vehiculeActif.vitesse : VITESSE;
+    const vitesse = (vehiculeActif ? vehiculeActif.vitesse : VITESSE) * echelle;
     const rayonPassage = vehiculeActif ? vehiculeActif.rayon : 0;
     if (vehiculeActif) {
       _conduire(dx, dy, vitesse, rayonPassage);
@@ -2145,8 +2136,35 @@ function boucle() {
         if (!dx) derniereHorizontale = false;
       }
     }
-    _majPolice();
-    dessinerMap();
+}
+
+// --- BOUCLE PRINCIPALE ---
+function boucle() {
+  _tempsAnim++;
+  majControlesTactiles();
+  _majChrono();
+  if (!mapActive) _derniereFrameMap = 0;   // retour de mini-jeu : pas de grand saut
+  let dx = 0, dy = 0;
+  if (touches.has("arrowleft") || touches.has("q")) dx -= 1;
+  if (touches.has("arrowright") || touches.has("d")) dx += 1;
+  if (touches.has("arrowup") || touches.has("z")) dy -= 1;
+  if (touches.has("arrowdown") || touches.has("s")) dy += 1;
+  const norme = Math.hypot(dx, dy) || 1;
+
+  if (mapActive) {
+    // Vitesse en px par image À 60 IMAGES/S : sur un téléphone qui affiche moins d'images
+    // (économie d'énergie, carte lourde), le pas est agrandi d'autant -- signalé 2026-12-26
+    // ("personnage ralenti sur mobile"). Découpé en sous-pas pour ne jamais sauter un mur.
+    const maintenantFrame = performance.now();
+    const ecart = _derniereFrameMap ? maintenantFrame - _derniereFrameMap : 1000 / 60;
+    _derniereFrameMap = maintenantFrame;
+    const facteur = Math.min(4, Math.max(0.25, ecart / (1000 / 60)));
+    const sousPas = Math.ceil(facteur);
+    for (let k = 0; k < sousPas && mapActive; k++) {
+      _majDeplacementMap(dx, dy, norme, facteur / sousPas);
+      _majPolice(facteur / sousPas);
+    }
+    if (mapActive) dessinerMap();
   } else if (miniJeuActif === "foule" && foule) {
     if (dx || dy) {
       foule.cursor.x = Math.min(FOULE_L - 30, Math.max(30, foule.cursor.x + (dx / norme) * 4));
