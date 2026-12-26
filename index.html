@@ -89,6 +89,15 @@
   .btn-ctrl { background: #12122a; border: 2px solid #334; color: #eee; border-radius: 8px;
               width: 38px; height: 38px; font-size: 17px; cursor: pointer; }
   .btn-ctrl:hover { border-color: #00eaff; }
+  /* Épreuve d'arrestation (prononciation) */
+  .arrest-mot { text-align: center; font-size: 34px; font-weight: bold; margin: 6px 0 0; color: #fff; }
+  .arrest-role { text-align: center; color: #aaa; margin: 0 0 6px; font-style: italic; }
+  .btn-ecoute { display: block; margin: 4px auto 8px; width: auto; padding: 6px 18px; }
+  .arrest-options { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .arrest-option { width: auto; min-width: 120px; font-family: "Charis SIL", "Doulos SIL", "Lucida Sans Unicode", "Segoe UI", sans-serif;
+                   font-size: 22px; text-transform: none; }
+  .arrest-option.juste { background: #2ecc71; color: #000; }
+  .arrest-option.faux { background: #e74c3c; color: #fff; }
   /* ---------- SMARTPHONE / TABLETTE (2026-12-25) : body.tactile posé au chargement sur les
      écrans tactiles (ou ?tactile=1 pour tester sur PC). Le jeu occupe tout l'écran en paysage,
      les commandes clavier sont remplacées par un joystick + des boutons d'action. ---------- */
@@ -385,23 +394,51 @@ function aAnimationReelle(perso, base) {
 // Choisi à l'écran de démarrage (comme la difficulté) -- "heros" par défaut.
 let personnage = "heros";
 
+// Une épreuve par coin de la carte (signalé 2026-12-25 : deux par deux côte à côte, on
+// n'avait pas besoin de parcourir la ville). Départ du joueur au centre (600, 480).
 const stations = [
-  { id: "foule",     nom: "The Crowd",    emoji: "🌀", x: 270, y: 711, queue: [] },
-  { id: "police",    nom: "The Precinct", emoji: "🚓", x: 995, y: 242, queue: [] },
-  { id: "coffre",    nom: "The Vault",    emoji: "🔐", x: 710, y: 243, queue: [] },
-  { id: "poursuite", nom: "The Chase",    emoji: "🚨", x: 480, y: 711, queue: [] },
+  { id: "foule",     nom: "The Crowd",    emoji: "🌀", x: 270, y: 711, queue: [] },  // casino, bas gauche
+  { id: "police",    nom: "The Precinct", emoji: "🚓", x: 995, y: 242, queue: [] },  // hôtel de ville, haut droite
+  { id: "coffre",    nom: "The Vault",    emoji: "🔐", x: 265, y: 242, queue: [] },  // tour, haut gauche
+  { id: "poursuite", nom: "The Chase",    emoji: "🚨", x: 965, y: 745, queue: [] },  // hôpital, bas droite
 ];
+
+// Chaque épreuve porte sur un GROUPE de verbes totalisant au moins 3 formes distinctes
+// (demande 2026-12-25) : 64 verbes sur 111 n'en ont qu'1 ou 2 (cut/cut/cut, buy/bought/bought),
+// l'épreuve se réduisait alors à une ou deux réponses. On regroupe les verbes de la liste dans
+// l'ordre ; le dernier groupe, s'il reste incomplet, est complété par des verbes déjà vus
+// (révision, comptés une seule fois grâce à versCaptures).
+function _nbFormesDistinctes(v) {
+  return new Set(formesVerbe(v).map(f => f.value.toLowerCase())).size;
+}
+function _grouperVerbes(liste) {
+  const groupes = [];
+  let g = [], n = 0;
+  liste.forEach(v => {
+    g.push(v); n += _nbFormesDistinctes(v);
+    if (n >= 3) { groupes.push(g); g = []; n = 0; }
+  });
+  if (g.length) {
+    for (const v of melanger(liste.filter(v => !g.includes(v)))) {
+      if (n >= 3) break;
+      g.push(v); n += _nbFormesDistinctes(v);
+    }
+    groupes.push(g);
+  }
+  return groupes;
+}
 
 function reconstruireStations() {
   stations.forEach(s => { s.queue = []; });
   if (!VERBES.length) return;
-  VERBES.forEach((v, i) => stations[i % stations.length].queue.push(v));
+  const groupes = _grouperVerbes(VERBES);
+  groupes.forEach((g, i) => stations[i % stations.length].queue.push(g));
   // Moins de verbes que de stations (ex: 3 verbes pour 4 lieux, cas réel de la démo) : le
   // round-robin ci-dessus laisse certaines stations sans AUCUN verbe, affichées "✓ fait"
   // d'office au lieu d'être jouables -- bug réel signalé. On complète en réutilisant des
   // verbes déjà distribués ailleurs plutôt que de laisser un lieu injouable.
   stations.forEach((s, i) => {
-    if (s.queue.length === 0) s.queue.push(VERBES[i % VERBES.length]);
+    if (s.queue.length === 0) s.queue.push(groupes[i % groupes.length]);
   });
 }
 reconstruireStations();
@@ -418,7 +455,8 @@ let vies = VIES_DEPART;
 let score = 0;
 let erreurs = 0;            // mauvaises réponses (vie perdue ou mauvais passant) -> malus du barème
 let partieEnregistree = false;
-let verbeCourant = null;
+let verbeCourant = null;   // premier verbe de l'épreuve (compatibilité)
+let groupeCourant = [];    // verbes de l'épreuve en cours
 let miniJeuActif = null;
 let mapActive = false;
 let partieTerminee = false;
@@ -427,12 +465,37 @@ let partieTerminee = false;
 // leur déplacement -- "normal" n'a ni l'un ni l'autre (demande explicite de l'utilisateur).
 let difficulte = "normal";
 
+// "Read /i:/" -> "Read" : l'indication de prononciation de la fiche élève n'est pas à taper.
+function _sansIndication(forme) {
+  return String(forme).replace(/\s*\/[^\/\s]*\/\s*$/, "").trim();
+}
 function formesVerbe(v) {
   return [
-    { role: "base", label: "Base verbale", value: v.base },
-    { role: "preterit", label: "Prétérit", value: v.preterit },
-    { role: "participe", label: "Participe passé", value: v.participe },
+    { role: "base", label: "Base verbale", value: _sansIndication(v.base) },
+    { role: "preterit", label: "Prétérit", value: _sansIndication(v.preterit) },
+    { role: "participe", label: "Participe passé", value: _sansIndication(v.participe) },
   ];
+}
+// Formes à trouver dans l'épreuve en cours (groupe d'un ou plusieurs verbes). Rôles préfixés
+// par le verbe pour rester uniques ; avec plusieurs verbes, le libellé précise le verbe et le
+// prétérit est demandé en premier (la base, souvent identique, est alors validée d'office).
+function formesEpreuve() {
+  const multi = groupeCourant.length > 1;
+  return groupeCourant.flatMap(v => {
+    const f = formesVerbe(v).map(x => ({
+      ...x, role: _sansIndication(v.base) + "|" + x.role, type: x.role, verbe: v,
+      label: multi ? `${x.label} de ${_sansIndication(v.base).toUpperCase()}` : x.label,
+    }));
+    return multi ? [f[1], f[2], f[0]] : f;
+  });
+}
+function _basesEpreuve() {
+  return groupeCourant.map(v => _sansIndication(v.base).toUpperCase()).join(" · ");
+}
+function _decoysEpreuve(types) {
+  const d = [];
+  groupeCourant.forEach(v => types.forEach(r => (v.decoys[r] || []).forEach(x => d.push(x.toLowerCase()))));
+  return d;
 }
 
 function melanger(arr) {
@@ -581,11 +644,10 @@ const CIRCUITS_POLICE = [
 // de rue faisant ~290px sur cette carte, on considère "court" environ un demi-bloc (150px),
 // un peu plus en difficile. Repéré = perd des gains en continu tant qu'elle le voit ; oublié
 // au bout de 5s sans contact visuel (possibilité de la semer en sortant de son couloir/sa
-// portée) ; percutée = pénalité ponctuelle en plus (demande explicite 2026-11-24).
+// portée) ; percutée = arrestation et épreuve de prononciation (2026-12-25, voir plus bas).
 const COULOIR_DETECTION = 36;
 const DISTANCE_PERCUSSION = 22;
 const DRAIN_REPERE = 1; // points perdus par tick de drain pendant qu'on est repéré
-const PENALITE_PERCUSSION = 10;
 const OUBLI_MS = 5000;
 
 const POLICE = {
@@ -598,6 +660,154 @@ function _placerPolice() {
   POLICE.x = POLICE.circuit[0].x; POLICE.y = POLICE.circuit[0].y; POLICE.cible = 1;
   POLICE.enAlerte = false;
 }
+// --- ARRESTATION : épreuve de prononciation pour être libéré (décision 2026-12-25) ---
+// Percuté par la voiture de police = arrêté. 3 formes des verbes du jour : l'élève choisit la
+// bonne transcription phonétique (API, anglais britannique) parmi 3 et peut écouter le mot
+// (synthèse vocale de l'appareil, rien n'est envoyé en ligne). 2 bonnes réponses = libéré ;
+// sinon une vie perdue, puis libéré. Le micro a été écarté (voix envoyée à Google sur Chrome,
+// absent de Firefox, et incapable de distinguer read /riːd/ de read /red/).
+// Table : base -> "base|prétérit|participe". Un verbe ajouté plus tard sans transcription est
+// simplement ignoré par l'épreuve.
+const PHONETIQUE = Object.fromEntries("be:biː|wɒz / wɜː|biːn;bear:beə|bɔː|bɔːn;beat:biːt|biːt|ˈbiːtn;become:bɪˈkʌm|bɪˈkeɪm|bɪˈkʌm;begin:bɪˈɡɪn|bɪˈɡæn|bɪˈɡʌn;bet:bet|bet|bet;bite:baɪt|bɪt|ˈbɪtn;bleed:bliːd|bled|bled;blow:bləʊ|bluː|bləʊn;break:breɪk|brəʊk|ˈbrəʊkən;bring:brɪŋ|brɔːt|brɔːt;build:bɪld|bɪlt|bɪlt;burn:bɜːn|bɜːnt|bɜːnt;burst:bɜːst|bɜːst|bɜːst;buy:baɪ|bɔːt|bɔːt;catch:kætʃ|kɔːt|kɔːt;choose:tʃuːz|tʃəʊz|ˈtʃəʊzn;come:kʌm|keɪm|kʌm;cost:kɒst|kɒst|kɒst;cut:kʌt|kʌt|kʌt;deal:diːl|delt|delt;do:duː|dɪd|dʌn;draw:drɔː|druː|drɔːn;dream:driːm|dremt|dremt;drink:drɪŋk|dræŋk|drʌŋk;drive:draɪv|drəʊv|ˈdrɪvn;eat:iːt|et|ˈiːtn;fall:fɔːl|fel|ˈfɔːlən;feed:fiːd|fed|fed;feel:fiːl|felt|felt;fight:faɪt|fɔːt|fɔːt;find:faɪnd|faʊnd|faʊnd;flee:fliː|fled|fled;fly:flaɪ|fluː|fləʊn;forbid:fəˈbɪd|fəˈbæd|fəˈbɪdn;forget:fəˈɡet|fəˈɡɒt|fəˈɡɒtn;forgive:fəˈɡɪv|fəˈɡeɪv|fəˈɡɪvn;freeze:friːz|frəʊz|ˈfrəʊzn;get:ɡet|ɡɒt|ɡɒt;give:ɡɪv|ɡeɪv|ˈɡɪvn;go:ɡəʊ|went|ɡɒn;grow:ɡrəʊ|ɡruː|ɡrəʊn;have:hæv|hæd|hæd;hear:hɪə|hɜːd|hɜːd;hide:haɪd|hɪd|ˈhɪdn;hit:hɪt|hɪt|hɪt;hurt:hɜːt|hɜːt|hɜːt;keep:kiːp|kept|kept;know:nəʊ|njuː|nəʊn;lay:leɪ|leɪd|leɪd;lead:liːd|led|led;learn:lɜːn|lɜːnt|lɜːnt;leave:liːv|left|left;lend:lend|lent|lent;let:let|let|let;lie:laɪ|leɪ|leɪn;light:laɪt|lɪt|lɪt;lose:luːz|lɒst|lɒst;make:meɪk|meɪd|meɪd;mean:miːn|ment|ment;meet:miːt|met|met;mow:məʊ|məʊd|məʊn;overcome:ˌəʊvəˈkʌm|ˌəʊvəˈkeɪm|ˌəʊvəˈkʌm;pay:peɪ|peɪd|peɪd;prove:pruːv|pruːvd|ˈpruːvn;put:pʊt|pʊt|pʊt;quit:kwɪt|kwɪt|kwɪt;read:riːd|red|red;ride:raɪd|rəʊd|ˈrɪdn;ring:rɪŋ|ræŋ|rʌŋ;rise:raɪz|rəʊz|ˈrɪzn;run:rʌn|ræn|rʌn;saw:sɔː|sɔːd|sɔːn;say:seɪ|sed|sed;see:siː|sɔː|siːn;sell:sel|səʊld|səʊld;send:send|sent|sent;shoot:ʃuːt|ʃɒt|ʃɒt;show:ʃəʊ|ʃəʊd|ʃəʊn;shut:ʃʌt|ʃʌt|ʃʌt;sing:sɪŋ|sæŋ|sʌŋ;sink:sɪŋk|sæŋk|sʌŋk;sit:sɪt|sæt|sæt;slay:sleɪ|sluː|sleɪn;sleep:sliːp|slept|slept;smell:smel|smelt|smelt;speak:spiːk|spəʊk|ˈspəʊkən;spell:spel|spelt|spelt;spend:spend|spent|spent;spread:spred|spred|spred;stand:stænd|stʊd|stʊd;steal:stiːl|stəʊl|ˈstəʊlən;stick:stɪk|stʌk|stʌk;stink:stɪŋk|stæŋk|stʌŋk;strike:straɪk|strʌk|strʌk;swear:sweə|swɔː|swɔːn;swim:swɪm|swæm|swʌm;swing:swɪŋ|swʌŋ|swʌŋ;take:teɪk|tʊk|ˈteɪkən;teach:tiːtʃ|tɔːt|tɔːt;tear:teə|tɔː|tɔːn;tell:tel|təʊld|təʊld;think:θɪŋk|θɔːt|θɔːt;throw:θrəʊ|θruː|θrəʊn;undergo:ˌʌndəˈɡəʊ|ˌʌndəˈwent|ˌʌndəˈɡɒn;understand:ˌʌndəˈstænd|ˌʌndəˈstʊd|ˌʌndəˈstʊd;wake:weɪk|wəʊk|ˈwəʊkən;wear:weə|wɔː|wɔːn;weep:wiːp|wept|wept;win:wɪn|wʌn|wʌn;write:raɪt|rəʊt|ˈrɪtn".split(";").map(e => {
+  const [b, f] = e.split(":"); return [b, f.split("|")];
+}));
+// Homographes que la synthèse vocale prononcerait mal : on lui fait dire un homophone.
+const DIRE_PLUTOT = { "read|preterit": "red", "read|participe": "red", "tear|base": "tare" };
+const ROLES_ORDRE = ["base", "preterit", "participe"];
+const LIBELLES_ROLES = { base: "base verbale", preterit: "prétérit", participe: "participe passé" };
+const ARRESTATION_QUESTIONS = 3, ARRESTATION_REQUIS = 2;
+
+function _cleBase(v) { return _sansIndication(v.base).toLowerCase(); }
+function _distance(a, b) {   // Levenshtein sur les transcriptions sans accents toniques
+  a = a.replace(/[ˈˌ]/g, ""); b = b.replace(/[ˈˌ]/g, "");
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+// Questions : formes (à transcription distincte) des verbes du jour, tirées au hasard.
+// Distracteurs : une autre forme du même verbe si elle se prononce autrement (piège
+// read/read), complétée par les transcriptions les plus proches du reste de la table.
+function _questionsPrononciation(n) {
+  let verbes = VERBES.filter(v => PHONETIQUE[_cleBase(v)]);
+  if (!verbes.length) verbes = Object.keys(PHONETIQUE).map(b => ({ base: b }));
+  const pool = [];
+  verbes.forEach(v => {
+    const cle = _cleBase(v), ipa = PHONETIQUE[cle], vues = new Set();
+    ROLES_ORDRE.forEach((r, i) => {
+      if (vues.has(ipa[i]) || (!v.preterit && r !== "base")) return;
+      vues.add(ipa[i]);
+      const formes = v.preterit ? formesVerbe(v) : null;
+      const mot = formes ? formes[i].value : cle;
+      pool.push({ cle, role: r, ipa: ipa[i], mot: mot.toLowerCase(), autres: ipa.filter(x => x !== ipa[i]) });
+    });
+  });
+  const toutes = [...new Set(Object.values(PHONETIQUE).flat())];
+  return melanger(pool).slice(0, n).map(q => {
+    const distracteurs = [];
+    const memeVerbe = melanger(q.autres).sort((a, b) => _distance(a, q.ipa) - _distance(b, q.ipa));
+    if (memeVerbe.length) distracteurs.push(memeVerbe[0]);
+    melanger(toutes.filter(x => x !== q.ipa && !distracteurs.includes(x)))
+      .sort((a, b) => _distance(a, q.ipa) - _distance(b, q.ipa))
+      .slice(0, 2 - distracteurs.length).forEach(x => distracteurs.push(x));
+    return { ...q, options: melanger([q.ipa, ...distracteurs]) };
+  });
+}
+
+function direMot(cle, role, mot) {
+  if (!("speechSynthesis" in window)) return;
+  const u = new SpeechSynthesisUtterance(DIRE_PLUTOT[cle + "|" + role] || mot.replace(/\s*\/\s*/g, ", "));
+  u.lang = "en-GB"; u.rate = 0.85;
+  const voix = speechSynthesis.getVoices().find(v => v.lang === "en-GB") ||
+               speechSynthesis.getVoices().find(v => v.lang.startsWith("en"));
+  if (voix) u.voice = voix;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+
+let arrestation = null;
+function demarrerArrestation() {
+  if (partieTerminee || miniJeuActif || !mapActive) return;
+  if (joueur.vehicule) descendreVehicule();
+  mapActive = false;
+  miniJeuActif = "arrestation";
+  ["arrowleft", "arrowright", "arrowup", "arrowdown"].forEach(f => touches.delete(f));
+  arrestation = { questions: _questionsPrononciation(ARRESTATION_QUESTIONS), i: 0, justes: 0, repondu: false };
+  document.getElementById("overlay").style.display = "flex";
+  document.getElementById("titreJeu").textContent = "🚔 Arrêté ! Prononce bien pour être libéré";
+  _questionArrestation();
+}
+
+function _questionArrestation() {
+  const a = arrestation, q = a.questions[a.i];
+  a.repondu = false;
+  const ecoute = "speechSynthesis" in window
+    ? `<button class="bouton btn-ecoute" onclick="direMot('${q.cle}', '${q.role}', '${q.mot.replace(/'/g, "\\'")}')">🔊 Écouter</button>` : "";
+  document.getElementById("zoneJeu").innerHTML =
+    `<p class="consigne">Question ${a.i + 1}/${a.questions.length} — il faut ${ARRESTATION_REQUIS} bonnes réponses.</p>
+     <p class="arrest-mot">${q.mot}</p>
+     <p class="arrest-role">${LIBELLES_ROLES[q.role]} de TO ${q.cle.toUpperCase()}</p>
+     ${ecoute}
+     <p class="consigne">Quelle est la bonne prononciation ?</p>
+     <div class="arrest-options">${q.options.map(o =>
+       `<button class="bouton arrest-option" data-ipa="${o}" onclick="repondreArrestation(this)">/${o}/</button>`).join("")}</div>`;
+  document.getElementById("feedbackJeu").textContent = "";
+}
+
+function repondreArrestation(btn) {
+  const a = arrestation;
+  if (!a || a.repondu) return;
+  a.repondu = true;
+  const q = a.questions[a.i];
+  const juste = btn.dataset.ipa === q.ipa;
+  if (juste) a.justes++;
+  document.querySelectorAll(".arrest-option").forEach(b => {
+    b.disabled = true;
+    if (b.dataset.ipa === q.ipa) b.classList.add("juste");
+    else if (b === btn) b.classList.add("faux");
+  });
+  document.getElementById("feedbackJeu").innerHTML = juste
+    ? '<span class="ok">✅ Bien prononcé !</span>'
+    : `<span class="ko">❌ On dit /${q.ipa}/.</span>`;
+  direMot(q.cle, q.role, q.mot);
+  setTimeout(() => {
+    a.i++;
+    if (a.i < a.questions.length) _questionArrestation();
+    else _bilanArrestation();
+  }, juste ? 1300 : 2200);
+}
+
+function _bilanArrestation() {
+  const a = arrestation, libere = a.justes >= ARRESTATION_REQUIS;
+  if (!libere) {
+    perdreVie();
+    if (partieTerminee) return;   // plus de vie : l'écran de défaite prend le relais
+  }
+  document.getElementById("zoneJeu").innerHTML =
+    `<p style="text-align:center;font-size:22px;margin:10px 0;">${a.justes} / ${a.questions.length}</p>
+     <p style="text-align:center;">${libere ? "🔓 Libéré ! La police te relâche." : "💔 Pas assez de bonnes réponses : une vie perdue. Tu es quand même relâché."}</p>
+     <button class="bouton" onclick="finArrestation()">▶ Reprendre</button>`;
+  document.getElementById("feedbackJeu").textContent = "";
+}
+
+function finArrestation() {
+  arrestation = null;
+  // La voiture repart du point de son circuit le plus éloigné du joueur : pas de nouvelle
+  // arrestation immédiate à la sortie.
+  let loin = 0, dmax = -1;
+  POLICE.circuit.forEach((pt, i) => {
+    const d = Math.hypot(pt.x - joueur.x, pt.y - joueur.y);
+    if (d > dmax) { dmax = d; loin = i; }
+  });
+  POLICE.x = POLICE.circuit[loin].x; POLICE.y = POLICE.circuit[loin].y;
+  POLICE.cible = (loin + 1) % POLICE.circuit.length;
+  POLICE.enAlerte = false;
+  POLICE.dernierContact = Date.now();
+  document.getElementById("overlay").style.display = "none";
+  miniJeuActif = null;
+  mapActive = true;
+}
+
 function _majPolice() {
   const but = POLICE.circuit[POLICE.cible];
   const ddx = but.x - POLICE.x, ddy = but.y - POLICE.y;
@@ -637,11 +847,11 @@ function _majPolice() {
     document.getElementById("feedbackJeu").innerHTML = '<span class="ok">😮‍💨 Semée !</span>';
   }
 
-  if (Math.hypot(jdx, jdy) <= DISTANCE_PERCUSSION && maintenant - POLICE.dernierContact > 1000) {
-    score = Math.max(0, score - PENALITE_PERCUSSION);
-    majHud();
+  // Percuté = arrêté : épreuve de prononciation pour être libéré (remplace l'ancienne
+  // pénalité de points, décision 2026-12-25).
+  if (Math.hypot(jdx, jdy) <= DISTANCE_PERCUSSION && maintenant - POLICE.dernierContact > 3000) {
     POLICE.dernierContact = maintenant;
-    document.getElementById("feedbackJeu").innerHTML = `<span class="ko">💥 Percuté par la police ! -${PENALITE_PERCUSSION}</span>`;
+    demarrerArrestation();
   }
 }
 
@@ -709,7 +919,8 @@ function tenterEntrer() {
   const s = stationProche();
   if (!s || s.queue.length === 0) return;
   if (joueur.vehicule) descendreVehicule(); // on se gare devant et on entre
-  verbeCourant = s.queue.shift();
+  groupeCourant = s.queue.shift();
+  verbeCourant = groupeCourant[0];
   mapActive = false;
   miniJeuActif = s.id;
   document.getElementById("overlay").style.display = "flex";
@@ -720,10 +931,9 @@ function tenterEntrer() {
 }
 
 function finMiniJeu() {
-  if (!versCaptures.has(verbeCourant.base)) {
-    versCaptures.add(verbeCourant.base);
-    captures++;
-  }
+  groupeCourant.forEach(v => {
+    if (!versCaptures.has(v.base)) { versCaptures.add(v.base); captures++; }
+  });
   majHud();
   document.getElementById("overlay").style.display = "none";
   document.getElementById("panneau").classList.remove("panneau-large");
@@ -1000,7 +1210,7 @@ function _echelleFoule(y) {
 
 function demarrerFoule() {
   document.getElementById("titreJeu").textContent =
-    `🌀 The Crowd — interpelle les formes de "${verbeCourant.base.toUpperCase()}"`;
+    `🌀 The Crowd — interpelle les formes de "${_basesEpreuve()}"`;
   document.getElementById("panneau").classList.add("panneau-large");
   document.getElementById("zoneJeu").innerHTML =
     `<canvas id="foule-canvas" width="${FOULE_L}" height="${FOULE_H}" style="max-width:100%;"></canvas>
@@ -1008,14 +1218,11 @@ function demarrerFoule() {
        Bonne forme : +${POINTS_FOULE_OK} · mauvaise : −${POINTS_FOULE_KO}.</p>`;
   document.getElementById("feedbackJeu").textContent = "";
 
-  const formes = formesVerbe(verbeCourant);
+  const formes = formesEpreuve();
   const valeursUniques = [...new Set(formes.map(f => f.value.toLowerCase()))];
   // Distracteurs = vrais verbes à l'orthographe proche, précalculés côté Python (voir
   // generer_verbquest_html/_decoys_reels_vi) -- jamais de mots inventés (demande explicite).
-  let decoys = [];
-  ["base", "preterit", "participe"].forEach(r => {
-    (verbeCourant.decoys[r] || []).forEach(d => decoys.push(d.toLowerCase()));
-  });
+  let decoys = _decoysEpreuve(["base", "preterit", "participe"]);
   decoys = melanger([...new Set(decoys)].filter(d => !valeursUniques.includes(d))).slice(0, 7);
   const tousLesMots = melanger([...valeursUniques, ...decoys]);
 
@@ -1200,7 +1407,7 @@ function captureProcheFoule() {
     foule.popups.push({ texte: `−${POINTS_FOULE_KO}`, x: cible.x, y: cible.y - 100, t: 50, ok: false });
     cible.vx = -cible.vx * 2; cible.vy = -cible.vy * 2; cible.duree = 40; cible.pause = 0; // il s'enfuit
     document.getElementById("feedbackJeu").innerHTML =
-      `<span class="ko">❌ « ${cible.val} » n'est pas une forme de ${verbeCourant.base.toUpperCase()} — −${POINTS_FOULE_KO} points.</span>`;
+      `<span class="ko">❌ « ${cible.val} » n'est pas une forme de ${_basesEpreuve()} — −${POINTS_FOULE_KO} points.</span>`;
     return;
   }
   cible.capture = true;
@@ -1208,8 +1415,8 @@ function captureProcheFoule() {
   score += POINTS_FOULE_OK;
   majHud();
   foule.popups.push({ texte: `+${POINTS_FOULE_OK}`, x: cible.x, y: cible.y - 100, t: 50, ok: true });
-  const totalRoles = formesVerbe(verbeCourant).length;
-  formesVerbe(verbeCourant).forEach(f => {
+  const totalRoles = formesEpreuve().length;
+  formesEpreuve().forEach(f => {
     if (f.value.toLowerCase() === cible.val) foule.rolesRestants.delete(f.role);
   });
   const faites = totalRoles - foule.rolesRestants.size;
@@ -1222,7 +1429,7 @@ function captureProcheFoule() {
 let policeRoles = null, policeRolesFaits = null, policeAttendu = null;
 
 function demarrerPolice() {
-  policeRoles = formesVerbe(verbeCourant);
+  policeRoles = formesEpreuve();
   policeRolesFaits = new Set();
   prochainRolePolice();
 }
@@ -1232,9 +1439,9 @@ function prochainRolePolice() {
   if (restants.length === 0) { finMiniJeu(); return; }
   const r = restants[0];
   policeAttendu = r.value.toLowerCase();
-  document.getElementById("titreJeu").textContent = `🚓 The Precinct — TO ${verbeCourant.base.toUpperCase()}`;
+  document.getElementById("titreJeu").textContent = `🚓 The Precinct — TO ${_basesEpreuve()}`;
   const valeursUniquesP = new Set(policeRoles.map(f => f.value.toLowerCase()));
-  const decoys = melanger((verbeCourant.decoys[r.role] || []).filter(
+  const decoys = melanger((r.verbe.decoys[r.type] || []).filter(
     d => !valeursUniquesP.has(d.toLowerCase())
   )).slice(0, 5);
   const options = melanger([r.value, ...decoys]);
@@ -1270,7 +1477,7 @@ function repondrePolice(valeur) {
 let coffreRoles = null, coffreRolesFaits = null, coffreAttendu = null;
 
 function demarrerCoffre() {
-  coffreRoles = formesVerbe(verbeCourant);
+  coffreRoles = formesEpreuve();
   coffreRolesFaits = new Set();
   prochainRoleCoffre();
 }
@@ -1305,7 +1512,7 @@ function prochainRoleCoffre() {
   if (restants.length === 0) { _animationOuvertureCoffre(); return; }
   const r = restants[0];
   coffreAttendu = r.value.toLowerCase();
-  document.getElementById("titreJeu").textContent = `🔐 The Vault — TO ${verbeCourant.base.toUpperCase()}`;
+  document.getElementById("titreJeu").textContent = `🔐 The Vault — TO ${_basesEpreuve()}`;
   document.getElementById("panneau").classList.add("panneau-large");
   const idTerminal = `${10 + Math.floor(Math.random() * 89)}-${100 + Math.floor(Math.random() * 899)}`;
   document.getElementById("zoneJeu").innerHTML =
@@ -1334,8 +1541,10 @@ function prochainRoleCoffre() {
 
 function validerCoffre() {
   const champ = document.getElementById("codeCoffre");
-  const val = (champ.value || "").trim().toLowerCase();
-  if (val === coffreAttendu) {
+  const val = (champ.value || "").trim().toLowerCase().replace(/\s+/g, " ");
+  // "was / were" : l'une ou l'autre forme (ou les deux) est acceptée.
+  const variantes = [coffreAttendu, coffreAttendu.replace(/\s*\/\s*/g, "/"), ...coffreAttendu.split("/").map(s => s.trim())];
+  if (variantes.includes(val) || variantes.includes(val.replace(/\s*\/\s*/g, "/"))) {
     coffreRoles.forEach(f => {
       if (f.value.toLowerCase() === coffreAttendu) coffreRolesFaits.add(f.role);
     });
@@ -1379,7 +1588,7 @@ const POURSUITE_HAUTEUR_PERSO = 128;     // même gabarit pour tout le monde, à
 const POURSUITE_HAUTEUR_OBJET = 64;
 function demarrerPoursuite() {
   document.getElementById("titreJeu").textContent =
-    `🚨 The Chase — attrape les formes de "${verbeCourant.base.toUpperCase()}"`;
+    `🚨 The Chase — attrape les formes de "${_basesEpreuve()}"`;
   document.getElementById("panneau").classList.add("panneau-large");
   document.getElementById("zoneJeu").innerHTML =
     `<canvas id="poursuite-canvas" width="${POURSUITE_LARGEUR}" height="${POURSUITE_HAUTEUR}" style="max-width:100%;"></canvas>
@@ -1415,12 +1624,9 @@ function _nouveauMechant(xDepart) {
 }
 
 function _lancerRondePoursuite() {
-  const formes = formesVerbe(verbeCourant);
+  const formes = formesEpreuve();
   const valeursUniques = [...new Set(formes.map(f => f.value.toLowerCase()))];
-  let decoys = [];
-  ["base", "preterit", "participe"].forEach(r => {
-    (verbeCourant.decoys[r] || []).forEach(d => decoys.push(d.toLowerCase()));
-  });
+  let decoys = _decoysEpreuve(["base", "preterit", "participe"]);
   decoys = melanger([...new Set(decoys)].filter(d => !valeursUniques.includes(d))).slice(0, 4);
   const typesPolicier = Object.keys(SPRITES.policiers || {});
   const tireType = (liste) => liste.length ? liste[Math.floor(Math.random() * liste.length)] : null;
@@ -1644,15 +1850,15 @@ function dessinerPoursuite() {
       m.traitee = true;
       if (poursuite.sautY > POURSUITE_SEUIL_SAUT) continue; // sauté par-dessus : ni gain ni perte
       if (!m.estCorrect) {
-        _arreterHeros(`🚨 « ${m.val} » n'est pas une forme de ${verbeCourant.base.toUpperCase()} — il fallait l'éviter ! Arrêté, on recommence.`);
+        _arreterHeros(`🚨 « ${m.val} » n'est pas une forme de ${_basesEpreuve()} — il fallait l'éviter ! Arrêté, on recommence.`);
         interrompue = true;
         break;
       }
       poursuite.animAttraper = 16;
-      formesVerbe(verbeCourant).forEach(f => {
+      formesEpreuve().forEach(f => {
         if (f.value.toLowerCase() === m.val) poursuite.rolesRestants.delete(f.role);
       });
-      const totalRoles = formesVerbe(verbeCourant).length;
+      const totalRoles = formesEpreuve().length;
       const faites = totalRoles - poursuite.rolesRestants.size;
       document.getElementById("feedbackJeu").innerHTML =
         `<span class="ok">✅ « ${m.val} » attrapé ! (${faites}/${totalRoles})</span>`;
@@ -1666,7 +1872,7 @@ function dessinerPoursuite() {
   // (les bonnes formes arrivent toujours avant les pièges).
   poursuite.mechants.forEach(m => {
     if (m.x < -40) {
-      const encoreUtile = formesVerbe(verbeCourant).some(
+      const encoreUtile = formesEpreuve().some(
         f => f.value.toLowerCase() === m.val && poursuite.rolesRestants.has(f.role));
       if (m.estCorrect && encoreUtile && !poursuite.file.includes(m.val)) poursuite.file.unshift(m.val);
       Object.assign(m, _nouveauMechant());
@@ -1904,6 +2110,8 @@ function reinitialiserPartie() {
   score = 0;
   partieTerminee = false;
   verbeCourant = null;
+  groupeCourant = [];
+  arrestation = null;
   miniJeuActif = null;
   foule = null;
   poursuite = null;
