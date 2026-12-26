@@ -1,0 +1,1958 @@
+{
+ "voix": "Piper en_GB cori (domaine public)",
+ "familles": [
+  {
+   "titre": "Ceux à savoir absolument",
+   "verbes": [
+    {
+     "base": "Be",
+     "preterit": "Was / were",
+     "participe": "Been",
+     "traduction": "Être",
+     "sons": {
+      "base": [
+       "be"
+      ],
+      "preterit": [
+       "was",
+       "were"
+      ],
+      "participe": [
+       "been"
+      ]
+     }
+    },
+    {
+     "base": "Have",
+     "preterit": "Had",
+     "participe": "Had",
+     "traduction": "Avoir",
+     "sons": {
+      "base": [
+       "have"
+      ],
+      "preterit": [
+       "had"
+      ],
+      "participe": [
+       "had"
+      ]
+     }
+    },
+    {
+     "base": "Do",
+     "preterit": "Did",
+     "participe": "Done",
+     "traduction": "Faire",
+     "sons": {
+      "base": [
+       "do"
+      ],
+      "preterit": [
+       "did"
+      ],
+      "participe": [
+       "done"
+      ]
+     }
+    },
+    {
+     "base": "Make",
+     "preterit": "Made",
+     "participe": "Made",
+     "traduction": "Faire, Fabriquer",
+     "sons": {
+      "base": [
+       "make"
+      ],
+      "preterit": [
+       "made"
+      ],
+      "participe": [
+       "made"
+      ]
+     }
+    },
+    {
+     "base": "Go",
+     "preterit": "Went",
+     "participe": "Gone",
+     "traduction": "Aller",
+     "sons": {
+      "base": [
+       "go"
+      ],
+      "preterit": [
+       "went"
+      ],
+      "participe": [
+       "gone"
+      ]
+     }
+    },
+    {
+     "base": "Get",
+     "preterit": "Got",
+     "participe": "Got",
+     "traduction": "Avoir, Obtenir",
+     "sons": {
+      "base": [
+       "get"
+      ],
+      "preterit": [
+       "got"
+      ],
+      "participe": [
+       "got"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "titre": "Ceux qui ne changent pas (Yay!)",
+   "verbes": [
+    {
+     "base": "Bet",
+     "preterit": "Bet",
+     "participe": "Bet",
+     "traduction": "Parier",
+     "sons": {
+      "base": [
+       "bet"
+      ],
+      "preterit": [
+       "bet"
+      ],
+      "participe": [
+       "bet"
+      ]
+     }
+    },
+    {
+     "base": "Burst",
+     "preterit": "Burst",
+     "participe": "Burst",
+     "traduction": "Éclater",
+     "sons": {
+      "base": [
+       "burst"
+      ],
+      "preterit": [
+       "burst"
+      ],
+      "participe": [
+       "burst"
+      ]
+     }
+    },
+    {
+     "base": "Cost",
+     "preterit": "Cost",
+     "participe": "Cost",
+     "traduction": "Coûter",
+     "sons": {
+      "base": [
+       "cost"
+      ],
+      "preterit": [
+       "cost"
+      ],
+      "participe": [
+       "cost"
+      ]
+     }
+    },
+    {
+     "base": "Cut",
+     "preterit": "Cut",
+     "participe": "Cut",
+     "traduction": "Couper",
+     "sons": {
+      "base": [
+       "cut"
+      ],
+      "preterit": [
+       "cut"
+      ],
+      "participe": [
+       "cut"
+      ]
+     }
+    },
+    {
+     "base": "Hit",
+     "preterit": "Hit",
+     "participe": "Hit",
+     "traduction": "Frapper",
+     "sons": {
+      "base": [
+       "hit"
+      ],
+      "preterit": [
+       "hit"
+      ],
+      "participe": [
+       "hit"
+      ]
+     }
+    },
+    {
+     "base": "Hurt",
+     "preterit": "Hurt",
+     "participe": "Hurt",
+     "traduction": "Blesser",
+     "sons": {
+      "base": [
+       "hurt"
+      ],
+      "preterit": [
+       "hurt"
+      ],
+      "participe": [
+       "hurt"
+      ]
+     }
+    },
+    {
+     "base": "Let",
+     "preterit": "Let",
+     "participe": "Let",
+     "traduction": "Laisser",
+     "sons": {
+      "base": [
+       "let"
+      ],
+      "preterit": [
+       "let"
+      ],
+      "participe": [
+       "let"
+      ]
+     }
+    },
+    {
+     "base": "Put",
+     "preterit": "Put",
+     "participe": "Put",
+     "traduction": "Mettre",
+     "sons": {
+      "base": [
+       "put"
+      ],
+      "preterit": [
+       "put"
+      ],
+      "participe": [
+       "put"
+      ]
+     }
+    },
+    {
+     "base": "Quit",
+     "preterit": "Quit",
+     "participe": "Quit",
+     "traduction": "Abandonner, Quitter",
+     "sons": {
+      "base": [
+       "quit"
+      ],
+      "preterit": [
+       "quit"
+      ],
+      "participe": [
+       "quit"
+      ]
+     }
+    },
+    {
+     "base": "Read",
+     "preterit": "Read",
+     "participe": "Read",
+     "traduction": "Lire",
+     "sons": {
+      "base": [
+       "read"
+      ],
+      "preterit": [
+       "red"
+      ],
+      "participe": [
+       "red"
+      ]
+     }
+    },
+    {
+     "base": "Shut",
+     "preterit": "Shut",
+     "participe": "Shut",
+     "traduction": "Fermer",
+     "sons": {
+      "base": [
+       "shut"
+      ],
+      "preterit": [
+       "shut"
+      ],
+      "participe": [
+       "shut"
+      ]
+     }
+    },
+    {
+     "base": "Spread",
+     "preterit": "Spread",
+     "participe": "Spread",
+     "traduction": "Étaler",
+     "sons": {
+      "base": [
+       "spread"
+      ],
+      "preterit": [
+       "spread"
+      ],
+      "participe": [
+       "spread"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "titre": "Ceux qui aiment le “T”… comme les Anglais ! ;-)",
+   "verbes": [
+    {
+     "base": "Build",
+     "preterit": "Built",
+     "participe": "Built",
+     "traduction": "Construire",
+     "sons": {
+      "base": [
+       "build"
+      ],
+      "preterit": [
+       "built"
+      ],
+      "participe": [
+       "built"
+      ]
+     }
+    },
+    {
+     "base": "Burn",
+     "preterit": "Burnt",
+     "participe": "Burnt",
+     "traduction": "Brûler",
+     "sons": {
+      "base": [
+       "burn"
+      ],
+      "preterit": [
+       "burnt"
+      ],
+      "participe": [
+       "burnt"
+      ]
+     }
+    },
+    {
+     "base": "Learn",
+     "preterit": "Learnt",
+     "participe": "Learnt",
+     "traduction": "Apprendre",
+     "sons": {
+      "base": [
+       "learn"
+      ],
+      "preterit": [
+       "learnt"
+      ],
+      "participe": [
+       "learnt"
+      ]
+     }
+    },
+    {
+     "base": "Lend",
+     "preterit": "Lent",
+     "participe": "Lent",
+     "traduction": "Prêter",
+     "sons": {
+      "base": [
+       "lend"
+      ],
+      "preterit": [
+       "lent"
+      ],
+      "participe": [
+       "lent"
+      ]
+     }
+    },
+    {
+     "base": "Light",
+     "preterit": "Lit",
+     "participe": "Lit",
+     "traduction": "Allumer",
+     "sons": {
+      "base": [
+       "light"
+      ],
+      "preterit": [
+       "lit"
+      ],
+      "participe": [
+       "lit"
+      ]
+     }
+    },
+    {
+     "base": "Lose",
+     "preterit": "Lost",
+     "participe": "Lost",
+     "traduction": "Perdre",
+     "sons": {
+      "base": [
+       "lose"
+      ],
+      "preterit": [
+       "lost"
+      ],
+      "participe": [
+       "lost"
+      ]
+     }
+    },
+    {
+     "base": "Send",
+     "preterit": "Sent",
+     "participe": "Sent",
+     "traduction": "Envoyer",
+     "sons": {
+      "base": [
+       "send"
+      ],
+      "preterit": [
+       "sent"
+      ],
+      "participe": [
+       "sent"
+      ]
+     }
+    },
+    {
+     "base": "Shoot",
+     "preterit": "Shot",
+     "participe": "Shot",
+     "traduction": "Tirer",
+     "sons": {
+      "base": [
+       "shoot"
+      ],
+      "preterit": [
+       "shot"
+      ],
+      "participe": [
+       "shot"
+      ]
+     }
+    },
+    {
+     "base": "Sit",
+     "preterit": "Sat",
+     "participe": "Sat",
+     "traduction": "S'asseoir",
+     "sons": {
+      "base": [
+       "sit"
+      ],
+      "preterit": [
+       "sat"
+      ],
+      "participe": [
+       "sat"
+      ]
+     }
+    },
+    {
+     "base": "Smell",
+     "preterit": "Smelt",
+     "participe": "Smelt",
+     "traduction": "Sentir",
+     "sons": {
+      "base": [
+       "smell"
+      ],
+      "preterit": [
+       "smelt"
+      ],
+      "participe": [
+       "smelt"
+      ]
+     }
+    },
+    {
+     "base": "Spell",
+     "preterit": "Spelt",
+     "participe": "Spelt",
+     "traduction": "Épeler, Orthographier",
+     "sons": {
+      "base": [
+       "spell"
+      ],
+      "preterit": [
+       "spelt"
+      ],
+      "participe": [
+       "spelt"
+      ]
+     }
+    },
+    {
+     "base": "Spend",
+     "preterit": "Spent",
+     "participe": "Spent",
+     "traduction": "Dépenser, Passer du temps",
+     "sons": {
+      "base": [
+       "spend"
+      ],
+      "preterit": [
+       "spent"
+      ],
+      "participe": [
+       "spent"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "titre": "La série “j’ai acheté” -> GHT",
+   "verbes": [
+    {
+     "base": "Bring",
+     "preterit": "Brought",
+     "participe": "Brought",
+     "traduction": "Apporter",
+     "sons": {
+      "base": [
+       "bring"
+      ],
+      "preterit": [
+       "brought"
+      ],
+      "participe": [
+       "brought"
+      ]
+     }
+    },
+    {
+     "base": "Buy",
+     "preterit": "Bought",
+     "participe": "Bought",
+     "traduction": "Acheter",
+     "sons": {
+      "base": [
+       "buy"
+      ],
+      "preterit": [
+       "bought"
+      ],
+      "participe": [
+       "bought"
+      ]
+     }
+    },
+    {
+     "base": "Catch",
+     "preterit": "Caught",
+     "participe": "Caught",
+     "traduction": "Attraper",
+     "sons": {
+      "base": [
+       "catch"
+      ],
+      "preterit": [
+       "caught"
+      ],
+      "participe": [
+       "caught"
+      ]
+     }
+    },
+    {
+     "base": "Fight",
+     "preterit": "Fought",
+     "participe": "Fought",
+     "traduction": "Se battre, Combattre",
+     "sons": {
+      "base": [
+       "fight"
+      ],
+      "preterit": [
+       "fought"
+      ],
+      "participe": [
+       "fought"
+      ]
+     }
+    },
+    {
+     "base": "Teach",
+     "preterit": "Taught",
+     "participe": "Taught",
+     "traduction": "Enseigner",
+     "sons": {
+      "base": [
+       "teach"
+      ],
+      "preterit": [
+       "taught"
+      ],
+      "participe": [
+       "taught"
+      ]
+     }
+    },
+    {
+     "base": "Think",
+     "preterit": "Thought",
+     "participe": "Thought",
+     "traduction": "Penser, Réfléchir",
+     "sons": {
+      "base": [
+       "think"
+      ],
+      "preterit": [
+       "thought"
+      ],
+      "participe": [
+       "thought"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "titre": "BV et participe passé identiques",
+   "verbes": [
+    {
+     "base": "Become",
+     "preterit": "Became",
+     "participe": "Become",
+     "traduction": "Devenir",
+     "sons": {
+      "base": [
+       "become"
+      ],
+      "preterit": [
+       "became"
+      ],
+      "participe": [
+       "become"
+      ]
+     }
+    },
+    {
+     "base": "Come",
+     "preterit": "Came",
+     "participe": "Come",
+     "traduction": "Venir",
+     "sons": {
+      "base": [
+       "come"
+      ],
+      "preterit": [
+       "came"
+      ],
+      "participe": [
+       "come"
+      ]
+     }
+    },
+    {
+     "base": "Overcome",
+     "preterit": "Overcame",
+     "participe": "Overcome",
+     "traduction": "Vaincre, Surmonter",
+     "sons": {
+      "base": [
+       "overcome"
+      ],
+      "preterit": [
+       "overcame"
+      ],
+      "participe": [
+       "overcome"
+      ]
+     }
+    },
+    {
+     "base": "Run",
+     "preterit": "Ran",
+     "participe": "Run",
+     "traduction": "Courir",
+     "sons": {
+      "base": [
+       "run"
+      ],
+      "preterit": [
+       "ran"
+      ],
+      "participe": [
+       "run"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "titre": "Prétérit et participe passé identiques",
+   "verbes": [
+    {
+     "base": "Find",
+     "preterit": "Found",
+     "participe": "Found",
+     "traduction": "Trouver",
+     "sons": {
+      "base": [
+       "find"
+      ],
+      "preterit": [
+       "found"
+      ],
+      "participe": [
+       "found"
+      ]
+     }
+    },
+    {
+     "base": "Hear",
+     "preterit": "Heard",
+     "participe": "Heard",
+     "traduction": "Entendre",
+     "sons": {
+      "base": [
+       "hear"
+      ],
+      "preterit": [
+       "heard"
+      ],
+      "participe": [
+       "heard"
+      ]
+     }
+    },
+    {
+     "base": "Lay",
+     "preterit": "Laid",
+     "participe": "Laid",
+     "traduction": "Étendre, Coucher",
+     "sons": {
+      "base": [
+       "lay"
+      ],
+      "preterit": [
+       "laid"
+      ],
+      "participe": [
+       "laid"
+      ]
+     }
+    },
+    {
+     "base": "Pay",
+     "preterit": "Paid",
+     "participe": "Paid",
+     "traduction": "Payer",
+     "sons": {
+      "base": [
+       "pay"
+      ],
+      "preterit": [
+       "paid"
+      ],
+      "participe": [
+       "paid"
+      ]
+     }
+    },
+    {
+     "base": "Say",
+     "preterit": "Said",
+     "participe": "Said",
+     "traduction": "Dire",
+     "sons": {
+      "base": [
+       "say"
+      ],
+      "preterit": [
+       "said"
+      ],
+      "participe": [
+       "said"
+      ]
+     }
+    },
+    {
+     "base": "Sell",
+     "preterit": "Sold",
+     "participe": "Sold",
+     "traduction": "Vendre",
+     "sons": {
+      "base": [
+       "sell"
+      ],
+      "preterit": [
+       "sold"
+      ],
+      "participe": [
+       "sold"
+      ]
+     }
+    },
+    {
+     "base": "Stand",
+     "preterit": "Stood",
+     "participe": "Stood",
+     "traduction": "Se tenir debout",
+     "sons": {
+      "base": [
+       "stand"
+      ],
+      "preterit": [
+       "stood"
+      ],
+      "participe": [
+       "stood"
+      ]
+     }
+    },
+    {
+     "base": "Stick",
+     "preterit": "Stuck",
+     "participe": "Stuck",
+     "traduction": "Coller",
+     "sons": {
+      "base": [
+       "stick"
+      ],
+      "preterit": [
+       "stuck"
+      ],
+      "participe": [
+       "stuck"
+      ]
+     }
+    },
+    {
+     "base": "Strike",
+     "preterit": "Struck",
+     "participe": "Struck",
+     "traduction": "Frapper",
+     "sons": {
+      "base": [
+       "strike"
+      ],
+      "preterit": [
+       "struck"
+      ],
+      "participe": [
+       "struck"
+      ]
+     }
+    },
+    {
+     "base": "Swing",
+     "preterit": "Swung",
+     "participe": "Swung",
+     "traduction": "Se balancer",
+     "sons": {
+      "base": [
+       "swing"
+      ],
+      "preterit": [
+       "swung"
+      ],
+      "participe": [
+       "swung"
+      ]
+     }
+    },
+    {
+     "base": "Tell",
+     "preterit": "Told",
+     "participe": "Told",
+     "traduction": "Dire, Raconter",
+     "sons": {
+      "base": [
+       "tell"
+      ],
+      "preterit": [
+       "told"
+      ],
+      "participe": [
+       "told"
+      ]
+     }
+    },
+    {
+     "base": "Understand",
+     "preterit": "Understood",
+     "participe": "Understood",
+     "traduction": "Comprendre",
+     "sons": {
+      "base": [
+       "understand"
+      ],
+      "preterit": [
+       "understood"
+      ],
+      "participe": [
+       "understood"
+      ]
+     }
+    },
+    {
+     "base": "Win",
+     "preterit": "Won",
+     "participe": "Won",
+     "traduction": "Gagner",
+     "sons": {
+      "base": [
+       "win"
+      ],
+      "preterit": [
+       "won"
+      ],
+      "participe": [
+       "won"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "titre": "“EAR” to “ORE” to “ORN”",
+   "verbes": [
+    {
+     "base": "Tear",
+     "preterit": "Tore",
+     "participe": "Torn",
+     "traduction": "Déchirer",
+     "sons": {
+      "base": [
+       "tare"
+      ],
+      "preterit": [
+       "tore"
+      ],
+      "participe": [
+       "torn"
+      ]
+     }
+    },
+    {
+     "base": "Wear",
+     "preterit": "Wore",
+     "participe": "Worn",
+     "traduction": "Porter, Porter un vêtement",
+     "sons": {
+      "base": [
+       "wear"
+      ],
+      "preterit": [
+       "wore"
+      ],
+      "participe": [
+       "worn"
+      ]
+     }
+    },
+    {
+     "base": "Swear",
+     "preterit": "Swore",
+     "participe": "Sworn",
+     "traduction": "Jurer",
+     "sons": {
+      "base": [
+       "swear"
+      ],
+      "preterit": [
+       "swore"
+      ],
+      "participe": [
+       "sworn"
+      ]
+     }
+    },
+    {
+     "base": "Bear",
+     "preterit": "Bore",
+     "participe": "Born",
+     "traduction": "Supporter, Porter une charge",
+     "sons": {
+      "base": [
+       "bear"
+      ],
+      "preterit": [
+       "bore"
+      ],
+      "participe": [
+       "born"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "titre": "Les i longs /i:/ qui se transforment en son /e/ court",
+   "verbes": [
+    {
+     "base": "Bleed",
+     "preterit": "Bled",
+     "participe": "Bled",
+     "traduction": "Saigner",
+     "sons": {
+      "base": [
+       "bleed"
+      ],
+      "preterit": [
+       "bled"
+      ],
+      "participe": [
+       "bled"
+      ]
+     }
+    },
+    {
+     "base": "Deal",
+     "preterit": "Dealt",
+     "participe": "Dealt",
+     "traduction": "Distribuer",
+     "sons": {
+      "base": [
+       "deal"
+      ],
+      "preterit": [
+       "dealt"
+      ],
+      "participe": [
+       "dealt"
+      ]
+     }
+    },
+    {
+     "base": "Dream",
+     "preterit": "Dreamt",
+     "participe": "Dreamt",
+     "traduction": "Rêver",
+     "sons": {
+      "base": [
+       "dream"
+      ],
+      "preterit": [
+       "dreamt"
+      ],
+      "participe": [
+       "dreamt"
+      ]
+     }
+    },
+    {
+     "base": "Feed",
+     "preterit": "Fed",
+     "participe": "Fed",
+     "traduction": "Nourrir",
+     "sons": {
+      "base": [
+       "feed"
+      ],
+      "preterit": [
+       "fed"
+      ],
+      "participe": [
+       "fed"
+      ]
+     }
+    },
+    {
+     "base": "Feel",
+     "preterit": "Felt",
+     "participe": "Felt",
+     "traduction": "Ressentir",
+     "sons": {
+      "base": [
+       "feel"
+      ],
+      "preterit": [
+       "felt"
+      ],
+      "participe": [
+       "felt"
+      ]
+     }
+    },
+    {
+     "base": "Flee",
+     "preterit": "Fled",
+     "participe": "Fled",
+     "traduction": "S'enfuir",
+     "sons": {
+      "base": [
+       "flee"
+      ],
+      "preterit": [
+       "fled"
+      ],
+      "participe": [
+       "fled"
+      ]
+     }
+    },
+    {
+     "base": "Keep",
+     "preterit": "Kept",
+     "participe": "Kept",
+     "traduction": "Garder",
+     "sons": {
+      "base": [
+       "keep"
+      ],
+      "preterit": [
+       "kept"
+      ],
+      "participe": [
+       "kept"
+      ]
+     }
+    },
+    {
+     "base": "Lead",
+     "preterit": "Led",
+     "participe": "Led",
+     "traduction": "Mener",
+     "sons": {
+      "base": [
+       "leed"
+      ],
+      "preterit": [
+       "led"
+      ],
+      "participe": [
+       "led"
+      ]
+     }
+    },
+    {
+     "base": "Leave",
+     "preterit": "Left",
+     "participe": "Left",
+     "traduction": "Partir, Quitter",
+     "sons": {
+      "base": [
+       "leave"
+      ],
+      "preterit": [
+       "left"
+      ],
+      "participe": [
+       "left"
+      ]
+     }
+    },
+    {
+     "base": "Mean",
+     "preterit": "Meant",
+     "participe": "Meant",
+     "traduction": "Signifier",
+     "sons": {
+      "base": [
+       "mean"
+      ],
+      "preterit": [
+       "meant"
+      ],
+      "participe": [
+       "meant"
+      ]
+     }
+    },
+    {
+     "base": "Meet",
+     "preterit": "Met",
+     "participe": "Met",
+     "traduction": "Rencontrer, Retrouver",
+     "sons": {
+      "base": [
+       "meet"
+      ],
+      "preterit": [
+       "met"
+      ],
+      "participe": [
+       "met"
+      ]
+     }
+    },
+    {
+     "base": "Sleep",
+     "preterit": "Slept",
+     "participe": "Slept",
+     "traduction": "Dormir",
+     "sons": {
+      "base": [
+       "sleep"
+      ],
+      "preterit": [
+       "slept"
+      ],
+      "participe": [
+       "slept"
+      ]
+     }
+    },
+    {
+     "base": "Weep",
+     "preterit": "Wept",
+     "participe": "Wept",
+     "traduction": "Pleurer",
+     "sons": {
+      "base": [
+       "weep"
+      ],
+      "preterit": [
+       "wept"
+      ],
+      "participe": [
+       "wept"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "titre": "Les participes passés qui terminent en -EN",
+   "verbes": [
+    {
+     "base": "Beat",
+     "preterit": "Beat",
+     "participe": "Beaten",
+     "traduction": "Battre, Frapper",
+     "sons": {
+      "base": [
+       "beat"
+      ],
+      "preterit": [
+       "beat"
+      ],
+      "participe": [
+       "beaten"
+      ]
+     }
+    },
+    {
+     "base": "Bite",
+     "preterit": "Bit",
+     "participe": "Bitten",
+     "traduction": "Mordre",
+     "sons": {
+      "base": [
+       "bite"
+      ],
+      "preterit": [
+       "bit"
+      ],
+      "participe": [
+       "bitten"
+      ]
+     }
+    },
+    {
+     "base": "Break",
+     "preterit": "Broke",
+     "participe": "Broken",
+     "traduction": "Casser",
+     "sons": {
+      "base": [
+       "break"
+      ],
+      "preterit": [
+       "broke"
+      ],
+      "participe": [
+       "broken"
+      ]
+     }
+    },
+    {
+     "base": "Choose",
+     "preterit": "Chose",
+     "participe": "Chosen",
+     "traduction": "Choisir",
+     "sons": {
+      "base": [
+       "choose"
+      ],
+      "preterit": [
+       "chose"
+      ],
+      "participe": [
+       "chosen"
+      ]
+     }
+    },
+    {
+     "base": "Drive",
+     "preterit": "Drove",
+     "participe": "Driven",
+     "traduction": "Conduire",
+     "sons": {
+      "base": [
+       "drive"
+      ],
+      "preterit": [
+       "drove"
+      ],
+      "participe": [
+       "driven"
+      ]
+     }
+    },
+    {
+     "base": "Eat",
+     "preterit": "Ate",
+     "participe": "Eaten",
+     "traduction": "Manger",
+     "sons": {
+      "base": [
+       "eat"
+      ],
+      "preterit": [
+       "ate"
+      ],
+      "participe": [
+       "eaten"
+      ]
+     }
+    },
+    {
+     "base": "Fall",
+     "preterit": "Fell",
+     "participe": "Fallen",
+     "traduction": "Tomber",
+     "sons": {
+      "base": [
+       "fall"
+      ],
+      "preterit": [
+       "fell"
+      ],
+      "participe": [
+       "fallen"
+      ]
+     }
+    },
+    {
+     "base": "Forbid",
+     "preterit": "Forbade",
+     "participe": "Forbidden",
+     "traduction": "Interdire",
+     "sons": {
+      "base": [
+       "forbid"
+      ],
+      "preterit": [
+       "forbade"
+      ],
+      "participe": [
+       "forbidden"
+      ]
+     }
+    },
+    {
+     "base": "Forget",
+     "preterit": "Forgot",
+     "participe": "Forgotten",
+     "traduction": "Oublier",
+     "sons": {
+      "base": [
+       "forget"
+      ],
+      "preterit": [
+       "forgot"
+      ],
+      "participe": [
+       "forgotten"
+      ]
+     }
+    },
+    {
+     "base": "Forgive",
+     "preterit": "Forgave",
+     "participe": "Forgiven",
+     "traduction": "Pardonner",
+     "sons": {
+      "base": [
+       "forgive"
+      ],
+      "preterit": [
+       "forgave"
+      ],
+      "participe": [
+       "forgiven"
+      ]
+     }
+    },
+    {
+     "base": "Freeze",
+     "preterit": "Froze",
+     "participe": "Frozen",
+     "traduction": "Geler",
+     "sons": {
+      "base": [
+       "freeze"
+      ],
+      "preterit": [
+       "froze"
+      ],
+      "participe": [
+       "frozen"
+      ]
+     }
+    },
+    {
+     "base": "Give",
+     "preterit": "Gave",
+     "participe": "Given",
+     "traduction": "Donner",
+     "sons": {
+      "base": [
+       "give"
+      ],
+      "preterit": [
+       "gave"
+      ],
+      "participe": [
+       "given"
+      ]
+     }
+    },
+    {
+     "base": "Hide",
+     "preterit": "Hid",
+     "participe": "Hidden",
+     "traduction": "Cacher",
+     "sons": {
+      "base": [
+       "hide"
+      ],
+      "preterit": [
+       "hid"
+      ],
+      "participe": [
+       "hidden"
+      ]
+     }
+    },
+    {
+     "base": "Ride",
+     "preterit": "Rode",
+     "participe": "Ridden",
+     "traduction": "Monter, Monter à cheval",
+     "sons": {
+      "base": [
+       "ride"
+      ],
+      "preterit": [
+       "rode"
+      ],
+      "participe": [
+       "ridden"
+      ]
+     }
+    },
+    {
+     "base": "Rise",
+     "preterit": "Rose",
+     "participe": "Risen",
+     "traduction": "Lever",
+     "sons": {
+      "base": [
+       "rise"
+      ],
+      "preterit": [
+       "rose"
+      ],
+      "participe": [
+       "risen"
+      ]
+     }
+    },
+    {
+     "base": "See",
+     "preterit": "Saw",
+     "participe": "Seen",
+     "traduction": "Voir",
+     "sons": {
+      "base": [
+       "see"
+      ],
+      "preterit": [
+       "saw"
+      ],
+      "participe": [
+       "seen"
+      ]
+     }
+    },
+    {
+     "base": "Speak",
+     "preterit": "Spoke",
+     "participe": "Spoken",
+     "traduction": "Parler",
+     "sons": {
+      "base": [
+       "speak"
+      ],
+      "preterit": [
+       "spoke"
+      ],
+      "participe": [
+       "spoken"
+      ]
+     }
+    },
+    {
+     "base": "Steal",
+     "preterit": "Stole",
+     "participe": "Stolen",
+     "traduction": "Voler, Dérober",
+     "sons": {
+      "base": [
+       "steal"
+      ],
+      "preterit": [
+       "stole"
+      ],
+      "participe": [
+       "stolen"
+      ]
+     }
+    },
+    {
+     "base": "Take",
+     "preterit": "Took",
+     "participe": "Taken",
+     "traduction": "Prendre",
+     "sons": {
+      "base": [
+       "take"
+      ],
+      "preterit": [
+       "took"
+      ],
+      "participe": [
+       "taken"
+      ]
+     }
+    },
+    {
+     "base": "Wake",
+     "preterit": "Woke",
+     "participe": "Woken",
+     "traduction": "Réveiller",
+     "sons": {
+      "base": [
+       "wake"
+      ],
+      "preterit": [
+       "woke"
+      ],
+      "participe": [
+       "woken"
+      ]
+     }
+    },
+    {
+     "base": "Write",
+     "preterit": "Wrote",
+     "participe": "Written",
+     "traduction": "Écrire",
+     "sons": {
+      "base": [
+       "write"
+      ],
+      "preterit": [
+       "wrote"
+      ],
+      "participe": [
+       "written"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "titre": "La suite I-A-U",
+   "verbes": [
+    {
+     "base": "Begin",
+     "preterit": "Began",
+     "participe": "Begun",
+     "traduction": "Commencer",
+     "sons": {
+      "base": [
+       "begin"
+      ],
+      "preterit": [
+       "began"
+      ],
+      "participe": [
+       "begun"
+      ]
+     }
+    },
+    {
+     "base": "Drink",
+     "preterit": "Drank",
+     "participe": "Drunk",
+     "traduction": "Boire",
+     "sons": {
+      "base": [
+       "drink"
+      ],
+      "preterit": [
+       "drank"
+      ],
+      "participe": [
+       "drunk"
+      ]
+     }
+    },
+    {
+     "base": "Ring",
+     "preterit": "Rang",
+     "participe": "Rung",
+     "traduction": "Sonner",
+     "sons": {
+      "base": [
+       "ring"
+      ],
+      "preterit": [
+       "rang"
+      ],
+      "participe": [
+       "rung"
+      ]
+     }
+    },
+    {
+     "base": "Sing",
+     "preterit": "Sang",
+     "participe": "Sung",
+     "traduction": "Chanter",
+     "sons": {
+      "base": [
+       "sing"
+      ],
+      "preterit": [
+       "sang"
+      ],
+      "participe": [
+       "sung"
+      ]
+     }
+    },
+    {
+     "base": "Sink",
+     "preterit": "Sank",
+     "participe": "Sunk",
+     "traduction": "Couler",
+     "sons": {
+      "base": [
+       "sink"
+      ],
+      "preterit": [
+       "sank"
+      ],
+      "participe": [
+       "sunk"
+      ]
+     }
+    },
+    {
+     "base": "Stink",
+     "preterit": "Stank",
+     "participe": "Stunk",
+     "traduction": "Puer",
+     "sons": {
+      "base": [
+       "stink"
+      ],
+      "preterit": [
+       "stank"
+      ],
+      "participe": [
+       "stunk"
+      ]
+     }
+    },
+    {
+     "base": "Swim",
+     "preterit": "Swam",
+     "participe": "Swum",
+     "traduction": "Nager",
+     "sons": {
+      "base": [
+       "swim"
+      ],
+      "preterit": [
+       "swam"
+      ],
+      "participe": [
+       "swum"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "titre": "Ceux dont le “EW” devient “AWN” ou “OWN”",
+   "verbes": [
+    {
+     "base": "Fly",
+     "preterit": "Flew",
+     "participe": "Flown",
+     "traduction": "Voler",
+     "sons": {
+      "base": [
+       "fly"
+      ],
+      "preterit": [
+       "flew"
+      ],
+      "participe": [
+       "flown"
+      ]
+     }
+    },
+    {
+     "base": "Blow",
+     "preterit": "Blew",
+     "participe": "Blown",
+     "traduction": "Souffler",
+     "sons": {
+      "base": [
+       "blow"
+      ],
+      "preterit": [
+       "blew"
+      ],
+      "participe": [
+       "blown"
+      ]
+     }
+    },
+    {
+     "base": "Grow",
+     "preterit": "Grew",
+     "participe": "Grown",
+     "traduction": "Grandir, Faire pousser",
+     "sons": {
+      "base": [
+       "grow"
+      ],
+      "preterit": [
+       "grew"
+      ],
+      "participe": [
+       "grown"
+      ]
+     }
+    },
+    {
+     "base": "Know",
+     "preterit": "Knew",
+     "participe": "Known",
+     "traduction": "Savoir",
+     "sons": {
+      "base": [
+       "know"
+      ],
+      "preterit": [
+       "knew"
+      ],
+      "participe": [
+       "known"
+      ]
+     }
+    },
+    {
+     "base": "Throw",
+     "preterit": "Threw",
+     "participe": "Thrown",
+     "traduction": "Lancer, Jeter",
+     "sons": {
+      "base": [
+       "throw"
+      ],
+      "preterit": [
+       "threw"
+      ],
+      "participe": [
+       "thrown"
+      ]
+     }
+    },
+    {
+     "base": "Draw",
+     "preterit": "Drew",
+     "participe": "Drawn",
+     "traduction": "Dessiner",
+     "sons": {
+      "base": [
+       "draw"
+      ],
+      "preterit": [
+       "drew"
+      ],
+      "participe": [
+       "drawn"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "titre": "Le Fifty-Fifty : à moitié régulier, à moitié irrégulier",
+   "verbes": [
+    {
+     "base": "Mow",
+     "preterit": "Mowed",
+     "participe": "Mown",
+     "traduction": "Tondre",
+     "sons": {
+      "base": [
+       "mow"
+      ],
+      "preterit": [
+       "mowed"
+      ],
+      "participe": [
+       "mown"
+      ]
+     }
+    },
+    {
+     "base": "Prove",
+     "preterit": "Proved",
+     "participe": "Proven",
+     "traduction": "Prouver",
+     "sons": {
+      "base": [
+       "prove"
+      ],
+      "preterit": [
+       "proved"
+      ],
+      "participe": [
+       "proven"
+      ]
+     }
+    },
+    {
+     "base": "Show",
+     "preterit": "Showed",
+     "participe": "Shown",
+     "traduction": "Montrer",
+     "sons": {
+      "base": [
+       "show"
+      ],
+      "preterit": [
+       "showed"
+      ],
+      "participe": [
+       "shown"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "titre": "Les inclassables",
+   "verbes": [
+    {
+     "base": "Lie",
+     "preterit": "Lay",
+     "participe": "Lain",
+     "traduction": "S'allonger",
+     "sons": {
+      "base": [
+       "lie"
+      ],
+      "preterit": [
+       "lay"
+      ],
+      "participe": [
+       "lain"
+      ]
+     }
+    },
+    {
+     "base": "Saw",
+     "preterit": "Sawed",
+     "participe": "Sawn",
+     "traduction": "Scier",
+     "sons": {
+      "base": [
+       "saw"
+      ],
+      "preterit": [
+       "sawed"
+      ],
+      "participe": [
+       "sawn"
+      ]
+     }
+    },
+    {
+     "base": "Slay",
+     "preterit": "Slew",
+     "participe": "Slain",
+     "traduction": "Assassiner",
+     "sons": {
+      "base": [
+       "slay"
+      ],
+      "preterit": [
+       "slew"
+      ],
+      "participe": [
+       "slain"
+      ]
+     }
+    },
+    {
+     "base": "Undergo",
+     "preterit": "Underwent",
+     "participe": "Undergone",
+     "traduction": "Supporter, Subir",
+     "sons": {
+      "base": [
+       "undergo"
+      ],
+      "preterit": [
+       "underwent"
+      ],
+      "participe": [
+       "undergone"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

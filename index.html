@@ -62,6 +62,56 @@
   .feedback { min-height: 20px; text-align: center; font-weight: bold; font-size: 14px; margin-top: 10px; }
   .feedback .ok { color: #2ecc71; }
   .feedback .ko { color: #ff5d7a; }
+  /* Révisions (2026-12-26) */
+  .rev-onglets { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-bottom: 8px; }
+  .rev-onglet, .rev-puce, .rev-outil { background: #1a1a3a; color: #eee; border: 2px solid #334; border-radius: 16px;
+             padding: 6px 12px; cursor: pointer; font-weight: bold; font-size: 13px; }
+  .rev-puce { font-size: 12px; padding: 4px 9px; font-weight: normal; }
+  .rev-onglet.actif, .rev-puce.actif { background: #ff2d78; border-color: #ff2d78; color: #fff; }
+  .rev-outil.actif { border-color: #ffd166; color: #ffd166; }
+  .rev-outil.defi { background: #ffd166; color: #05050f; border-color: #ffd166; }
+  .rev-outils { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin: 4px 0 8px; }
+  .rev-select { display: block; margin: 0 auto 8px; max-width: 100%; padding: 7px; border-radius: 10px;
+                background: #0f0f26; color: #eee; border: 2px solid #334; font-size: 14px; }
+  .rev-liste { max-height: 52vh; overflow-y: auto; border: 2px solid #223; border-radius: 10px; }
+  .rev-ligne { display: grid; grid-template-columns: 40px 1fr 1fr 1fr; gap: 5px; align-items: center;
+               padding: 5px 6px; border-bottom: 1px solid #1e1e40; }
+  .rev-entete { font-size: 11px; color: #888; text-align: center; border: none; padding-bottom: 2px; }
+  .rev-play { background: none; border: none; font-size: 20px; cursor: pointer; padding: 0; }
+  .rev-forme { background: #0f0f26; border: 2px solid #334; border-radius: 8px; padding: 5px 3px;
+               text-align: center; cursor: pointer; min-width: 0; transition: border-color 0.15s, transform 0.15s; }
+  .rev-forme b { display: block; color: #fff; font-size: 15px; overflow-wrap: anywhere; }
+  .rev-forme.cachee b { color: #ffd166; }
+  .rev-forme.joue { border-color: #ffd166; transform: scale(1.05); }
+  .rev-ipa { display: block; font-size: 12px; color: #00eaff; min-height: 14px; }
+  .rev-trad { display: block; font-size: 11px; color: #999; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .rev-forme.revelee { animation: revele 0.35s; }
+  @keyframes revele { from { transform: rotateY(90deg); } to { transform: none; } }
+  .rev-ecoute { display: block; margin: 4px auto 10px; font-size: 42px; background: #1a1a3a; border: 3px solid #00eaff;
+                border-radius: 50%; width: 84px; height: 84px; cursor: pointer; }
+  .rev-choix { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+  .rev-choix .bouton.juste { background: #2ecc71; } .rev-choix .bouton.faux { background: #ff5d7a; }
+  .rev-serie { color: #ffd166; font-weight: bold; margin-left: 6px; }
+  .rev-jauge { height: 6px; background: #223; border-radius: 3px; margin: 12px 0 4px; overflow: hidden; }
+  .rev-jauge span { display: block; height: 100%; background: #ff2d78; transition: width 0.3s; }
+  .rev-quitter { background: #334; color: #eee; }
+  .rev-etoiles { text-align: center; font-size: 38px; margin: 4px 0; color: #ffd166; }
+  body.tactile .rev-liste { max-height: calc(100dvh - 165px); min-height: 120px; }
+  body.tactile .rev-barre { display: flex; gap: 4px; overflow-x: auto; margin-bottom: 4px; }
+  body.tactile .rev-barre .rev-onglets, body.tactile .rev-barre .rev-outils { display: contents; }
+  body.tactile .rev-barre button, body.tactile .rev-puce { flex: none; white-space: nowrap; }
+  body.tactile .rev-sous { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; }
+  body.tactile .rev-forme b, body.tactile .rev-forme .rev-ipa { display: inline; }
+  body.tactile .rev-forme .rev-ipa { margin-left: 5px; }
+  body.tactile .panneau h2 { margin-bottom: 6px; }
+  body.tactile .rev-onglets, body.tactile .rev-outils { margin: 0 0 4px; gap: 4px; }
+  body.tactile .rev-onglet, body.tactile .rev-outil, body.tactile .rev-puce { padding: 3px 9px; font-size: 12px; }
+  body.tactile .rev-entete { display: none; }
+  body.tactile .rev-ligne { padding: 3px 4px; grid-template-columns: 32px 1fr 1fr 1fr; }
+  body.tactile .rev-forme { padding: 2px; }
+  body.tactile .rev-forme b { font-size: 14px; }
+  body.tactile .rev-ecoute { width: 64px; height: 64px; font-size: 30px; margin-bottom: 4px; }
+  body.tactile .rev-liste + .aide { display: none; }
   /* The Vault : terminal "Victor" années 80, écran masqué en noir (le texte gravé dans l'image
      est recouvert) puis redessiné en vert phosphore par-dessus (demande explicite 2026-11-24).
      Le cadre garde le ratio de l'image (1376x768) quelle que soit la largeur du panneau, pour
@@ -707,7 +757,7 @@ const PHONETIQUE = Object.fromEntries("be:biː|wɒz / wɜː|biːn;bear:beə|bɔ�
   const [b, f] = e.split(":"); return [b, f.split("|")];
 }));
 // Homographes que la synthèse vocale prononcerait mal : on lui fait dire un homophone.
-const DIRE_PLUTOT = { "read|preterit": "red", "read|participe": "red", "tear|base": "tare" };
+const DIRE_PLUTOT = { "read|preterit": "red", "read|participe": "red", "tear|base": "tare", "lead|base": "leed" };
 const ROLES_ORDRE = ["base", "preterit", "participe"];
 const LIBELLES_ROLES = { base: "base verbale", preterit: "prétérit", participe: "participe passé" };
 const ARRESTATION_QUESTIONS = 3, ARRESTATION_REQUIS = 2;
@@ -750,9 +800,38 @@ function _questionsPrononciation(n) {
   });
 }
 
+// Prononciation : fichier de la banque de sons (assets/sons, voir RÉVISIONS) ; repli sur la
+// synthèse vocale du navigateur si le fichier manque ou ne peut pas être lu.
+function _nomSon(texte) { return String(texte).toLowerCase().replace(/[^a-z]/g, ""); }
+let _audioCourant = null;
+function _arreterSons() {
+  if (_audioCourant) { _audioCourant.onended = null; _audioCourant.pause(); _audioCourant = null; }
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+}
+// Joue les sons `noms` à la suite ; `secours()` si l'un d'eux échoue, `fin()` à la fin.
+function jouerSons(noms, secours, fin) {
+  _arreterSons();
+  let i = 0;
+  const suivant = () => {
+    if (i >= noms.length) { if (fin) fin(); return; }
+    const a = new Audio(`assets/sons/${noms[i++]}.mp3`);
+    let rate = false;
+    const echec = () => { if (rate || _audioCourant !== a) return; rate = true; _audioCourant = null;
+      if (secours) secours(); if (fin) setTimeout(fin, 900); };
+    _audioCourant = a;
+    a.onended = () => { if (_audioCourant === a) setTimeout(suivant, 200); };
+    a.onerror = echec;
+    a.play().catch(echec);
+  };
+  suivant();
+}
 function direMot(cle, role, mot) {
+  const texte = DIRE_PLUTOT[cle + "|" + role] || _sansIndication(mot);
+  jouerSons(texte.split("/").map(_nomSon).filter(Boolean), () => _direSynthese(texte));
+}
+function _direSynthese(texte) {
   if (!("speechSynthesis" in window)) return;
-  const u = new SpeechSynthesisUtterance(DIRE_PLUTOT[cle + "|" + role] || mot.replace(/\s*\/\s*/g, ", "));
+  const u = new SpeechSynthesisUtterance(String(texte).replace(/\s*\/\s*/g, ", "));
   u.lang = "en-GB"; u.rate = 0.85;
   const voix = speechSynthesis.getVoices().find(v => v.lang === "en-GB") ||
                speechSynthesis.getVoices().find(v => v.lang.startsWith("en"));
@@ -2351,9 +2430,235 @@ function afficherEcranTitre() {
      irréguliers du jour dans les 4 lieux de la carte.</p>
      ${_modeDemo ? _AVERTISSEMENT_DEMO : ""}
      <button class="bouton" onclick="afficherChoixPersonnage()">▶ Commencer</button>
+     <button class="bouton" onclick="afficherRevisions('titre')">📖 Révisions et prononciation</button>
      <button class="bouton" onclick="afficherClassement()">🏆 Classement</button>
      <button class="bouton" onclick="identite = null; _sauverIdentite(); afficherChoixClasse();">🔄 Changer de joueur</button>`;
   document.getElementById("feedbackJeu").textContent = "";
+}
+
+// --- RÉVISIONS (demande 2026-12-26) : toutes les formes avec leur VRAIE prononciation ---
+// Sons : assets/sons/<mot>.mp3, synthèse neuronale Piper, voix britannique « Cori » (domaine
+// public), générés par outils/generer_revision.py depuis VI.json d'Evaluator, qui produit
+// aussi revision_vi.json (familles de la fiche élèves, traductions, noms des sons). Repli sur la
+// synthèse vocale du navigateur si un son manque. Accès libre (même sans lien du professeur).
+let _revision = null;
+const rev = { vue: "az", famille: 0, tranche: 0, cache: false, defi: null, lecture: 0, retour: "titre" };
+const REV_TRANCHE = 10;
+
+async function _chargerRevision() {
+  if (_revision) return _revision;
+  const r = await fetch("revision_vi.json");
+  if (!r.ok) throw new Error("revision_vi.json " + r.status);
+  const d = await r.json();
+  const verbes = d.familles.flatMap(f => f.verbes.map(v => ({ ...v, famille: f.titre })));
+  verbes.sort((a, b) => a.base.localeCompare(b.base));
+  _revision = { familles: d.familles.map(f => ({ titre: f.titre, verbes: verbes.filter(v => v.famille === f.titre) })), verbes };
+  return _revision;
+}
+
+function _selectionRevision() {
+  const R = _revision;
+  if (rev.vue === "familles") return R.familles[rev.famille].verbes;
+  if (rev.vue === "tranches") return R.verbes.slice(rev.tranche * REV_TRANCHE, (rev.tranche + 1) * REV_TRANCHE);
+  if (rev.vue === "jour") {
+    const jour = new Set(VERBES.map(v => _cleBase(v)));
+    return R.verbes.filter(v => jour.has(v.base.toLowerCase()));
+  }
+  return R.verbes;
+}
+
+function _ipaRevision(v, role) {
+  const p = PHONETIQUE[v.base.toLowerCase()];
+  return p ? p[ROLES_ORDRE.indexOf(role)] : "";
+}
+
+async function afficherRevisions(retour) {
+  if (retour) rev.retour = retour;
+  rev.defi = null;
+  document.getElementById("overlay").style.display = "flex";
+  document.getElementById("panneau").classList.add("panneau-large");
+  document.getElementById("titreJeu").textContent = "📖 Révisions : écoute et répète";
+  document.getElementById("feedbackJeu").textContent = "";
+  document.getElementById("zoneJeu").innerHTML = `<p style="text-align:center;">Chargement…</p>`;
+  try { await _chargerRevision(); }
+  catch (e) {
+    document.getElementById("zoneJeu").innerHTML =
+      `<p style="text-align:center;">⚠️ Révisions indisponibles pour l'instant.</p>
+       <button class="bouton" onclick="quitterRevisions()">⬅ Retour</button>`;
+    return;
+  }
+  if (rev.vue === "jour" && _modeDemo) rev.vue = "az";
+  _rendreRevisions();
+}
+
+function quitterRevisions() {
+  _arreterSons(); rev.lecture++; rev.defi = null;
+  document.getElementById("panneau").classList.remove("panneau-large");
+  if (rev.retour === "classe") afficherChoixClasse(); else afficherEcranTitre();
+}
+
+function _ongletRevision(vue) { _arreterSons(); rev.lecture++; rev.vue = vue; _rendreRevisions(); }
+
+function _rendreRevisions() {
+  const R = _revision, sel = _selectionRevision();
+  const onglet = (vue, txt) => `<button class="rev-onglet${rev.vue === vue ? " actif" : ""}" onclick="_ongletRevision('${vue}')">${txt}</button>`;
+  let sous = "";
+  if (rev.vue === "familles") {
+    sous = `<select class="rev-select" onchange="rev.famille = +this.value; _rendreRevisions()">
+      ${R.familles.map((f, i) => `<option value="${i}"${i === rev.famille ? " selected" : ""}>${f.titre} (${f.verbes.length})</option>`).join("")}
+    </select>`;
+  } else if (rev.vue === "tranches") {
+    const n = Math.ceil(R.verbes.length / REV_TRANCHE);
+    sous = `<div class="rev-onglets rev-sous">${[...Array(n)].map((_, i) => {
+      const a = R.verbes[i * REV_TRANCHE], b = R.verbes[Math.min(R.verbes.length, (i + 1) * REV_TRANCHE) - 1];
+      return `<button class="rev-puce${i === rev.tranche ? " actif" : ""}" onclick="rev.tranche = ${i}; _rendreRevisions()">${a.base} → ${b.base}</button>`;
+    }).join("")}</div>`;
+  }
+  const record = _recordDefi();
+  const cellule = (v, i, role) => {
+    const cache = rev.cache && role !== "base";
+    return `<div class="rev-forme${cache ? " cachee" : ""}" data-i="${i}" data-role="${role}" onclick="_toucherForme(this)">
+      <b>${cache ? "❓" : v[role]}</b><span class="rev-ipa">${cache ? "&nbsp;" : (_ipaRevision(v, role) ? "/" + _ipaRevision(v, role) + "/" : "")}</span>${role === "base" ? `<span class="rev-trad">${v.traduction}</span>` : ""}</div>`;
+  };
+  document.getElementById("zoneJeu").innerHTML = `
+    <div class="rev-barre"><div class="rev-onglets">
+      ${onglet("az", "🔤 A → Z")}${onglet("familles", "📚 Familles")}${onglet("tranches", "🎯 Par 10")}
+      ${_modeDemo ? "" : onglet("jour", "📋 Verbes du jour")}
+    </div>
+    <div class="rev-outils">
+      <button class="rev-outil" onclick="_lireListe()">▶ Tout écouter</button>
+      <button class="rev-outil${rev.cache ? " actif" : ""}" onclick="rev.cache = !rev.cache; _rendreRevisions()">${rev.cache ? "👀 Montrer tout" : "🙈 Me tester"}</button>
+      <button class="rev-outil defi" onclick="_demarrerDefi()">🎧 Défi écoute${record ? ` · record ${record}/10` : ""}</button>
+    </div></div>
+    ${sous}
+    <div class="rev-ligne rev-entete"><span></span><span>Base verbale</span><span>Prétérit</span><span>Participe passé</span></div>
+    <div class="rev-liste" id="revListe">
+      ${sel.map((v, i) => `<div class="rev-ligne" id="revLigne${i}">
+        <button class="rev-play" onclick="_lireVerbe(${i})" aria-label="Écouter ${v.base}">🔊</button>
+        ${cellule(v, i, "base")}${cellule(v, i, "preterit")}${cellule(v, i, "participe")}
+      </div>`).join("")}
+    </div>
+    <p class="aide">${rev.cache ? "Dis la forme à voix haute, puis touche ❓ pour vérifier." : "Touche une forme pour l'écouter, 🔊 pour les trois."} ${sel.length} verbe${sel.length > 1 ? "s" : ""}.</p>
+    <button class="bouton" onclick="quitterRevisions()">⬅ Retour</button>`;
+}
+
+function _toucherForme(el) {
+  const v = _selectionRevision()[+el.dataset.i], role = el.dataset.role;
+  if (el.classList.contains("cachee")) {
+    el.classList.remove("cachee");
+    const ipa = _ipaRevision(v, role);
+    el.innerHTML = `<b>${v[role]}</b><span class="rev-ipa">${ipa ? "/" + ipa + "/" : ""}</span>`;
+    el.classList.add("revelee");
+  }
+  _jouerForme(v, role, el);
+}
+
+function _jouerForme(v, role, el, fin) {
+  document.querySelectorAll(".rev-forme.joue").forEach(e => e.classList.remove("joue"));
+  if (el) el.classList.add("joue");
+  jouerSons(v.sons[role], () => _direSynthese(v[role]), () => { if (el) el.classList.remove("joue"); if (fin) fin(); });
+}
+
+// Les 3 formes d'un verbe à la suite ; `jeton` permet d'interrompre une lecture en cours.
+function _lireVerbe(i, fin, jeton) {
+  if (jeton === undefined) { rev.lecture++; jeton = rev.lecture; }
+  const v = _selectionRevision()[i];
+  const ligne = document.getElementById("revLigne" + i);
+  if (!v || !ligne) return;
+  const cellules = ligne.querySelectorAll(".rev-forme");
+  let k = 0;
+  const suivant = () => {
+    if (jeton !== rev.lecture) return;
+    if (k >= ROLES_ORDRE.length) { if (fin) setTimeout(fin, 500); return; }
+    const role = ROLES_ORDRE[k], el = cellules[k++];
+    _jouerForme(v, role, el, () => setTimeout(suivant, 250));
+  };
+  suivant();
+}
+
+function _lireListe() {
+  rev.lecture++;
+  const jeton = rev.lecture, n = _selectionRevision().length;
+  const lire = i => {
+    if (i >= n || jeton !== rev.lecture) return;
+    const ligne = document.getElementById("revLigne" + i);
+    if (ligne) ligne.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    _lireVerbe(i, () => lire(i + 1), jeton);
+  };
+  lire(0);
+}
+
+// --- Défi écoute : on entend une forme, on choisit comment elle s'écrit (10 questions) ---
+function _cleRecord() { return "gtavi_rev_record_" + rev.vue + "_" + (rev.vue === "familles" ? rev.famille : rev.vue === "tranches" ? rev.tranche : ""); }
+function _recordDefi() { try { return +localStorage.getItem(_cleRecord()) || 0; } catch (e) { return 0; } }
+
+function _demarrerDefi() {
+  _arreterSons(); rev.lecture++;
+  const sel = _selectionRevision();
+  const items = [];
+  sel.forEach(v => ROLES_ORDRE.forEach(role => items.push({ v, role })));
+  const mots = [...new Set(sel.flatMap(v => ROLES_ORDRE.map(r => v[r])))];
+  if (mots.length < 3) { document.getElementById("feedbackJeu").textContent = "Choisis au moins 2 verbes pour le défi."; return; }
+  for (let i = items.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [items[i], items[j]] = [items[j], items[i]]; }
+  const questions = [];
+  for (let i = 0; questions.length < 10; i++) questions.push(items[i % items.length]);
+  rev.defi = { questions, i: 0, justes: 0, serie: 0, meilleureSerie: 0, mots };
+  _questionDefi();
+}
+
+function _questionDefi() {
+  const d = rev.defi, q = d.questions[d.i];
+  const juste = q.v[q.role];
+  // 3 pièges : d'abord les autres formes du même verbe (le vrai piège), puis d'autres verbes.
+  const memes = ROLES_ORDRE.map(r => q.v[r]).filter(m => m !== juste);
+  const autres = d.mots.filter(m => m !== juste && !memes.includes(m)).sort(() => Math.random() - 0.5);
+  const pieges = [...new Set([...memes, ...autres])].slice(0, 3);
+  const choix = [juste, ...pieges].sort(() => Math.random() - 0.5);
+  q.choix = choix;
+  document.getElementById("titreJeu").textContent = `🎧 Défi écoute · ${d.i + 1}/10`;
+  document.getElementById("zoneJeu").innerHTML = `
+    <p class="consigne">Quelle forme entends-tu ? ${d.serie >= 2 ? `<span class="rev-serie">🔥 ${d.serie} d'affilée</span>` : ""}</p>
+    <button class="rev-ecoute" onclick="_jouerForme(rev.defi.questions[rev.defi.i].v, rev.defi.questions[rev.defi.i].role)">🔊</button>
+    <div class="rev-choix">${choix.map((m, k) => `<button class="bouton" onclick="_repondreDefi(${k}, this)">${m}</button>`).join("")}</div>
+    <div class="rev-jauge"><span style="width:${d.i * 10}%"></span></div>
+    <button class="bouton rev-quitter" onclick="_rendreRevisions(); document.getElementById('titreJeu').textContent = '📖 Révisions : écoute et répète'; rev.defi = null;">✖ Arrêter le défi</button>`;
+  document.getElementById("feedbackJeu").textContent = "";
+  setTimeout(() => _jouerForme(q.v, q.role), 250);
+}
+
+function _repondreDefi(k, btn) {
+  const d = rev.defi, q = d.questions[d.i];
+  if (q.repondu) return; q.repondu = true;
+  const juste = q.v[q.role], ok = q.choix[k] === juste;
+  document.querySelectorAll(".rev-choix .bouton").forEach(b => {
+    b.disabled = true;
+    if (b.textContent === juste) b.classList.add("juste"); else if (b === btn) b.classList.add("faux");
+  });
+  if (ok) { d.justes++; d.serie++; d.meilleureSerie = Math.max(d.meilleureSerie, d.serie); }
+  else d.serie = 0;
+  document.getElementById("feedbackJeu").innerHTML = ok
+    ? `<span class="ok">✅ ${juste} : ${LIBELLES_ROLES[q.role]} de ${q.v.base.toLowerCase()}</span>`
+    : `<span class="ko">❌ C'était « ${juste} », ${LIBELLES_ROLES[q.role]} de ${q.v.base.toLowerCase()}</span>`;
+  setTimeout(() => {
+    if (rev.defi !== d) return;
+    d.i++;
+    if (d.i < d.questions.length) _questionDefi(); else _bilanDefi();
+  }, ok ? 1100 : 2000);
+}
+
+function _bilanDefi() {
+  const d = rev.defi, ancien = _recordDefi();
+  const etoiles = d.justes >= 9 ? 3 : d.justes >= 7 ? 2 : d.justes >= 5 ? 1 : 0;
+  if (d.justes > ancien) { try { localStorage.setItem(_cleRecord(), d.justes); } catch (e) {} }
+  document.getElementById("titreJeu").textContent = "🎧 Défi écoute terminé";
+  document.getElementById("zoneJeu").innerHTML = `
+    <p class="rev-etoiles">${"⭐".repeat(etoiles)}${"☆".repeat(3 - etoiles)}</p>
+    <p style="text-align:center;font-size:24px;margin:6px 0;"><b>${d.justes} / 10</b></p>
+    <p style="text-align:center;">${d.meilleureSerie >= 3 ? `🔥 Meilleure série : ${d.meilleureSerie}<br>` : ""}${d.justes > ancien ? "🏆 Nouveau record !" : ancien ? `Record : ${ancien}/10` : ""}</p>
+    <button class="bouton" onclick="_demarrerDefi()">🔁 Rejouer</button>
+    <button class="bouton" onclick="rev.defi = null; document.getElementById('titreJeu').textContent = '📖 Révisions : écoute et répète'; _rendreRevisions()">📖 Revoir la liste</button>`;
+  document.getElementById("feedbackJeu").textContent = "";
+  rev.defi = null;
 }
 
 // --- IDENTIFICATION (demande explicite 2026-11-18, sans mot de passe) ---
@@ -2377,7 +2682,8 @@ async function afficherChoixClasse() {
             `<button class="bouton" style="width:auto; padding:12px 20px;"
                      onclick="afficherChoixEleve('${cl.replace(/'/g, "\\'")}')">${cl}</button>`
           ).join("")}
-       </div>`;
+       </div>
+       <button class="bouton" style="margin-top:16px;" onclick="afficherRevisions('classe')">📖 Réviser les verbes (sans jouer)</button>`;
   } catch (e) {
     document.getElementById("zoneJeu").innerHTML =
       `<p style="text-align:center;">⚠️ Connexion impossible pour l'instant. Réessaie plus tard.</p>`;
