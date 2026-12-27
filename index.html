@@ -391,9 +391,13 @@ if (_pParam) {
   }
 }
 if (PARCOURS) {
-  const dico = PARCOURS.parties.some(p => p.type === "vi") ? _chargerDicoVI() : {};
+  // Partie VI : formes et pièges embarqués par Evaluator (p.verbes, depuis le 27/12) ;
+  // sinon (anciens parcours) lus dans verbes_vi.json à partir des bases.
+  const dico = PARCOURS.parties.some(p => p.type === "vi" && !(Array.isArray(p.verbes) && p.verbes.length)) ? _chargerDicoVI() : {};
   PARCOURS.parties = PARCOURS.parties.filter(p => {
-    if (p.type === "vi") p.verbes = (p.bases || []).map(b => dico[String(b).trim().toLowerCase()]).filter(Boolean);
+    if (p.type === "vi") p.verbes = (Array.isArray(p.verbes) && p.verbes.length)
+      ? p.verbes.filter(v => v && v.base && v.preterit && v.participe)
+      : (p.bases || []).map(b => dico[String(b).trim().toLowerCase()]).filter(Boolean);
     if (p.type === "voc") p.mots = (p.mots || []).filter(m => m && m.en && m.fr);
     return (p.verbes && p.verbes.length) || (p.mots && p.mots.length);
   });
