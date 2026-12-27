@@ -934,14 +934,22 @@ function _questionsVocab(n) {
   const pool = parties.flatMap(p => p.mots || []).filter(m => VOC_API[_cleVoc(m.en)]).map(m => ({
     mot: m.en, sous: `« ${m.fr} »`, ipa: VOC_API[_cleVoc(m.en)], jouer: () => _jouerVoc(m.en),
   }));
+  const duParcours = [...new Set((PARCOURS ? PARCOURS.parties : []).flatMap(p => p.mots || [])
+    .map(m => VOC_API[_cleVoc(m.en)]).filter(Boolean))];
   const toutes = [...new Set(Object.values(VOC_API))];
   const sansEspace = x => x.replace(/[ ˈˌ]/g, "");
-  return melanger(pool).slice(0, n).map(q => ({
-    // pas de piège qui contient la bonne réponse (« ə məʊn » pour « Moan ») ou l'inverse
-    ...q, options: melanger([q.ipa, ...melanger(toutes.filter(x => !sansEspace(x).includes(sansEspace(q.ipa))
-                                                              && !sansEspace(q.ipa).includes(sansEspace(x))))
-      .sort((a, b) => _distance(a, q.ipa) - _distance(b, q.ipa)).slice(0, 2)]),
-  }));
+  // pas de piège qui contient la bonne réponse (« ə məʊn » pour « Moan ») ou l'inverse ;
+  // pièges pris d'abord dans les mots du parcours, la banque complète ne fait que compléter.
+  const permis = (x, ipa) => !sansEspace(x).includes(sansEspace(ipa)) && !sansEspace(ipa).includes(sansEspace(x));
+  return melanger(pool).slice(0, n).map(q => {
+    const pieges = [];
+    for (const source of [duParcours, toutes]) {
+      melanger(source.filter(x => permis(x, q.ipa) && !pieges.includes(x)))
+        .sort((a, b) => _distance(a, q.ipa) - _distance(b, q.ipa))
+        .slice(0, 2 - pieges.length).forEach(x => pieges.push(x));
+    }
+    return { ...q, options: melanger([q.ipa, ...pieges]) };
+  });
 }
 function _questionsPrononciation(n) {
   const actifs = _partiesActives();
@@ -965,14 +973,19 @@ function _questionsPrononciation(n) {
       pool.push({ cle, role: r, ipa: ipa[i], mot: mot.toLowerCase(), autres: ipa.filter(x => x !== ipa[i]) });
     });
   });
+  // Pièges pris d'abord dans les verbes de la liste (27/12 : « interrogé sur sit et throw ») ;
+  // la table complète ne sert qu'à compléter si la liste est trop courte.
+  const deLaListe = [...new Set(verbes.flatMap(v => PHONETIQUE[_cleBase(v)]))];
   const toutes = [...new Set(Object.values(PHONETIQUE).flat())];
   return melanger(pool).slice(0, n).map(q => {
     const distracteurs = [];
     const memeVerbe = melanger(q.autres).sort((a, b) => _distance(a, q.ipa) - _distance(b, q.ipa));
     if (memeVerbe.length) distracteurs.push(memeVerbe[0]);
-    melanger(toutes.filter(x => x !== q.ipa && !distracteurs.includes(x)))
-      .sort((a, b) => _distance(a, q.ipa) - _distance(b, q.ipa))
-      .slice(0, 2 - distracteurs.length).forEach(x => distracteurs.push(x));
+    for (const source of [deLaListe, toutes]) {
+      melanger(source.filter(x => x !== q.ipa && !distracteurs.includes(x)))
+        .sort((a, b) => _distance(a, q.ipa) - _distance(b, q.ipa))
+        .slice(0, 2 - distracteurs.length).forEach(x => distracteurs.push(x));
+    }
     return { ...q, options: melanger([q.ipa, ...distracteurs]),
              sous: `${LIBELLES_ROLES[q.role]} de TO ${q.cle.toUpperCase()}`,
              jouer: () => direMot(q.cle, q.role, q.mot) };
