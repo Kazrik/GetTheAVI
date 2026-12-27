@@ -914,9 +914,17 @@ function _distance(a, b) {   // Levenshtein sur les transcriptions sans accents 
 // read/read), complétée par les transcriptions les plus proches du reste de la table.
 // Vocabulaire : transcription de chaque expression (assets/sons/voc/index.json, générée par
 // outils/generer_sons_vocab.py), chargée seulement si le parcours contient du vocabulaire.
-let VOC_API = {};
+// Mots absents de la banque : Evaluator embarque leur son (MP3 base64) et leur transcription
+// dans la partie (p.sons = {clé: {mp3, api}}, 27/12) -> aucun push nécessaire.
+const SONS_PARCOURS = {}, API_PARCOURS = {};
+if (PARCOURS) PARCOURS.parties.forEach(p => Object.entries(p.sons || {}).forEach(([cle, s]) => {
+  if (s && s.mp3) SONS_PARCOURS["voc/" + cle] = "data:audio/mpeg;base64," + s.mp3;
+  if (s && s.api) API_PARCOURS[cle] = s.api;
+}));
+let VOC_API = { ...API_PARCOURS };
 if (PARCOURS && PARCOURS.parties.some(p => p.type === "voc")) {
-  fetch("assets/sons/voc/index.json").then(r => r.ok ? r.json() : {}).then(d => { VOC_API = d || {}; }).catch(() => {});
+  fetch("assets/sons/voc/index.json").then(r => r.ok ? r.json() : {})
+    .then(d => { VOC_API = { ...(d || {}), ...API_PARCOURS }; }).catch(() => {});
 }
 function _jouerVoc(en) {
   jouerSons(["voc/" + _cleVoc(en)], () => _direSynthese(en.replace(/\//g, " or ")));
@@ -982,7 +990,8 @@ function jouerSons(noms, secours, fin) {
   let i = 0;
   const suivant = () => {
     if (i >= noms.length) { if (fin) fin(); return; }
-    const a = new Audio(`assets/sons/${noms[i++]}.mp3`);
+    const nom = noms[i++];
+    const a = new Audio(SONS_PARCOURS[nom] || `assets/sons/${nom}.mp3`);
     let rate = false;
     const echec = () => { if (rate || _audioCourant !== a) return; rate = true; _audioCourant = null;
       if (secours) secours(); if (fin) setTimeout(fin, 900); };

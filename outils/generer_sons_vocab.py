@@ -61,7 +61,8 @@ def _style_dictionnaire(mot):
 
 def a_dire(texte):
     """Texte envoyé à la synthèse : « His/Her » -> « His or Her », « ... » -> pause."""
-    return re.sub(r"\s*/\s*", " or ", texte.replace("...", ","))
+    # trait d'union -> espace : sinon espeak soude « world-altering » en /wɜːlˈdɒltərɪŋ/
+    return re.sub(r"\s*/\s*", " or ", texte.replace("...", ",")).replace("-", " ")
 
 
 def api(voix, texte):
