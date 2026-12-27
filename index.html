@@ -950,7 +950,10 @@ function _questionsPrononciation(n) {
   const voc = actifs ? _questionsVocab(n) : [];
   let verbes = verbesActifs.filter(v => PHONETIQUE[_cleBase(v)]);
   if (!verbes.length && voc.length) return voc;
-  if (!verbes.length) verbes = Object.keys(PHONETIQUE).map(b => ({ base: b }));
+  // Jamais de verbes hors de la liste de la classe (27/12) : on élargit au parcours entier,
+  // la table complète ne sert qu'en mode démo.
+  if (!verbes.length) verbes = VERBES.filter(v => PHONETIQUE[_cleBase(v)]);
+  if (!verbes.length && _modeDemo) verbes = Object.keys(PHONETIQUE).map(b => ({ base: b }));
   const pool = [];
   verbes.forEach(v => {
     const cle = _cleBase(v), ipa = PHONETIQUE[cle], vues = new Set();
@@ -1023,7 +1026,11 @@ function demarrerArrestation() {
   mapActive = false;
   miniJeuActif = "arrestation";
   ["arrowleft", "arrowright", "arrowup", "arrowdown"].forEach(f => touches.delete(f));
-  arrestation = { questions: _questionsPrononciation(ARRESTATION_QUESTIONS), i: 0, justes: 0, repondu: false };
+  const questions = _questionsPrononciation(ARRESTATION_QUESTIONS);
+  if (!questions.length) {   // rien à demander sur la liste de la classe : simple avertissement
+    mapActive = true; miniJeuActif = null; _eloignerPolice(); return;
+  }
+  arrestation = { questions, i: 0, justes: 0, repondu: false };
   document.getElementById("overlay").style.display = "flex";
   document.getElementById("titreJeu").textContent = "🚔 Arrêté ! Prononce bien pour être libéré";
   _questionArrestation();
