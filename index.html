@@ -40,8 +40,6 @@
              border-radius: 10px; padding: 6px 3px; text-align: center; cursor: pointer;
              transition: 0.15s; }
   .mugshot:hover { border-color: #00eaff; }
-  .surnom { font-size: 10px; color: #888; font-style: italic; overflow: hidden;
-            white-space: nowrap; text-overflow: ellipsis; }
   .visage { position: relative; container-type: inline-size; }
   .visage svg { width: 36px; height: 36px; }
   .visage img { width: 100%; height: auto; display: block; border-radius: 6px; margin-top: 2px; }
@@ -139,8 +137,16 @@
                   color: #39ff6a; text-shadow: 0 0 4px #39ff6a; line-height: 1.35;
                   display: flex; flex-direction: column; gap: 4%; }
   .coffre-ligne { font-size: clamp(6px, 1.6vw, 15px); overflow-wrap: break-word; }
-  .coffre-code { font-size: clamp(8px, 2.1vw, 20px); letter-spacing: 0.15em; white-space: pre; }
+  .coffre-code { font-size: clamp(8px, 2.1vw, 20px); letter-spacing: 0.3em; white-space: normal;
+                 word-spacing: 0.4em; }
   .coffre-statut { margin-top: auto; opacity: 0.85; }
+  .coffre-mot { white-space: nowrap; }
+  .coffre-long .coffre-code, .coffre-tres-long .coffre-code { letter-spacing: 0.28em; }
+  .coffre-long .coffre-ligne { font-size: clamp(5px, 1.15vw, 12px); }
+  .coffre-long .coffre-code { font-size: clamp(6px, 1.45vw, 15px); }
+  .coffre-tres-long .coffre-ligne { font-size: clamp(5px, 1vw, 11px); }
+  .coffre-tres-long .coffre-code { font-size: clamp(6px, 1.3vw, 14px); }
+  .coffre-long .coffre-deco, .coffre-tres-long .coffre-deco { display: none; }
   .coffre-saisie { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0;
                    border: 0; padding: 0; cursor: text; }
   /* Animation d'ouverture une fois les 3 codes trouvés (demande explicite 2026-11-24 : "la
@@ -198,7 +204,11 @@
   /* Taille du texte calée sur la hauteur de l'écran vert (et non sur la largeur de la fenêtre). */
   body.tactile .coffre-ecran { container-type: size; }
   body.tactile .coffre-ligne { font-size: 13cqh; }
-  body.tactile .coffre-code { font-size: 15cqh; }   /* petit écran : pas la place pour le décor */
+  body.tactile .coffre-code { font-size: 15cqh; }
+  body.tactile .coffre-long .coffre-ligne { font-size: 9.5cqh; }
+  body.tactile .coffre-long .coffre-code { font-size: 10.5cqh; }
+  body.tactile .coffre-tres-long .coffre-ligne { font-size: 8cqh; }
+  body.tactile .coffre-tres-long .coffre-code { font-size: 9cqh; }   /* petit écran : pas la place pour le décor */
   @keyframes clignote { to { visibility: hidden; } }
 
   /* Commandes tactiles : joystick à gauche, boutons d'action à droite (contextuels). */
@@ -747,10 +757,6 @@ function _mugshotsAléatoires(n) {
     plaque: PLAQUES_MUGSHOTS[i],
   }));
 }
-const SURNOMS = [
-  "Le Discret", "Dédé la Combine", "Mystère n°1", "L'Ombre", "Suspect Alpha",
-  "Toto", "Suspect Bêta", "Le Fantôme", "Nino", "La Frite", "Riri", "Suspect Gamma",
-];
 
 // Chrono de résolution (demande explicite 2026-11-23 : "jouer sur le temps pour un record de
 // vitesse de résolution des énigmes" -- rendu possible par les véhicules, plus rapides qu'à
@@ -1868,7 +1874,6 @@ function prochainRolePolice() {
     d => !valeursUniquesP.has(d.toLowerCase())
   )).slice(0, 5);
   const options = melanger([r.value, ...decoys]);
-  const surnoms = melanger(SURNOMS).slice(0, options.length);
   // Expressions longues (vocabulaire) : illisibles sur la petite pancarte -> écrites sous la photo.
   const surPancarte = options.every(o => o.length <= 10);
   const visages = _mugshotsAléatoires(options.length);
@@ -1876,7 +1881,6 @@ function prochainRolePolice() {
     `<p class="consigne">${epreuveCourante.question(r)}</p>
      <div class="mugshots">${options.map((o, i) =>
         `<div class="mugshot${surPancarte ? "" : " mugshot-legende"}" onclick="repondrePolice(this.dataset.v)" data-v="${o.replace(/"/g, '&quot;')}">
-           <div class="surnom">${surnoms[i]}</div>
            <div class="visage"><img src="${visages[i].src}" alt="">${surPancarte ? `<span class="mot-pancarte"
              style="left:${visages[i].plaque[0]}%;top:${visages[i].plaque[1]}%;right:${visages[i].plaque[2]}%;bottom:${visages[i].plaque[3]}%">${o}</span>` : ""}</div>
            ${surPancarte ? "" : `<div class="mot-legende">${o}</div>`}
@@ -1910,10 +1914,18 @@ function demarrerCoffre() {
 // 2026-11-24 : "des tirets du bas verts avec le nombre de lettres à taper") -- une lettre par
 // tiret, dans l'ordre tapé, sans validation (ce n'est pas un mot masqué type pendu, juste
 // l'écho visuel de la frappe).
+// Vocabulaire (28/12) : un groupe de tirets par mot (retour à la ligne entre les mots), les
+// traits d'union / apostrophes restent affichés ; « his/her » -> première variante seulement.
+function _modeleCoffre() {
+  return coffreAttendu.split(" / ")[0].replace(/(\S+?)\/\S+/g, "$1").trim();
+}
 function _affichageCoffre(saisie) {
-  const cible = coffreAttendu.length;
-  const lettres = saisie.toUpperCase().replace(/[^A-Z]/g, "").slice(0, cible).padEnd(cible, "_");
-  return `>[ ${lettres.split("").join(" ")} ]`;
+  const tape = saisie.toUpperCase().replace(/[^A-Z0-9]/g, "").split("");
+  const mots = _modeleCoffre().toUpperCase().split(/\s+/).map(mot =>
+    mot.split("").map(c => /[A-Z0-9]/.test(c) ? (tape.length ? tape.shift() : "_") : c).join(""));
+  // crochets collés au premier / dernier mot pour ne jamais rester seuls sur une ligne
+  mots[0] = ">[" + mots[0]; mots[mots.length - 1] += "]";
+  return mots.map(m => `<span class="coffre-mot">${m.replace(/'/g, "&#39;")}</span>`).join(" ");
 }
 
 function _animationOuvertureCoffre() {
@@ -1940,8 +1952,11 @@ function prochainRoleCoffre() {
   document.getElementById("titreJeu").textContent = `🔐 The Vault — ${epreuveCourante.titre}`;
   document.getElementById("panneau").classList.add("panneau-large");
   const idTerminal = `${10 + Math.floor(Math.random() * 89)}-${100 + Math.floor(Math.random() * 899)}`;
+  // Texte réduit quand la consigne ou la réponse est longue (expressions de vocabulaire).
+  const longueur = Math.max(_modeleCoffre().length, (r.label.length + epreuveCourante.invite.length) / 1.6);
+  const taille = longueur > 26 ? " coffre-tres-long" : longueur > 13 ? " coffre-long" : "";
   document.getElementById("zoneJeu").innerHTML =
-    `<div class="coffre-cadre"><div class="coffre-ecran"><div class="coffre-texte">
+    `<div class="coffre-cadre"><div class="coffre-ecran"><div class="coffre-texte${taille}">
        <div class="coffre-ligne">&gt;${epreuveCourante.invite}: ${r.label.toUpperCase()}</div>
        <div class="coffre-ligne coffre-code" id="coffreAffichage">${_affichageCoffre("")}</div>
        <div class="coffre-ligne coffre-statut coffre-deco">ACCESS TERMINAL: ${idTerminal}</div>
@@ -1957,7 +1972,7 @@ function prochainRoleCoffre() {
     if (inp) {
       inp.focus();
       inp.addEventListener("input", () => {
-        document.getElementById("coffreAffichage").textContent = _affichageCoffre(inp.value);
+        document.getElementById("coffreAffichage").innerHTML = _affichageCoffre(inp.value);
       });
       inp.addEventListener("keydown", e => { if (e.key === "Enter") validerCoffre(); });
     }
