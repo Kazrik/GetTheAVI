@@ -1,4 +1,7 @@
-"""Génère le masque de praticabilité (ROUTE_B64) de la carte à partir de fond_ville.png.
+"""Génère le masque de praticabilité (ROUTE_B64) de la carte à partir de l'image de fond.
+
+28/12/2026 : carte double (fond_double.jpg = bigmap.png agrandie à 1222 px de large, deux rives
+reliées par le pont) ; l'ancienne carte (fond_ville.png) reste générable avec --image.
 
 Usage : python outils/generer_masque_route.py [--apercu apercu.png] [--ecrire]
 
@@ -18,18 +21,27 @@ from scipy import ndimage
 
 RACINE = Path(__file__).resolve().parent.parent
 CELL = 8
-ZONES_INTERDITES = [
-    (865, 558, 1095, 722),  # hôpital (toit gris-bleu, héliport) -- sous le virage y 520-555
-]
-# tronçons de chaussée masqués par un arbre trop large pour la fermeture (pixels)
-ZONES_FORCEES = [
-    (860, 736, 912, 768),  # palmier sur la route du bas, sous l'hôpital
-]
+IMAGE = "assets/tiles/fond_double.jpg"
+# par image : pâtés dont le toit a la couleur de l'asphalte (interdites) et tronçons de chaussée
+# masqués par un arbre trop large pour la fermeture (forcées) -- rectangles en pixels
+ZONES = {
+    "assets/tiles/fond_ville.png": {
+        "interdites": [(865, 558, 1095, 722)],  # hôpital (toit gris-bleu, héliport)
+        "forcees": [(860, 736, 912, 768)],      # palmier sur la route du bas, sous l'hôpital
+    },
+    "assets/tiles/fond_double.jpg": {"interdites": [], "forcees": []},
+}
+# couleur d'asphalte (r, g, b -> booléen) : la carte double est plus bleue que l'ancienne
+COULEURS = {
+    "assets/tiles/fond_ville.png": lambda r, g, b: (b - r > 25) & (b - r < 52) & (r > 55) & (r < 105) & (abs(g - r) < 16),
+    "assets/tiles/fond_double.jpg": lambda r, g, b: (b - r > 55) & (b - r < 90) & (r > 45) & (r < 80) & (g - r > 10) & (g - r < 32),
+}
 
-def masque():
-    a = np.asarray(Image.open(RACINE / "assets/tiles/fond_ville.png").convert("RGB")).astype(int)
+def masque(image=IMAGE):
+    ZONES_INTERDITES, ZONES_FORCEES = ZONES[image]["interdites"], ZONES[image]["forcees"]
+    a = np.asarray(Image.open(RACINE / image).convert("RGB")).astype(int)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    asph = (b - r > 25) & (b - r < 52) & (r > 55) & (r < 105) & (abs(g - r) < 16)
+    asph = COULEURS[image](r, g, b)
     # passages piétons / marquages blancs au milieu de la chaussée
     blanc = (r > 200) & (g > 200) & (b > 200)
     H, W = asph.shape
@@ -70,11 +82,12 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--apercu")
     ap.add_argument("--ecrire", action="store_true")
+    ap.add_argument("--image", default=IMAGE)
     args = ap.parse_args()
-    m, cols, lignes = masque()
+    m, cols, lignes = masque(args.image)
     b64 = encoder(m)
     if args.apercu:
-        fond = Image.open(RACINE / "assets/tiles/fond_ville.png").convert("RGBA")
+        fond = Image.open(RACINE / args.image).convert("RGBA")
         rouge = np.zeros((fond.height, fond.width, 4), np.uint8)
         bloque = np.kron(~m, np.ones((CELL, CELL), bool))[:fond.height, :fond.width]
         rouge[:bloque.shape[0], :bloque.shape[1]][bloque] = (255, 0, 0, 110)
