@@ -316,6 +316,12 @@
              background: #1a1033 center / cover no-repeat; user-select: none; -webkit-user-select: none;
              transition: opacity 0.45s; }
   #accueil.visible { display: flex; }
+  /* Fond dans une couche à part (img) : certains navigateurs mobiles effaçaient le
+     background de #accueil pendant l'animation du titre (2026-12-28). */
+  #accueilFond { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+                 z-index: 0; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
+  #accueilFond.charge { opacity: 1; }
+  .accueil-titre, .press-start { position: relative; z-index: 1; }
   #accueil.sortie { opacity: 0; }
   .accueil-titre { text-align: center; line-height: 0.95; font-family: "Arial Black", "Arial Bold", Gadget, sans-serif;
                    font-weight: 900; letter-spacing: 0.01em; }
@@ -376,6 +382,7 @@
 <div id="tourner"><div class="icone">📱</div><div>Tourne ton téléphone<br>pour jouer en mode paysage.</div></div>
 
 <div id="accueil" onclick="fermerAccueil()">
+  <img id="accueilFond" alt="" draggable="false">
   <div class="accueil-titre">
     <div class="ligne"><span class="mot" style="--i:0">Get</span></div>
     <div class="ligne petite"><span class="mot" style="--i:1">The</span> <span class="mot rose" style="--i:2">A</span></div>
@@ -2336,7 +2343,7 @@ function demarrerCourse() {
           ["rival1", img("vehicule_" + autre, "voiture_cote"), "RIVAL"],
           ["rival2", img("vehicule_" + autre, "moto_cote"), "RIVAL"]].map(([id, src, nom]) =>
          `<div class="course-voie"><div class="course-auto" id="course_${id}">
-            <img src="${src}" alt=""><span class="course-nom${id === "joueur" ? " toi" : ""}">${nom}</span></div></div>`).join("")}
+            <img src="${src}" alt=""${/voiture/.test(src) ? ' style="transform:scaleX(-1)"' : ""}><span class="course-nom${id === "joueur" ? " toi" : ""}">${nom}</span></div></div>`).join("")}
      </div>
      <p class="consigne course-question" id="courseQuestion"></p>
      <div class="course-options" id="courseOptions"></div>`;
@@ -3025,11 +3032,15 @@ function afficherAccueil() {
   let lance = false;
   const lancer = () => {
     if (lance) return; lance = true;
-    el.style.backgroundImage = `url("${src}")`;
+    if (fond.complete && fond.naturalWidth) fond.classList.add("charge");
     void el.offsetWidth;            // relance l'animation CSS
     el.classList.add("anime");
   };
-  const img = new Image(); img.onload = lancer; img.onerror = lancer; img.src = src;
+  const fond = document.getElementById("accueilFond");
+  fond.classList.remove("charge");
+  fond.onload = () => { fond.classList.add("charge"); lancer(); };
+  fond.onerror = lancer;
+  fond.src = src;
   setTimeout(lancer, 1500);
 }
 function fermerAccueil() {
