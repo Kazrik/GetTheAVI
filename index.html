@@ -155,6 +155,65 @@
   .coffre-anim { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .coffre-anim-ouvert { opacity: 0; transition: opacity 1s ease-in; }
   .coffre-anim-ouvert.visible { opacity: 1; }
+  /* --- The Bomb (28/12) --- */
+  .bombe-scene { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .bombe-c4 { display: flex; align-items: center; gap: 10px; background: linear-gradient(#5b5236, #3d3725);
+              border: 3px solid #222; border-radius: 8px; padding: 10px 14px; box-shadow: 0 0 0 3px #b8462a inset; }
+  .bombe-led { font: bold 30px "Courier New", monospace; color: #ff3030; background: #1a0000; padding: 2px 10px;
+               border-radius: 4px; text-shadow: 0 0 8px #ff3030; min-width: 110px; text-align: center; }
+  .bombe-meche { position: relative; width: 150px; height: 8px; background: #2a2a2a; border-radius: 4px; }
+  .bombe-meche-reste { height: 100%; background: repeating-linear-gradient(45deg, #d9a441 0 6px, #8a5a1c 6px 12px);
+                       border-radius: 4px; transition: width 0.4s; }
+  .bombe-etincelle { position: absolute; top: -10px; left: 0; animation: etincelle 0.3s infinite alternate; }
+  @keyframes etincelle { to { transform: scale(1.4) rotate(20deg); } }
+  .bombe-mot { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; }
+  .bombe-groupe { display: inline-flex; gap: 4px; }
+  .bombe-case { width: 26px; height: 34px; border-bottom: 3px solid #39ff6a; color: #fff; font: bold 24px monospace;
+                text-align: center; }
+  .bombe-sep { color: #aaa; font: bold 24px monospace; }
+  .bombe-clavier { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .bombe-rangee { display: flex; gap: 5px; }
+  .bombe-touche { width: 36px; height: 40px; border-radius: 6px; border: 1px solid #00eaff; background: #1c1c3a;
+                  color: #fff; font: bold 17px sans-serif; cursor: pointer; }
+  .bombe-touche:disabled { cursor: default; opacity: 0.45; }
+  .bombe-touche.bonne { background: #1f6b3a; opacity: 1; }
+  .bombe-touche.mauvaise { background: #6b1f2a; }
+  .boum { animation: boum 0.5s; }
+  @keyframes boum { 0%, 100% { transform: none; filter: none; } 20% { transform: translate(-8px, 4px) scale(1.06); filter: brightness(3); }
+                    40% { transform: translate(8px, -4px); } 60% { transform: translate(-5px, 2px); } }
+  /* --- Police Scanner (28/12) --- */
+  .scanner { max-width: 520px; margin: 0 auto; }
+  .scanner-ecran { background: #0b1a0b; border: 3px solid #333; border-radius: 10px; padding: 10px 14px;
+                   font-family: "Courier New", monospace; color: #39ff6a; text-shadow: 0 0 4px #39ff6a; }
+  .scanner-info { font-size: 13px; }
+  .scanner-rec { color: #ff4040; text-shadow: 0 0 4px #ff4040; animation: clignote 1s steps(2, start) infinite; }
+  .scanner-onde { display: flex; align-items: center; justify-content: center; gap: 3px; height: 54px; }
+  .scanner-onde i { display: block; width: 5px; height: 6px; background: #39ff6a; border-radius: 2px; }
+  .scanner-onde.actif i { animation: onde 0.45s infinite alternate; }
+  .scanner-onde.actif i:nth-child(3n) { animation-delay: -0.15s; } .scanner-onde.actif i:nth-child(3n+1) { animation-delay: -0.3s; }
+  .scanner-onde.actif i:nth-child(4n) { animation-duration: 0.3s; }
+  @keyframes onde { from { height: 12%; } to { height: 90%; } }
+  .scanner-indice { min-height: 18px; font-size: 14px; color: #ffe14d; text-shadow: 0 0 4px #ffe14d; text-align: center; }
+  .scanner-boutons { display: flex; gap: 8px; }
+  .scanner-saisie { width: 100%; box-sizing: border-box; margin-top: 10px; padding: 12px; font-size: 18px; border-radius: 8px;
+                    border: 2px solid #00eaff; background: #0d0d22; color: #fff; text-align: center; }
+  /* --- Street Race (28/12) --- */
+  .course-piste { position: relative; background: #2b2b33; border-radius: 10px; padding: 6px 0; overflow: hidden;
+                  border-top: 4px solid #777; border-bottom: 4px solid #777; }
+  .course-voie { position: relative; height: 64px; border-bottom: 2px dashed #ddd6; }
+  .course-voie:last-child { border-bottom: 0; }
+  .course-arrivee { position: absolute; top: 0; bottom: 0; right: 3%; width: 16px; z-index: 0;
+                    background: repeating-conic-gradient(#fff 0 25%, #111 0 50%) 0 0 / 8px 8px; }
+  .course-auto { position: absolute; left: 0; top: 2px; height: 60px; transition: left 0.5s ease-out; z-index: 1; }
+  .course-auto img { height: 60px; image-rendering: pixelated; }
+  .course-nom { position: absolute; left: 0; top: -2px; font: bold 10px sans-serif; color: #fff; background: #000a;
+                padding: 0 4px; border-radius: 3px; }
+  .course-nom.toi { background: #ff2d78; }
+  .course-auto.cale { animation: cale 0.25s 4; }
+  @keyframes cale { 50% { transform: rotate(-8deg) translateX(-6px); } }
+  .course-question { margin: 10px 0 6px; }
+  .course-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .course-options .bouton { margin-top: 0; }
   .barre-controles { position: fixed; top: 10px; right: 10px; display: flex; gap: 6px; z-index: 50; }
   .btn-ctrl { background: #12122a; border: 2px solid #334; color: #eee; border-radius: 8px;
               width: 38px; height: 38px; font-size: 17px; cursor: pointer; }
@@ -194,6 +253,15 @@
     height: calc(100dvh - 62px); width: auto; max-width: 100%; touch-action: none; }
   body.tactile .coffre-cadre { height: calc(100dvh - 120px); width: auto; max-width: 100%; margin: 0 auto; }
   body.tactile .bouton { padding: 10px; margin-top: 6px; }
+  body.tactile .bombe-touche { width: min(8.4vw, 40px); height: 34px; font-size: 15px; }
+  body.tactile .bombe-scene { flex-direction: row; justify-content: center; gap: 16px; margin-bottom: 6px; }
+  body.tactile .bombe-led { font-size: 22px; min-width: 80px; }
+  body.tactile .bombe-meche { width: 90px; }
+  body.tactile .bombe-case { width: 20px; height: 28px; font-size: 19px; }
+  body.tactile .consigne { margin: 2px 0 6px; }
+  body.tactile .course-voie { height: 46px; }
+  body.tactile .course-auto, body.tactile .course-auto img { height: 44px; }
+  body.tactile .scanner-onde { height: 34px; }
   /* The Vault : iOS n'ouvre le clavier que sur un vrai toucher du champ -> consigne clignotante
      sur l'écran vert tant que le champ n'a pas le focus. */
   .coffre-indice { display: none; }
@@ -585,6 +653,29 @@ const stations = [
   { id: "coffre",    nom: "The Vault",    emoji: "🔐", x: 265, y: 242, queue: [] },  // tour, haut gauche
   { id: "poursuite", nom: "The Chase",    emoji: "🚨", x: 965, y: 745, queue: [] },  // hôpital, bas droite
 ];
+
+// Réservoir de lieux (28/12) : à chaque partie, les 4 portes reçoivent 4 lieux tirés parmi 7,
+// en privilégiant ceux qui n'étaient pas dans la partie précédente (sur cet appareil).
+const LIEUX = {
+  foule:     { nom: "The Crowd",      emoji: "🌀", demarrer: () => demarrerFoule() },
+  police:    { nom: "The Precinct",   emoji: "🚓", demarrer: () => demarrerPolice() },
+  coffre:    { nom: "The Vault",      emoji: "🔐", demarrer: () => demarrerCoffre() },
+  poursuite: { nom: "The Chase",      emoji: "🚨", demarrer: () => demarrerPoursuite() },
+  bombe:     { nom: "The Bomb",       emoji: "💣", demarrer: () => demarrerBombe() },
+  scanner:   { nom: "Police Scanner", emoji: "📻", demarrer: () => demarrerScanner() },
+  course:    { nom: "Street Race",    emoji: "🏁", demarrer: () => demarrerCourse() },
+};
+function _tirerLieux(imposes) {
+  let types = (imposes || []).filter(t => LIEUX[t]);
+  if (types.length !== stations.length) {
+    let derniers = [];
+    try { derniers = JSON.parse(localStorage.getItem("gtavi_derniers_lieux") || "[]"); } catch (e) {}
+    types = melanger(melanger(Object.keys(LIEUX)).sort((a, b) => derniers.includes(a) - derniers.includes(b))
+                       .slice(0, stations.length));
+  }
+  stations.forEach((s, i) => Object.assign(s, { id: types[i], nom: LIEUX[types[i]].nom, emoji: LIEUX[types[i]].emoji }));
+  try { localStorage.setItem("gtavi_derniers_lieux", JSON.stringify(types)); } catch (e) {}
+}
 
 // ÉPREUVES (moteur générique, 2026-12-26, prépare Vocabulary / Grammar) : les 4 lieux ne
 // connaissent que des épreuves = { id, sujet, titre, faute, elements, reponses } où chaque
@@ -1262,6 +1353,7 @@ document.addEventListener("keydown", e => {
     if (k === "arrowup" || k === "z") poursuite.voieHero = Math.max(0, poursuite.voieHero - 1);
     if (k === "arrowdown" || k === "s") poursuite.voieHero = Math.min(POURSUITE_VOIES.length - 1, poursuite.voieHero + 1);
   }
+  if (miniJeuActif === "bombe" && /^[a-z]$/.test(k) && !e.ctrlKey && !e.metaKey) proposerLettre(k.toUpperCase());
   if (k === "enter") {
     if (mapActive) tenterEntrer();
     else if (miniJeuActif === "foule") captureProcheFoule();
@@ -1314,10 +1406,7 @@ function tenterEntrer() {
   mapActive = false;
   miniJeuActif = s.id;
   document.getElementById("overlay").style.display = "flex";
-  if (s.id === "foule") demarrerFoule();
-  else if (s.id === "police") demarrerPolice();
-  else if (s.id === "coffre") demarrerCoffre();
-  else demarrerPoursuite();
+  (LIEUX[s.id] || LIEUX.poursuite).demarrer();
 }
 
 function finMiniJeu() {
@@ -2016,6 +2105,231 @@ function validerCoffre() {
   }
 }
 
+// --- NOUVEAUX LIEUX (2026-12-28, demande explicite : « 4 jeux, c'est un peu répétitif ») ---
+// Inspirés des modèles LearningApps, à la sauce GTA : The Bomb (pendu), Police Scanner
+// (dictée audio, banque de sons Piper), Street Race (QCM contre la montre face à 2 rivaux).
+// Mêmes épreuves que les 4 lieux d'origine (reponses: role/type/label/value/decoys).
+
+// Première forme d'une réponse à variantes : « Was / were » -> « Was », « His/Her weapon » ->
+// « His weapon » (les autres variantes restent acceptées à la saisie).
+function _premiereVariante(texte) {
+  return String(texte).split(" / ")[0].replace(/(\S+?)\/\S+/g, "$1").trim();
+}
+// Indice affiché pour une réponse : « Prétérit de TO GO » ou « la bande annonce ».
+const _ARTICLES_FORMES = { base: "la base verbale", preterit: "le prétérit", participe: "le participe passé" };
+function _indiceReponse(r) {
+  return r.type === "voc" ? `« ${r.label} »` : `${_ARTICLES_FORMES[r.type] || r.label} de ${epreuveCourante.titre}`;
+}
+// Fait entendre une réponse (banque de sons, repli synthèse vocale).
+function _jouerReponse(r) {
+  if (r.type === "voc") _jouerVoc(r.value);
+  else direMot(epreuveCourante.sujet.toLowerCase(), r.type, r.value);
+}
+function _sansAccents(t) { return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+
+// ===== THE BOMB : trouver le mot lettre par lettre avant que la mèche n'arrive au bout =====
+let bombe = null;
+const BOMBE_ESSAIS = { facile: 8, normal: 6, difficile: 5 };
+function demarrerBombe() {
+  bombe = { roles: formesEpreuve(), faits: new Set(), r: null };
+  _prochainRoleBombe();
+}
+function _prochainRoleBombe() {
+  const r = bombe.roles.find(x => !bombe.faits.has(x.role));
+  if (!r) { finMiniJeu(); return; }
+  Object.assign(bombe, { r, cible: _sansAccents(_premiereVariante(r.value)).toUpperCase(),
+                         lettres: new Set(), rates: 0, max: BOMBE_ESSAIS[difficulte] || 6, bloque: false });
+  document.getElementById("titreJeu").textContent = `💣 The Bomb — ${epreuveCourante.titre}`;
+  document.getElementById("zoneJeu").innerHTML =
+    `<p class="consigne">Désamorce la bombe : trouve ${r.type === "voc" ? "la traduction de " : ""}<b>${_indiceReponse(r)}</b></p>
+     <div class="bombe-scene" id="bombeScene">
+       <div class="bombe-c4">
+         <div class="bombe-led" id="bombeLed"></div>
+         <div class="bombe-meche"><div class="bombe-meche-reste" id="bombeMeche"></div><span class="bombe-etincelle" id="bombeEtincelle">✨</span></div>
+       </div>
+       <div class="bombe-mot" id="bombeMot"></div>
+     </div>
+     <div class="bombe-clavier" id="bombeClavier">${"QWERTYUIOP|ASDFGHJKL|ZXCVBNM".split("|").map(rangee =>
+       `<div class="bombe-rangee">${rangee.split("").map(l =>
+         `<button class="bombe-touche" data-l="${l}" onclick="proposerLettre('${l}')">${l}</button>`).join("")}</div>`).join("")}</div>`;
+  document.getElementById("feedbackJeu").textContent = "";
+  _rendreBombe();
+}
+function _rendreBombe() {
+  const b = bombe;
+  const mots = b.cible.split(/\s+/).map(m => m.split("").map(c =>
+    /[A-Z0-9]/.test(c) ? `<span class="bombe-case">${b.lettres.has(c) || b.revele ? c : ""}</span>` : `<span class="bombe-sep">${c}</span>`).join(""));
+  document.getElementById("bombeMot").innerHTML = mots.map(m => `<span class="bombe-groupe">${m}</span>`).join("");
+  const reste = b.max - b.rates;
+  document.getElementById("bombeLed").textContent = `00:0${Math.max(0, reste)}`.slice(-5);
+  document.getElementById("bombeMeche").style.width = `${100 * reste / b.max}%`;
+  document.querySelectorAll(".bombe-touche").forEach(t => {
+    const l = t.dataset.l;
+    t.disabled = b.lettres.has(l) || b.bloque;
+    t.classList.toggle("bonne", b.lettres.has(l) && b.cible.includes(l));
+    t.classList.toggle("mauvaise", b.lettres.has(l) && !b.cible.includes(l));
+  });
+}
+function proposerLettre(l) {
+  const b = bombe;
+  if (!b || b.bloque || miniJeuActif !== "bombe" || b.lettres.has(l)) return;
+  b.lettres.add(l);
+  if (!b.cible.includes(l)) b.rates++;
+  const trouve = [...b.cible].every(c => !/[A-Z0-9]/.test(c) || b.lettres.has(c));
+  if (trouve) {
+    b.bloque = true; _rendreBombe();
+    b.faits.add(b.r.role);
+    document.getElementById("feedbackJeu").innerHTML = '<span class="ok">✅ Bombe désamorcée !</span>';
+    _jouerReponse(b.r);
+    setTimeout(_prochainRoleBombe, 1300);
+  } else if (b.rates >= b.max) {
+    b.bloque = true; b.revele = true; _rendreBombe();
+    document.getElementById("bombeScene").classList.add("boum");
+    document.getElementById("feedbackJeu").innerHTML =
+      `<span class="ko">💥 BOOM ! C'était <b>${b.r.value}</b> — nouvelle bombe…</span>`;
+    perdreVie();
+    if (!partieTerminee) setTimeout(() => { b.revele = false; _prochainRoleBombe(); }, 2300);
+  } else _rendreBombe();
+}
+
+// ===== POLICE SCANNER : écouter le message radio et taper ce qu'on entend =====
+let scanner = null;
+function demarrerScanner() {
+  scanner = { roles: formesEpreuve(), faits: new Set(), r: null };
+  _prochainRoleScanner();
+}
+function _prochainRoleScanner() {
+  const r = scanner.roles.find(x => !scanner.faits.has(x.role));
+  if (!r) { finMiniJeu(); return; }
+  scanner.r = r;
+  const canal = `${10 + Math.floor(Math.random() * 89)}`, freq = (150 + Math.random() * 20).toFixed(3);
+  document.getElementById("titreJeu").textContent = `📻 Police Scanner — ${epreuveCourante.titre}`;
+  document.getElementById("zoneJeu").innerHTML =
+    `<p class="consigne">Écoute le message intercepté et tape le mot entendu.</p>
+     <div class="scanner">
+       <div class="scanner-ecran">
+         <div class="scanner-info">CH ${canal} · ${freq} MHz · <span class="scanner-rec">● REC</span></div>
+         <div class="scanner-onde" id="scannerOnde">${"<i></i>".repeat(24)}</div>
+         <div class="scanner-indice" id="scannerIndice"></div>
+       </div>
+       <div class="scanner-boutons">
+         <button class="bouton bouton-second" onclick="ecouterScanner()">🔊 Réécouter</button>
+         <button class="bouton bouton-second" onclick="indiceScanner()">💡 Indice</button>
+       </div>
+       <input type="text" id="saisieScanner" class="scanner-saisie" autocomplete="off" autocapitalize="off"
+              autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="tape ici ce que tu entends">
+       <button class="bouton" onclick="validerScanner()">📡 Transmettre</button>
+     </div>`;
+  document.getElementById("feedbackJeu").textContent = "";
+  const champ = document.getElementById("saisieScanner");
+  champ.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); validerScanner(); } });
+  setTimeout(() => { if (scanner && scanner.r === r) { champ.focus(); ecouterScanner(); } }, 350);
+}
+function ecouterScanner() {
+  if (!scanner || !scanner.r) return;
+  const onde = document.getElementById("scannerOnde");
+  if (onde) { onde.classList.add("actif"); setTimeout(() => onde.classList.remove("actif"), 2200); }
+  _jouerReponse(scanner.r);
+}
+function indiceScanner() {
+  const el = document.getElementById("scannerIndice");
+  if (el && scanner && scanner.r) el.innerHTML = `Indice : ${_indiceReponse(scanner.r)}`;
+}
+function validerScanner() {
+  const champ = document.getElementById("saisieScanner");
+  if (!champ || !scanner || !scanner.r || !champ.value.trim()) return;
+  if (_reponseAcceptee(champ.value, scanner.r.value)) {
+    scanner.faits.add(scanner.r.role);
+    document.getElementById("feedbackJeu").innerHTML = '<span class="ok">✅ Message décodé !</span>';
+    scanner.r = null;
+    setTimeout(_prochainRoleScanner, 700);
+  } else {
+    perdreVie();
+    champ.value = "";
+    document.getElementById("feedbackJeu").innerHTML = '<span class="ko">❌ Message mal reçu, réécoute.</span>';
+    indiceScanner();
+    if (!partieTerminee) setTimeout(ecouterScanner, 500);
+  }
+}
+
+// ===== STREET RACE : chaque bonne réponse fait avancer ta voiture ; les rivaux n'attendent pas =====
+let course = null;
+const COURSE_SECONDES = { facile: 10, normal: 7, difficile: 5 };   // par question, pour le rival
+function demarrerCourse() {
+  document.getElementById("panneau").classList.add("panneau-large");
+  const autre = personnage === "heros" ? "heroine" : "heros";
+  const img = (groupe, cle) => (SPRITES[groupe] && SPRITES[groupe][cle]) || "";
+  course = { roles: formesEpreuve(), faits: new Set(), r: null, bloque: false };
+  document.getElementById("titreJeu").textContent = `🏁 Street Race — ${epreuveCourante.titre}`;
+  document.getElementById("zoneJeu").innerHTML =
+    `<div class="course-piste">
+       <div class="course-arrivee"></div>
+       ${[["joueur", img("vehicule_" + personnage, "voiture_cote"), "TOI"],
+          ["rival1", img("vehicule_" + autre, "voiture_cote"), "RIVAL"],
+          ["rival2", img("vehicule_" + autre, "moto_cote"), "RIVAL"]].map(([id, src, nom]) =>
+         `<div class="course-voie"><div class="course-auto" id="course_${id}">
+            <img src="${src}" alt=""><span class="course-nom${id === "joueur" ? " toi" : ""}">${nom}</span></div></div>`).join("")}
+     </div>
+     <p class="consigne course-question" id="courseQuestion"></p>
+     <div class="course-options" id="courseOptions"></div>`;
+  document.getElementById("feedbackJeu").textContent = "";
+  _departCourse();
+}
+function _departCourse() {
+  const restants = course.roles.filter(x => !course.faits.has(x.role)).length;
+  Object.assign(course, { debut: performance.now(), duree: restants * (COURSE_SECONDES[difficulte] || 7) * 1000,
+                          base: course.faits.size / course.roles.length, finie: false });
+  _questionCourse();
+  requestAnimationFrame(_animerCourse);
+}
+function _avanceeJoueur() { return course.faits.size / course.roles.length; }
+function _animerCourse(t) {
+  const c = course;
+  if (!c || c.finie || miniJeuActif !== "course") return;
+  const p = Math.min(1, (t - c.debut) / c.duree);
+  const pos = (id, v) => { const el = document.getElementById("course_" + id); if (el) el.style.left = `calc(${v * 86}%)`; };
+  pos("rival1", p); pos("rival2", p * 0.93); pos("joueur", _avanceeJoueur());
+  if (p >= 1) {   // le rival a franchi la ligne avant toi
+    c.finie = true; c.bloque = true;
+    document.getElementById("feedbackJeu").innerHTML = '<span class="ko">🏁 Le gang rival a gagné ! Nouvelle course…</span>';
+    perdreVie();
+    if (!partieTerminee) setTimeout(() => { if (course === c) { c.bloque = false; _departCourse(); } }, 1800);
+    return;
+  }
+  requestAnimationFrame(_animerCourse);
+}
+function _questionCourse() {
+  const r = course.roles.find(x => !course.faits.has(x.role));
+  course.r = r;
+  const valeurs = new Set(course.roles.map(x => x.value.toLowerCase()));
+  const pieges = melanger([...new Set(r.decoys)].filter(d => !valeurs.has(String(d).toLowerCase()))).slice(0, 3);
+  document.getElementById("courseQuestion").innerHTML =
+    r.type === "voc" ? epreuveCourante.question(r) : `Quel est <b>${_indiceReponse(r)}</b> ?`;
+  document.getElementById("courseOptions").innerHTML = melanger([r.value, ...pieges]).map(o =>
+    `<button class="bouton course-option" data-v="${String(o).replace(/"/g, "&quot;")}" onclick="repondreCourse(this.dataset.v)">${o}</button>`).join("");
+}
+function repondreCourse(v) {
+  const c = course;
+  if (!c || c.bloque || c.finie) return;
+  if (v.toLowerCase() === c.r.value.toLowerCase()) {
+    c.faits.add(c.r.role);
+    document.getElementById("feedbackJeu").innerHTML = '<span class="ok">🚀 Turbo !</span>';
+    if (c.faits.size === c.roles.length) {
+      c.finie = true;
+      const el = document.getElementById("course_joueur"); if (el) el.style.left = "86%";
+      document.getElementById("feedbackJeu").innerHTML = '<span class="ok">🏆 Victoire ! Tu passes la ligne en premier.</span>';
+      setTimeout(finMiniJeu, 1300);
+    } else _questionCourse();
+  } else {
+    perdreVie();
+    c.bloque = true;
+    const el = document.getElementById("course_joueur");
+    if (el) { el.classList.add("cale"); setTimeout(() => el.classList.remove("cale"), 1100); }
+    document.getElementById("feedbackJeu").innerHTML = '<span class="ko">💨 Raté, ta voiture cale !</span>';
+    if (!partieTerminee) setTimeout(() => { c.bloque = false; }, 1100);
+  }
+}
+
 // --- MINI-JEU 4 : THE CHASE (demande explicite de l'utilisateur, 2026-11-18 : "héros
 // poursuivi par la police, il doit attraper des verbes qui arrivent vers lui tout en évitant
 // les faux verbes" -- précision : "sauts d'esquive et un mouvement 'attraper' quand le méchant
@@ -2612,6 +2926,8 @@ function _etatInitialPartie() {
   VEHICULES[0].x = 650; VEHICULES[0].y = 490; VEHICULES[0].versGauche = false;
   VEHICULES[1].x = 550; VEHICULES[1].y = 490; VEHICULES[1].versGauche = false;
   _placerPolice();
+  _tirerLieux();
+  bombe = scanner = course = null;
   construireEpreuves();
   reconstruireStations();
 }
@@ -2667,7 +2983,7 @@ function afficherEcranTitre() {
     `<p style="text-align:center;">Bonjour <b>${identite.nom_affiche}</b> (${identite.classe}) !</p>
      ${PARCOURS ? `<p class="parc-entete">${PARCOURS.titre || "Parcours"}</p><div id="parcMenu"><p style="text-align:center;">Chargement de ta progression…</p></div>`
      : `<p style="text-align:center;">Explore la ville et capture les formes des verbes
-     irréguliers du jour dans les 4 lieux de la carte.</p>
+     irréguliers du jour dans les 4 lieux de la carte (ils changent d'une partie à l'autre).</p>
      ${_modeDemo ? _AVERTISSEMENT_DEMO : ""}
      <button class="bouton" onclick="afficherChoixPersonnage()">▶ Commencer</button>`}
      <button class="bouton" onclick="afficherRevisions('titre')">📖 Révisions et prononciation</button>
@@ -3099,7 +3415,7 @@ function _sauverProgression() {
 }
 function _instantanePartie() {
   return {
-    stations: stations.map(s => s.queue.map(e => e.elements)), captures: [...versCaptures],
+    stations: stations.map(s => s.queue.map(e => e.elements)), lieux: stations.map(s => s.id), captures: [...versCaptures],
     vies, score, erreurs, difficulte, personnage, duree: tempsDebut ? Date.now() - tempsDebut : 0,
     joueur: { x: Math.round(joueur.x), y: Math.round(joueur.y) },
     vehicules: VEHICULES.map(v => ({ x: Math.round(v.x), y: Math.round(v.y), versGauche: v.versGauche })),
@@ -3122,6 +3438,7 @@ function _reprendrePartie(etat) {
   _etatInitialPartie();
   personnage = etat.personnage || personnage;
   difficulte = etat.difficulte || "normal";
+  _tirerLieux(etat.lieux);   // mêmes lieux qu'au moment de la sauvegarde (anciennes sauvegardes : 4 d'origine)
   stations.forEach((s, i) => { s.queue = (etat.stations[i] || []).map(_epreuveDepuisElements).filter(Boolean); });
   versCaptures = new Set(etat.captures || []);
   captures = versCaptures.size;
