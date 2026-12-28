@@ -1363,7 +1363,15 @@ function vehiculeProche() {
 document.addEventListener("keydown", e => {
   const k = e.key.toLowerCase();
   touches.add(k);
-  if (k.startsWith("arrow") || k === " ") e.preventDefault();
+  // 29/12 : l'espace n'était plus tapable dans les champs (The Vault : « a deal » devenait
+  // « adeal », refusé) -- on ne bloque le défilement de page qu'en dehors des champs de saisie.
+  const dansChamp = e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName);
+  if ((k.startsWith("arrow") || k === " ") && !dansChamp) e.preventDefault();
+  // Un bouton du haut (🔄, ⛶, 🚪) qui a gardé le focus après un clic était « recliqué » à chaque
+  // Entrée (entrer dans un lieu, attraper dans The Crowd) -> partie relancée, retour au départ.
+  if ((k === "enter" || k === " ") && e.target && e.target.closest && e.target.closest(".btn-ctrl")) {
+    e.preventDefault(); e.target.blur();
+  }
   // The Chase : Haut/Bas changent de voie (une voie par appui, pas en continu).
   if (miniJeuActif === "poursuite" && poursuite && !e.repeat) {
     if (k === "arrowup" || k === "z") poursuite.voieHero = Math.max(0, poursuite.voieHero - 1);
@@ -1387,6 +1395,8 @@ document.addEventListener("keydown", e => {
   }
 });
 document.addEventListener("keyup", e => touches.delete(e.key.toLowerCase()));
+// Les boutons du haut ne gardent pas le focus après un clic (voir ci-dessus).
+document.querySelectorAll(".btn-ctrl").forEach(btn => btn.addEventListener("click", () => btn.blur()));
 
 // Descend du véhicule : il reste garé là (dans son sens actuel) et le piéton est remis sur la
 // chaussée la plus proche -- la tolérance de gabarit des véhicules leur permet de frôler le
