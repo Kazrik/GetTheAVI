@@ -38,16 +38,93 @@ def formes(chaine):
     return [f.strip().lower() for f in re.split(r"/", re.sub(r"\(.*?\)", "", chaine)) if f.strip()]
 
 
-def synthetiser(voix, texte, chemin):
-    morceaux = [c.audio_int16_array for c in voix.synthesize(texte + ".")]
-    audio = np.concatenate(morceaux)
+VOIX_SECOURS = r"C:\Projets\Piper_TTS\voix\en_GB-alba-medium.onnx"
+_secours = []
+
+
+def _brut(voix, texte):
+    audio = np.concatenate([c.audio_int16_array for c in voix.synthesize(texte + ".")])
     # Coupe les silences de début / fin (garde 60 ms de marge).
-    seuil = 400
-    actifs = np.nonzero(np.abs(audio) > seuil)[0]
-    sr = voix.config.sample_rate
+    actifs = np.nonzero(np.abs(audio) > 400)[0]
     if len(actifs):
-        marge = int(sr * 0.06)
+        marge = int(voix.config.sample_rate * 0.06)
         audio = audio[max(0, actifs[0] - marge): actifs[-1] + marge]
+    return audio, voix.config.sample_rate
+
+
+_oreille = []
+
+
+def _ecouter(audio, sr):
+    """Transcription Whisper (CPU) d'une prise, normalisée en lettres minuscules ; None si
+    faster-whisper n'est pas installé."""
+    if not _oreille:
+        try:
+            from faster_whisper import WhisperModel
+            _oreille.append(WhisperModel("small", device="cpu", compute_type="int8"))
+        except Exception:
+            _oreille.append(None)
+    if _oreille[0] is None:
+        return None
+    x = audio.astype(np.float32) / 32768
+    x = np.interp(np.arange(0, len(x), sr / 16000), np.arange(len(x)), x).astype(np.float32)
+    sil = np.zeros(8000, np.float32)
+    segs, _ = _oreille[0].transcribe(np.concatenate([sil, x, sil]), language="en",
+                                     initial_prompt="An English word or phrase:")
+    return re.sub(r"[^a-z]", "", "".join(s.text for s in segs).lower())
+
+
+def _proximite(a, b):
+    """0..1 ; une transcription bien plus longue que la cible (« sad oil ») est rejetée."""
+    from difflib import SequenceMatcher
+    if len(a) > len(b) + 2:
+        return 0.0
+    return SequenceMatcher(None, a, b).ratio()
+
+
+def prise_suspecte(audio, sr, texte):
+    """True si Whisper entend autre chose que le texte (ou rien de proche)."""
+    entendu = _ecouter(audio, sr)
+    return entendu is not None and _proximite(entendu, re.sub(r"[^a-z]", "", texte.lower())) < 0.6
+
+
+def synthetiser(voix, texte, chemin, journal=None):
+    """Sur les mots courts (bread, said, red, fed...), Cori « déraille » souvent : charabia ou
+    autre mot (constaté 28/12/2026). Chaque prise est donc réécoutée par Whisper : on garde la
+    première prise Cori reconnue ; sinon Alba si elle est reconnue ; sinon la prise la plus
+    proche. Sans Whisper : contrôle de durée par rapport à Alba."""
+    if not _secours:
+        _secours.append(PiperVoice.load(VOIX_SECOURS))
+    cible = re.sub(r"[^a-z]", "", texte.lower())
+    ref, sr_ref = _brut(_secours[0], texte)
+    limite = 1.3 * len(ref) / sr_ref + 0.15
+    prises = []          # (score, priorité, audio, sr, voix)
+    choix = None
+    for essai in range(6):
+        audio, sr = _brut(voix, texte)
+        if len(audio) / sr > limite:
+            continue
+        entendu = _ecouter(audio, sr)
+        if entendu is None:
+            choix = (audio, sr, "cori")
+            break
+        # Whisper n'est pas infaillible sur un mot isolé (said -> « set ») : on accepte une
+        # prise proche ; le charabia (bread -> « so read so oy ») reste loin de la cible.
+        if _proximite(entendu, cible) >= 0.6:
+            choix = (audio, sr, "cori")
+            break
+        prises.append((_proximite(entendu, cible), 1, audio, sr, "cori"))
+    if choix is None:
+        entendu = _ecouter(ref, sr_ref)
+        if entendu is None or _proximite(entendu, cible) >= 0.6:
+            choix = (ref, sr_ref, "alba")
+        else:
+            prises.append((_proximite(entendu, cible), 0, ref, sr_ref, "alba"))
+            _, _, audio, sr, nom = max(prises, key=lambda p: (p[0], p[1]))
+            choix = (audio, sr, nom + "?")
+    audio, sr, nom = choix
+    if journal is not None and nom != "cori":
+        journal.append(f"{texte} ({nom})")
     enc = lameenc.Encoder()
     enc.set_bit_rate(48); enc.set_in_sample_rate(sr); enc.set_channels(1); enc.set_quality(2)
     with open(chemin, "wb") as f:
