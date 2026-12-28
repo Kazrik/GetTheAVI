@@ -29,7 +29,11 @@ ZONES = {
         "interdites": [(865, 558, 1095, 722)],  # hôpital (toit gris-bleu, héliport)
         "forcees": [(860, 736, 912, 768)],      # palmier sur la route du bas, sous l'hôpital
     },
-    "assets/tiles/fond_double.jpg": {"interdites": [], "forcees": []},
+    "assets/tiles/fond_double.jpg": {"interdites": [], "forcees": [
+        (136, 1496, 212, 1548),   # palmier dans le virage bas-gauche (rive sud)
+        (980, 840, 1052, 864),    # toit de l'hôtel rose qui déborde sur la route du haut (sud-est)
+        (840, 1528, 925, 1554),   # palmier sur la route du bas (rive sud), sous l'immeuble orange
+    ], "lissage": True},
 }
 # couleur d'asphalte (r, g, b -> booléen) : la carte double est plus bleue que l'ancienne
 COULEURS = {
@@ -69,6 +73,14 @@ def masque(image=IMAGE):
         m[y0 // CELL:-(-y1 // CELL), x0 // CELL:-(-x1 // CELL)] = False
     for x0, y0, x1, y1 in ZONES_FORCEES:
         m[y0 // CELL:-(-y1 // CELL), x0 // CELL:-(-x1 // CELL)] = True
+    # lissage le long des routes (28/12, carte double) : comble les encoches de moins de 5 cases
+    # dans le sens de la route (arbre, lampadaire sur le bord) où un piéton qui longe le trottoir
+    # restait accroché. Les pâtés de maisons, bien plus larges, ne sont pas touchés.
+    if ZONES[image].get("lissage"):
+        P2 = 5
+        mp = np.pad(m, P2, mode="edge")
+        mp = mp | ndimage.binary_closing(mp, structure=np.ones((1, 5))) | ndimage.binary_closing(mp, structure=np.ones((5, 1)))
+        m = mp[P2:-P2, P2:-P2]
     lab, n = ndimage.label(m)
     if n:
         plus_grande = 1 + int(np.argmax(ndimage.sum(m, lab, range(1, n + 1))))
