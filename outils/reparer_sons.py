@@ -5,7 +5,7 @@ Un son est suspect s'il dure bien plus longtemps que le même texte dit par la v
 
     C:/Projets/Piper_TTS/.venv/Scripts/python outils/reparer_sons.py [--simuler]
 """
-import io, json, os, sys, wave
+import io, json, os, re, sys, wave
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import generer_revision as gr
@@ -33,6 +33,12 @@ def main():
                 chemin = os.path.join(gv.DOSSIER, gv.cle_voc(en) + ".mp3")
                 if os.path.exists(chemin):
                     textes[chemin] = gv.a_dire(en.strip())
+    valides = set()
+    for ligne in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sons_valides.txt"), encoding="utf-8"):
+        if not ligne.startswith("#"):
+            valides.update(m for m in re.sub(r"\(.*?\)", " ", ligne).split())
+    textes = {c: t for c, t in textes.items()
+              if os.path.relpath(c, gr.DOSSIER_SONS).replace(os.sep, "/")[:-4] not in valides}
     refaits, alba_gardee = [], []
     for chemin, texte in sorted(textes.items()):
         ref, sr = gr._brut(alba, texte)
