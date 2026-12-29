@@ -62,6 +62,8 @@ def _style_dictionnaire(mot):
 def a_dire(texte):
     """Texte envoyé à la synthèse : « His/Her » -> « His or Her », « ... » -> pause."""
     # trait d'union -> espace : sinon espeak soude « world-altering » en /wɜːlˈdɒltərɪŋ/
+    # sigle en capitales (ICT, TV, BBC) -> lettres épelées « I C T » (sinon espeak lit « aɪkt »)
+    texte = re.sub(r"\b[A-Z]{2,5}\b", lambda m: " ".join(m.group()), texte)
     return re.sub(r"\s*/\s*", " or ", texte.replace("...", ",")).replace("-", " ")
 
 
