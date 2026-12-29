@@ -3100,9 +3100,20 @@ async function _chargerRevision() {
   } catch (e) {
     if (!_partiesVocRev().length) throw e;   // sans vocabulaire, rien à montrer
   }
-  const verbes = d.familles.flatMap(f => f.verbes.map(v => ({ ...v, famille: f.titre })));
+  let verbes = d.familles.flatMap(f => f.verbes.map(v => ({ ...v, famille: f.titre })));
+  // Élève venu par le lien du professeur (?l= / ?p=) : seulement la sélection de sa classe
+  // (demande 2026-12-29). Sans lien : tous les verbes. Un verbe de la sélection absent de
+  // revision_vi.json reste affiché (voix du navigateur).
+  if (!_modeDemo) {
+    const parBase = new Map(verbes.map(v => [v.base.toLowerCase(), v]));
+    verbes = VERBES.map(v => parBase.get(_cleBase(v)) || {
+      base: _sansIndication(v.base), preterit: _sansIndication(v.preterit), participe: _sansIndication(v.participe),
+      traduction: v.traduction || "", sons: { base: [], preterit: [], participe: [] }, famille: "Autres" });
+    verbes = [...new Map(verbes.map(v => [v.base.toLowerCase(), v])).values()];
+  }
   verbes.sort((a, b) => a.base.localeCompare(b.base));
-  _revision = { familles: d.familles.map(f => ({ titre: f.titre, verbes: verbes.filter(v => v.famille === f.titre) })), verbes };
+  const titres = [...new Set([...d.familles.map(f => f.titre), "Autres"])];
+  _revision = { familles: titres.map(t => ({ titre: t, verbes: verbes.filter(v => v.famille === t) })).filter(f => f.verbes.length), verbes };
   return _revision;
 }
 
@@ -3114,10 +3125,6 @@ function _selectionRevision() {
   }
   if (rev.vue === "familles") return R.familles[rev.famille].verbes;
   if (rev.vue === "tranches") return R.verbes.slice(rev.tranche * REV_TRANCHE, (rev.tranche + 1) * REV_TRANCHE);
-  if (rev.vue === "jour") {
-    const jour = new Set(VERBES.map(v => _cleBase(v)));
-    return R.verbes.filter(v => jour.has(v.base.toLowerCase()));
-  }
   return R.verbes;
 }
 
@@ -3142,7 +3149,9 @@ async function afficherRevisions(retour) {
        <button class="bouton" onclick="quitterRevisions()">⬅ Retour</button>`;
     return;
   }
-  if (rev.vue === "jour" && (_modeDemo || !VERBES.length)) rev.vue = "az";
+  if (rev.vue === "jour") rev.vue = "az";
+  if (rev.famille >= _revision.familles.length) rev.famille = 0;
+  if (rev.tranche * REV_TRANCHE >= _revision.verbes.length) rev.tranche = 0;
   if (!rev.vueChoisie && _partiesVocRev().length) rev.vue = "voc:0";
   if (!_revision.verbes.length && !_estVocRev()) rev.vue = "voc:0";
   rev.vueChoisie = true;
@@ -3179,8 +3188,7 @@ function _rendreRevisions() {
       <b>${cache ? "❓" : v[role]}</b><span class="rev-ipa">${cache ? "&nbsp;" : (_ipaRevision(v, role) ? "/" + _ipaRevision(v, role) + "/" : "")}</span>${role === "base" ? `<span class="rev-trad">${v.traduction}</span>` : ""}</div>`;
   };
   const voc = _estVocRev();
-  const ongletsVI = R.verbes.length ? `${onglet("az", "🔤 Verbes A → Z")}${onglet("familles", "📚 Familles")}${onglet("tranches", "🎯 Par 10")}
-      ${_modeDemo || !VERBES.length ? "" : onglet("jour", PARCOURS ? "📋 Verbes du parcours" : "📋 Verbes du jour")}` : "";
+  const ongletsVI = R.verbes.length ? `${onglet("az", "🔤 Verbes A → Z")}${onglet("familles", "📚 Familles")}${onglet("tranches", "🎯 Par 10")}` : "";
   const ongletsVoc = _partiesVocRev().map((p, i) => onglet("voc:" + i, "📘 " + p.titre)).join("");
   const lignes = voc
     ? sel.map((v, i) => `<div class="rev-ligne rev-ligne-voc" id="revLigne${i}">
