@@ -618,12 +618,20 @@ async function _supabaseRpc(fonction, args, options = {}) {
 // auquel cas on continue simplement sans identité mémorisée.
 let identite = null;
 try {
-  const _brutIdentite = localStorage.getItem("verbquest_identite");
+  // Teacher (31/12) : gardé seulement le temps de l'onglet (sessionStorage), jamais sur
+  // l'appareil -- sinon l'élève suivant sur le même poste jouerait sous le compte Teacher.
+  const _brutIdentite = sessionStorage.getItem("verbquest_teacher") || localStorage.getItem("verbquest_identite");
   if (_brutIdentite) identite = JSON.parse(_brutIdentite);
 } catch (e) { /* stockage indisponible, sans gravité */ }
 
+const CLASSE_TEACHER = "Teacher";
+function _estTeacher(j) { return !!(j && j.classe === CLASSE_TEACHER); }
 function _sauverIdentite() {
-  try { localStorage.setItem("verbquest_identite", JSON.stringify(identite)); } catch (e) {}
+  try {
+    if (_estTeacher(identite)) { sessionStorage.setItem("verbquest_teacher", JSON.stringify(identite)); return; }
+    sessionStorage.removeItem("verbquest_teacher");
+    localStorage.setItem("verbquest_identite", JSON.stringify(identite));
+  } catch (e) {}
 }
 
 function _spriteDispo(perso, pose) {
@@ -3310,7 +3318,8 @@ function afficherEcranTitre() {
   document.getElementById("overlay").style.display = "flex";
   document.getElementById("titreJeu").textContent = PARCOURS ? "🌃 Get The A" : "🌃 Get The A : VI";
   document.getElementById("zoneJeu").innerHTML =
-    `<p style="text-align:center;">Bonjour <b>${identite.nom_affiche}</b> (${identite.classe}) !</p>
+    `<p style="text-align:center;">${_estTeacher(identite) ? "🎓 Mode <b>Teacher</b> : tes scores comptent dans le classement de toutes les classes."
+       : `Bonjour <b>${identite.nom_affiche}</b> (${identite.classe}) !`}</p>
      ${PARCOURS ? `<p class="parc-entete">${PARCOURS.titre || "Parcours"}</p><div id="parcMenu"><p style="text-align:center;">Chargement de ta progression…</p></div>`
      : `<p style="text-align:center;">Explore la ville et capture les formes des verbes
      irréguliers du jour dans les 4 lieux de la carte (ils changent d'une partie à l'autre).</p>
@@ -3621,7 +3630,7 @@ async function afficherChoixClasse() {
   document.getElementById("feedbackJeu").textContent = "";
   try {
     const lignes = await _supabaseGet("joueurs?select=classe&actif=eq.true");
-    const classes = [...new Set(lignes.map(l => l.classe))].sort();
+    const classes = [...new Set(lignes.map(l => l.classe))].filter(c => c !== CLASSE_TEACHER).sort();
     if (!classes.length) {
       document.getElementById("zoneJeu").innerHTML =
         `<p style="text-align:center;">Aucune classe disponible pour l'instant -- demande à
@@ -3635,7 +3644,8 @@ async function afficherChoixClasse() {
                      onclick="afficherChoixEleve('${cl.replace(/'/g, "\\'")}')">${cl}</button>`
           ).join("")}
        </div>
-       <button class="bouton" style="margin-top:16px;" onclick="afficherRevisions('classe')">📖 Réviser les verbes (sans jouer)</button>`;
+       <button class="bouton" style="margin-top:16px;" onclick="afficherRevisions('classe')">📖 Réviser les verbes (sans jouer)</button>
+       <button class="bouton bouton-second" style="margin-top:8px;" onclick="afficherConnexionTeacher()">🎓 Teacher</button>`;
   } catch (e) {
     document.getElementById("zoneJeu").innerHTML =
       `<p style="text-align:center;">⚠️ Connexion impossible pour l'instant. Réessaie plus tard.</p>`;
@@ -3663,6 +3673,35 @@ async function afficherChoixEleve(classe) {
   }
 }
 
+// --- TEACHER (31/12) : un seul compte, code à 4 chiffres vérifié par Supabase (connexion_teacher,
+// outils/supabase_teacher.sql), affiché dans le classement de toutes les classes. ---
+function afficherConnexionTeacher() {
+  document.getElementById("titreJeu").textContent = "🎓 Teacher";
+  document.getElementById("zoneJeu").innerHTML =
+    `<p class="consigne">Code du professeur :</p>
+     <input type="password" id="codeTeacher" class="coffre-saisie" inputmode="numeric" maxlength="4"
+            autocomplete="off" style="position:static;opacity:1;display:block;margin:0 auto 12px;width:140px;
+            font-size:28px;text-align:center;letter-spacing:8px;">
+     <button class="bouton" onclick="validerTeacher()">🔓 Entrer</button>
+     <button class="bouton bouton-second" onclick="afficherChoixClasse()">⬅ Retour</button>`;
+  document.getElementById("feedbackJeu").textContent = "";
+  const champ = document.getElementById("codeTeacher");
+  champ.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); validerTeacher(); } });
+  setTimeout(() => champ.focus(), 50);
+}
+async function validerTeacher() {
+  const champ = document.getElementById("codeTeacher"), fb = document.getElementById("feedbackJeu");
+  if (!champ || !champ.value.trim()) return;
+  fb.textContent = "Vérification…";
+  try {
+    const compte = await _supabaseRpc("connexion_teacher", { p_code: champ.value.trim() });
+    if (!compte || !compte.id) { fb.innerHTML = '<span class="ko">❌ Code incorrect.</span>'; champ.value = ""; champ.focus(); return; }
+    choisirIdentite(compte);
+  } catch (e) {
+    fb.innerHTML = '<span class="ko">⚠️ Vérification impossible (connexion, ou compte Teacher pas encore créé dans Supabase).</span>';
+  }
+}
+
 function choisirIdentite(eleve) {
   identite = eleve;
   _sauverIdentite();
@@ -3687,15 +3726,16 @@ async function afficherClassement() {
   const _ligne = (valeur, avecClasse) => (e, i) =>
     `<div style="display:flex; justify-content:space-between; padding:4px 8px;
                  ${moi(e) ? 'background:#1b1b35; border-radius:6px; font-weight:bold;' : ''}">
-       <span>${["🥇", "🥈", "🥉"][i] || (i + 1) + "."} ${e.nom_affiche}${avecClasse ? ` (${e.classe})` : ""}</span><span>🏅 ${e[valeur]}</span>
+       <span>${["🥇", "🥈", "🥉"][i] || (i + 1) + "."} ${_estTeacher(e) ? "🎓 Teacher" : e.nom_affiche}${avecClasse && !_estTeacher(e) ? ` (${e.classe})` : ""}</span><span>🏅 ${e[valeur]}</span>
      </div>`;
   const _bloc = (titre, lignes) =>
     `<div style="flex:1 1 220px; min-width:0;"><p style="margin:6px 0;"><b>${titre}</b></p>${lignes || "<p style='color:#888'>Pas encore de score.</p>"}</div>`;
   try {
-    const classe = identite && identite.classe;
+    const classe = identite && !_estTeacher(identite) && identite.classe;   // Teacher : toutes classes
     const [liste, generalClasse, general] = await Promise.all([
       _modeDemo ? Promise.resolve([]) : _supabaseRpc("classement_liste", { p_liste: LISTE_ID, p_classe: classe || null }),
-      classe ? _supabaseGet(`joueurs?classe=eq.${encodeURIComponent(classe)}&actif=eq.true&score=gt.0&select=nom_affiche,classe,score&order=score.desc&limit=10`)
+      // Teacher figure dans le classement de chaque classe (31/12 : « pour les challenger »)
+      classe ? _supabaseGet(`joueurs?or=(classe.eq.${encodeURIComponent(classe)},classe.eq.${CLASSE_TEACHER})&actif=eq.true&score=gt.0&select=nom_affiche,classe,score&order=score.desc&limit=10`)
              : Promise.resolve([]),
       _supabaseGet(`joueurs?actif=eq.true&score=gt.0&select=nom_affiche,classe,score&order=score.desc&limit=10`),
     ]);
