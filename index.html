@@ -858,7 +858,18 @@ function reconstruireStations() {
 function _remplirStations(epreuves) {
   stations.forEach(s => { s.queue = []; });
   const groupes = epreuves;
-  groupes.forEach((g, i) => stations[i % stations.length].queue.push(g));
+  // The Heist Plan (31/12) : il reçoit d'abord sa part de phrases de grammaire (il ne sait
+  // remettre en ordre que des phrases) ; le reste est réparti entre les autres lieux.
+  const heist = stations.filter(s => s.id === "heist");
+  let reste = groupes;
+  if (heist.length && groupes.some(g => g.questions)) {
+    const part = Math.max(1, Math.round(groupes.length / stations.length));
+    const phrases = groupes.filter(g => g.questions).slice(0, part * heist.length);
+    phrases.forEach((g, i) => heist[i % heist.length].queue.push(g));
+    reste = groupes.filter(g => !phrases.includes(g));
+  }
+  const autres = heist.length && reste !== groupes ? stations.filter(s => s.id !== "heist") : stations;
+  reste.forEach((g, i) => autres[i % autres.length].queue.push(g));
   // Moins de verbes que de stations (ex: 3 verbes pour 4 lieux, cas réel de la démo) : le
   // round-robin ci-dessus laisse certaines stations sans AUCUN verbe, affichées "✓ fait"
   // d'office au lieu d'être jouables -- bug réel signalé. On complète en réutilisant des
@@ -1581,16 +1592,6 @@ function tenterEntrer() {
   const s = stationProche();
   if (!s || s.queue.length === 0) return;
   if (joueur.vehicule) descendreVehicule(); // on se gare devant et on entre
-  // The Heist Plan ne sait remettre en ordre que des phrases : en mode alternance, il prend
-  // une épreuve de grammaire (la sienne plus loin dans sa file, sinon échangée avec un autre lieu).
-  if (s.id === "heist" && !s.queue[0].questions) {
-    const k = s.queue.findIndex(e => e.questions);
-    if (k > 0) [s.queue[0], s.queue[k]] = [s.queue[k], s.queue[0]];
-    else {
-      const autre = stations.find(x => x !== s && x.id !== "heist" && x.queue.some(e => e.questions));
-      if (autre) { const j = autre.queue.findIndex(e => e.questions); [s.queue[0], autre.queue[j]] = [autre.queue[j], s.queue[0]]; }
-    }
-  }
   epreuveCourante = s.queue.shift();
   if (POLICE.enAlerte) _eloignerPolice();   // refuge : la poursuite s'arrête à la porte
   mapActive = false;
