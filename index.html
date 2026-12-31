@@ -2496,7 +2496,14 @@ function validerScanner() {
 // placés au début restent posés (en jaune) pour aider.
 let heist = null;
 function demarrerHeist() {
-  if (!(epreuveCourante.questions && epreuveCourante.questions.length)) { demarrerCoffre(); return; }
+  if (!(epreuveCourante.questions && epreuveCourante.questions.length)) {
+    // plus aucune phrase à remettre en ordre : un autre lieu, tiré au hasard
+    const autres = Object.keys(LIEUX).filter(t => !LIEUX[t].gram);
+    const t = autres[Math.floor(Math.random() * autres.length)];
+    miniJeuActif = t;   // le clavier et les boucles des lieux suivent miniJeuActif
+    LIEUX[t].demarrer();
+    return;
+  }
   heist = { qs: epreuveCourante.questions, i: 0 };
   _phraseHeist();
 }
