@@ -1344,13 +1344,23 @@ function direMot(cle, role, mot) {
   const texte = DIRE_PLUTOT[cle + "|" + role] || _sansIndication(mot);
   jouerSons(texte.split("/").map(_nomSon).filter(Boolean), () => _direSynthese(texte));
 }
+// Repli quand un son manque : voix ANGLAISE du navigateur uniquement. Sans voix anglaise
+// (fréquent sur téléphone réglé en français), on se tait plutôt que de laisser une voix
+// française lire l'anglais (accent français signalé le 31/12).
+function _voixAnglaise() {
+  const v = ("speechSynthesis" in window) ? speechSynthesis.getVoices() : [];
+  const en = v.filter(x => /^en[-_]/i.test(x.lang));
+  return en.find(x => /^en[-_]gb/i.test(x.lang) && /google|natural|online/i.test(x.name))
+      || en.find(x => /^en[-_]gb/i.test(x.lang))
+      || en.find(x => /google|natural|online/i.test(x.name)) || en[0] || null;
+}
+if ("speechSynthesis" in window) speechSynthesis.getVoices(); // lance le chargement des voix
 function _direSynthese(texte) {
   if (!("speechSynthesis" in window)) return;
+  const voix = _voixAnglaise();
+  if (!voix) { console.warn("Son manquant et aucune voix anglaise :", texte); return; }
   const u = new SpeechSynthesisUtterance(String(texte).replace(/\s*\/\s*/g, ", "));
-  u.lang = "en-GB"; u.rate = 0.85;
-  const voix = speechSynthesis.getVoices().find(v => v.lang === "en-GB") ||
-               speechSynthesis.getVoices().find(v => v.lang.startsWith("en"));
-  if (voix) u.voice = voix;
+  u.lang = voix.lang; u.voice = voix; u.rate = 0.85;
   speechSynthesis.cancel(); speechSynthesis.speak(u);
 }
 
