@@ -572,11 +572,32 @@ const VIES_DEPART = 5;
 // nettoyée de toute marque/violence, 2026-11-18) -- {} si le dossier assets_verbquest/ est
 // vide, auquel cas tout le rendu retombe sur les formes vectorielles déjà en place.
 const SPRITES = {"heros": {"assomme": "assets/heros_assomme.png", "attraper": "assets/heros_attraper.png", "course_left": "assets/heros_course_left.png", "course_right": "assets/heros_course_right.png", "essouffle": "assets/heros_essouffle.png", "marche_left": "assets/heros_marche_left.png", "marche_right": "assets/heros_marche_right.png", "recule_left": "assets/heros_recule_left.png", "recule_right": "assets/heros_recule_right.png", "repos": "assets/heros_repos.png"}, "heroine": {"assomme": "assets/heroine_assomme.png", "attraper": "assets/heroine_attraper.png", "course_left": "assets/heroine_course_left.png", "course_right": "assets/heroine_course_right.png", "essouffle": "assets/heroine_essouffle.png", "marche_left": "assets/heroine_marche_left.png", "marche_right": "assets/heroine_marche_right.png", "recule_left": "assets/heroine_recule_left.png", "recule_right": "assets/heroine_recule_right.png", "repos": "assets/heroine_repos.png"}, "policiers": {"policier1": "assets/policier1_marche.png", "policier2": "assets/policier2_marche.png"}, "mechants": {"gangster1": "assets/gangster1_marche.png", "gangster2": "assets/gangster2_marche.png", "mobster1": "assets/mobster1_marche.png", "mobster2": "assets/mobster2_marche.png", "thug1": "assets/thug1_marche.png", "thug2": "assets/thug2_marche.png", "rival1": "assets/rival1_marche.png", "rival2": "assets/rival2_marche.png", "gangs_chief1": "assets/gangs_chief1_marche.png", "gangs_chief2": "assets/gangs_chief2_marche.png"}, "objets": {"coeur": "assets/coeur.png", "full_life": "assets/full_life.png", "speed": "assets/speed.png", "jump": "assets/jump.png", "coin": "assets/coin.png", "money": "assets/money.png"}, "tuiles": {"fond_ville": "assets/tiles/fond_double.jpg", "porte_disponible": "assets/tiles/porte_disponible.png", "porte_verrouillee": "assets/tiles/porte_verrouillee.png"}, "vehicule_heros": {"voiture_cote": "assets/tiles/voiture_cote_heros.png", "voiture_haut": "assets/tiles/voiture_haut_heros.png", "moto_cote": "assets/tiles/moto_cote_heros.png", "moto_haut": "assets/tiles/moto_haut_heros.png"}, "vehicule_heroine": {"voiture_cote": "assets/tiles/voiture_cote_heroine.png", "voiture_haut": "assets/tiles/voiture_haut_heroine.png", "moto_cote": "assets/tiles/moto_cote_heroine.png", "moto_haut": "assets/tiles/moto_haut_heroine.png"}, "pnj": {"police_cote": "assets/tiles/police_cote.png", "police_haut": "assets/tiles/police_haut.png", "moto_vide": "assets/tiles/moto_vide.png"}};
+// Marche en 3 images (demande du 31/12) : pied gauche devant -> pieds collés -> pied droit
+// devant -> pieds collés. L'image « pieds collés » est facultative : si
+// assets/<perso>_marche_milieu.png n'existe pas, on garde l'alternance à 2 images.
+["heros", "heroine"].forEach(p => { SPRITES[p].marche_milieu = `assets/${p}_marche_milieu.png`; });
 const IMAGES = {};
+// Boîte englobante du personnage dans l'image (pixels opaques) : sert à recaler les images
+// de marche, dessinées à des tailles un peu différentes (le personnage « grandissait » d'une
+// image à l'autre : 116 px puis 104 px de haut).
+function _boiteSprite(img) {
+  try {
+    const c = document.createElement("canvas");
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+    for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+      if (d[(y * c.width + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    }
+    if (x1 >= 0) img._boite = { x0, y0, x1, y1, h: y1 - y0 + 1, cx: (x0 + x1 + 1) / 2 };
+  } catch (e) { /* page ouverte en fichier local : pas de recalage, sans gravité */ }
+}
 Object.keys(SPRITES).forEach(perso => {
   IMAGES[perso] = {};
   Object.keys(SPRITES[perso]).forEach(pose => {
     const img = new Image();
+    if (perso === "heros" || perso === "heroine") img.onload = () => _boiteSprite(img);
     img.src = SPRITES[perso][pose];
     IMAGES[perso][pose] = img;
   });
@@ -648,7 +669,14 @@ function dessinerPersonnage(c, x, y, perso, pose, faceGauche, hauteur, largeurFo
   c.save();
   c.translate(x, y);
   if (faceGauche) c.scale(-1, 1);
-  c.drawImage(img, -largeur / 2, -hauteur / 2, largeur, hauteur);
+  const ref = IMAGES[perso].repos && IMAGES[perso].repos._boite;
+  if (!largeurForcee && ref && img._boite && /^(marche|course|recule)/.test(pose)) {
+    // même taille de personnage et pieds sur la même ligne que l'image de repos
+    const r = IMAGES[perso].repos, b = img._boite;
+    const ech = (ref.h / r.naturalHeight) * hauteur / b.h;
+    const pieds = -hauteur / 2 + (ref.y1 + 1) / r.naturalHeight * hauteur;
+    c.drawImage(img, -b.cx * ech, pieds - (b.y1 + 1) * ech, img.naturalWidth * ech, img.naturalHeight * ech);
+  } else c.drawImage(img, -largeur / 2, -hauteur / 2, largeur, hauteur);
   c.restore();
   return true;
 }
@@ -667,6 +695,9 @@ let _tempsAnim = 0;
 function poseAnimee(perso, base, phase) {
   const sp = SPRITES[perso] || {};
   const gauche = sp[base + "_left"], droite = sp[base + "_right"];
+  if (gauche && droite && _spriteDispo(perso, base + "_milieu")) {
+    return [base + "_left", base + "_milieu", base + "_right", base + "_milieu"][Math.floor((_tempsAnim + phase) / 8) % 4];
+  }
   if (gauche && droite) {
     return (Math.floor((_tempsAnim + phase) / 14) % 2 === 0) ? base + "_right" : base + "_left";
   }
