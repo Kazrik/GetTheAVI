@@ -43,7 +43,12 @@ _secours = []
 
 
 def _brut(voix, texte):
-    audio = np.concatenate([c.audio_int16_array for c in voix.synthesize(texte + ".")])
+    # une seule ponctuation finale : « president.. » laissait espeak lire un « dot » au début
+    # de la transcription suivante (31/12) ; « ? » / « ! » gardés pour l'intonation
+    texte = texte.strip()
+    if not texte.endswith(("?", "!", ".")):
+        texte += "."
+    audio = np.concatenate([c.audio_int16_array for c in voix.synthesize(texte)])
     # Coupe les silences de début / fin (garde 60 ms de marge).
     actifs = np.nonzero(np.abs(audio) > 400)[0]
     if len(actifs):
@@ -93,6 +98,14 @@ def synthetiser(voix, texte, chemin, journal=None):
     autre mot (constaté 28/12/2026). Chaque prise est donc réécoutée par Whisper : on garde la
     première prise Cori reconnue ; sinon Alba si elle est reconnue ; sinon la prise la plus
     proche. Sans Whisper : contrôle de durée par rapport à Alba."""
+    if len(re.findall(r"[A-Za-z']+", texte)) > 2:
+        # phrase : Cori est fiable, une seule prise (la vérification coûterait des minutes)
+        audio, sr = _brut(voix, texte)
+        enc = lameenc.Encoder()
+        enc.set_bit_rate(48); enc.set_in_sample_rate(sr); enc.set_channels(1); enc.set_quality(2)
+        with open(chemin, "wb") as f:
+            f.write(enc.encode(audio.astype(np.int16).tobytes()) + enc.flush())
+        return
     if not _secours:
         _secours.append(PiperVoice.load(VOIX_SECOURS))
     cible = re.sub(r"[^a-z]", "", texte.lower())

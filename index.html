@@ -94,6 +94,25 @@
   .rev-forme.joue { border-color: #ffd166; transform: scale(1.05); }
   .rev-ipa { display: block; font-size: 12px; color: #00eaff; min-height: 14px; }
   .rev-ligne-voc { grid-template-columns: 40px 1fr 1.2fr; }
+  /* Grammaire (31/12) */
+  .rev-ligne-gram { grid-template-columns: 40px 1fr; }
+  .rev-gram { display: block; text-align: left; font-size: 16px; line-height: 1.5; padding: 6px 10px; }
+  .rev-gram .rev-trou { color: #ffd23f; }
+  .rev-gram.cachee .rev-trou { color: #888; }
+  .trou-actif { color: #ffd23f; font-weight: bold; text-decoration: underline; }
+  .gram-enonces { margin: 4px 0 8px; }
+  .gram-enonce { text-align: center; font-size: 16px; color: #fff; margin: 2px 0; }
+  .heist-carte { background: #1d2b1f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Cpath d='M0 20h20V0' fill='none' stroke='%23ffffff14'/%3E%3C/svg%3E");
+                 border: 2px dashed #7fd17f; border-radius: 10px; padding: 10px; }
+  .heist-plan { min-height: 52px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center;
+                border-bottom: 2px solid #7fd17f55; padding-bottom: 8px; margin-bottom: 8px; }
+  .heist-plan:empty::before { content: "le plan est vide : touche les mots ci-dessous"; color: #7fd17f99; font-style: italic; }
+  .heist-tuiles { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; min-height: 44px; }
+  .heist-tuile { font: bold 17px "Courier New", monospace; padding: 7px 11px; border-radius: 6px; cursor: pointer;
+                 background: #fff3d6; color: #1a1033; border: 2px solid #1a1033; box-shadow: 0 3px 0 #1a1033; }
+  .heist-tuile.posee { background: #7fd17f; }
+  .heist-tuile.fixe { background: #ffd23f; cursor: default; }
+  .heist-outils { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
   .rev-fr { color: #ddd; font-size: 14px; text-align: center; }
   .rev-trad { display: block; font-size: 11px; color: #999; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .rev-forme.revelee { animation: revele 0.35s; }
@@ -119,6 +138,7 @@
   body.tactile .rev-onglet, body.tactile .rev-outil, body.tactile .rev-puce { padding: 3px 9px; font-size: 12px; }
   body.tactile .rev-entete { display: none; }
   body.tactile .rev-ligne.rev-ligne-voc { grid-template-columns: 32px 1fr 1.2fr; }
+  body.tactile .rev-ligne.rev-ligne-gram { grid-template-columns: 32px 1fr; }
   body.tactile .rev-ligne { padding: 3px 4px; grid-template-columns: 32px 1fr 1fr 1fr; }
   body.tactile .rev-forme { padding: 2px; }
   body.tactile .rev-forme b { font-size: 14px; }
@@ -223,6 +243,8 @@
   .arrest-role { text-align: center; color: #aaa; margin: 0 0 6px; font-style: italic; }
   .btn-ecoute { display: block; margin: 4px auto 8px; width: auto; padding: 6px 18px; }
   .arrest-options { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .arrest-phrases { flex-direction: column; align-items: stretch; }
+  .arrest-phrases .arrest-option { text-transform: none; font-size: 16px; }
   .arrest-option { width: auto; min-width: 120px; font-family: "Charis SIL", "Doulos SIL", "Lucida Sans Unicode", "Segoe UI", sans-serif;
                    font-size: 22px; text-transform: none; }
   .arrest-option.juste { background: #2ecc71; color: #000; }
@@ -484,7 +506,12 @@ if (PARCOURS) {
       ? p.verbes.filter(v => v && v.base && v.preterit && v.participe)
       : (p.bases || []).map(b => dico[String(b).trim().toLowerCase()]).filter(Boolean);
     if (p.type === "voc") p.mots = (p.mots || []).filter(m => m && m.en && m.fr);
-    return (p.verbes && p.verbes.length) || (p.mots && p.mots.length);
+    // Grammaire (31/12) : { morceaux (texte entre les trous), reponses (une par trou), pieges
+    // (par trou), complete (phrase entière), indice, forme }, préparée par Evaluator.
+    if (p.type === "gram") p.questions = (p.questions || []).filter(q => q && q.complete &&
+      Array.isArray(q.reponses) && q.reponses.length && Array.isArray(q.morceaux) &&
+      q.morceaux.length === q.reponses.length + 1).map(q => ({ ...q, pieges: q.pieges || [] }));
+    return (p.verbes && p.verbes.length) || (p.mots && p.mots.length) || (p.questions && p.questions.length);
   });
   if (PARCOURS.parties.length) {
     _modeDemo = false;
@@ -677,14 +704,17 @@ const LIEUX = {
   bombe:     { nom: "The Bomb",       emoji: "💣", demarrer: () => demarrerBombe() },
   scanner:   { nom: "Police Scanner", emoji: "📻", demarrer: () => demarrerScanner() },
   course:    { nom: "Street Race",    emoji: "🏁", demarrer: () => demarrerCourse() },
+  heist:     { nom: "The Heist Plan", emoji: "🗺️", demarrer: () => demarrerHeist(), gram: true },
 };
 // Carte double : les 7 lieux sont tous présents, chaque rive en a 4 différents (le 8e est un
 // lieu de l'autre rive), à des portes différentes à chaque partie.
 function _tirerLieux(imposes) {
   let types = (imposes || []).filter(t => LIEUX[t]);
   if (types.length !== stations.length) {
-    const tous = melanger(Object.keys(LIEUX));
-    const sud = tous.slice(0, 4), nord = melanger([...tous.slice(4), melanger(sud)[0]]);
+    // The Heist Plan (remise en ordre de phrases) : seulement en grammaire -> 8 lieux, 8 portes
+    const tous = melanger(Object.keys(LIEUX).filter(t => !LIEUX[t].gram || _partieGramActive()));
+    const sud = tous.slice(0, 4), nord = melanger(tous.slice(4));
+    melanger(sud).forEach(t => { if (nord.length < 4) nord.push(t); });
     const pile = { sud: melanger(sud), nord };
     types = stations.map(s => pile[_riveDe(s.y)].pop());
   }
@@ -742,16 +772,54 @@ function _epreuvesVocab(partie) {
   }
   return groupes.map(g => _epreuveVocab(partie, g));
 }
+// Grammaire (31/12) : une épreuve = 2 phrases ; une réponse par trou. On montre la phrase avec
+// le trou en cours souligné (les autres trous en « … »), on cherche le mot manquant. Pièges =
+// pièges d'Evaluator pour ce trou + réponses du même trou dans les autres phrases de la partie.
+function _html(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function _phraseTrou(q, j, enHtml) {
+  return q.morceaux.map((m, i) => (enHtml ? _html(m) : m) + (i < q.reponses.length
+    ? (i === j ? (enHtml ? '<span class="trou-actif">____</span>' : "____") : (j < 0 ? "____" : "…")) : "")).join("");
+}
+function _epreuveGram(partie, qs) {
+  const ids = qs.map(q => "gram:" + _cleVoc(q.complete));
+  const reponses = [];
+  qs.forEach((q, k) => q.reponses.forEach((rep, j) => {
+    const autres = partie.questions.filter(x => x !== q).map(x => x.reponses[j]).filter(Boolean);
+    reponses.push({
+      role: ids[k] + "|" + j, type: "gram", label: _phraseTrou(q, j, false), html: _phraseTrou(q, j, true),
+      value: rep, son: q.complete,
+      decoys: [...new Set([...(q.pieges[j] || []), ...autres])].filter(d => String(d).toLowerCase() !== rep.toLowerCase()),
+    });
+  }));
+  return {
+    id: ids.join("+"), sujet: partie.titre, titre: partie.titre, elements: ids, questions: qs,
+    cible: "les mots manquants", faute: "ne complète pas la phrase",
+    enonce: `<div class="gram-enonces">${qs.map(q => `<div class="gram-enonce">${_phraseTrou(q, -1, true)}</div>`).join("")}</div>`,
+    question: r => `Complète : ${r.html}`,
+    invite: "COMPLETE",
+    reponses,
+  };
+}
+function _epreuvesGram(partie) {
+  const qs = melanger(partie.questions), groupes = [];
+  for (let i = 0; i < qs.length; i += 2) groupes.push(qs.slice(i, i + 2));
+  const dernier = groupes[groupes.length - 1];
+  if (groupes.length > 1 && dernier.length < 2) dernier.push(melanger(qs.filter(q => !dernier.includes(q)))[0]);
+  return groupes.map(g => _epreuveGram(partie, g));
+}
+function _partieGramActive() { return (_partiesActives() || []).some(p => p.type === "gram"); }
 // Éléments du parcours (id -> source), pour reconstruire une épreuve sauvegardée.
 const ELEMENTS = {};
 (PARCOURS ? PARCOURS.parties : [{ type: "vi", verbes: VERBES }]).forEach(p => {
   (p.verbes || []).forEach(v => { ELEMENTS["vi:" + _sansIndication(v.base).toLowerCase()] = { partie: p, verbe: v }; });
   (p.mots || []).forEach(m => { ELEMENTS["voc:" + _cleVoc(m.en)] = { partie: p, mot: m }; });
+  (p.questions || []).forEach(q => { ELEMENTS["gram:" + _cleVoc(q.complete)] = { partie: p, question: q }; });
 });
 function _epreuveDepuisElements(ids) {
   const src = ids.map(id => ELEMENTS[id]);
   if (!src.length || src.some(x => !x)) return null;
   if (src[0].verbe) return _epreuveVerbe(src[0].verbe);
+  if (src[0].question) return _epreuveGram(src[0].partie, src.map(x => x.question));
   return _epreuveVocab(src[0].partie, src.map(x => x.mot));
 }
 
@@ -767,7 +835,8 @@ function construireEpreuves() {
   const parties = _partiesActives();
   if (!parties) EPREUVES = VERBES.map(_epreuveVerbe);
   else {
-    EPREUVES = parties.flatMap(p => p.type === "vi" ? p.verbes.map(_epreuveVerbe) : _epreuvesVocab(p));
+    EPREUVES = parties.flatMap(p => p.type === "vi" ? p.verbes.map(_epreuveVerbe)
+      : p.type === "gram" ? _epreuvesGram(p) : _epreuvesVocab(p));
     if (parties.length > 1) EPREUVES = melanger(EPREUVES);   // mélangé : les lieux alternent les types
   }
   N_TOTAL = new Set(EPREUVES.flatMap(e => e.elements)).size;
@@ -1071,13 +1140,83 @@ function _questionsVocab(n) {
     return { ...q, options: melanger([q.ipa, ...pieges]) };
   });
 }
+// Grammaire (31/12, choix de l'utilisateur) : on alterne « phrase à corriger » (une seule des
+// 3 phrases est juste) et prononciation d'un mot à trouver (une seule des 3 transcriptions est
+// juste ; les fausses = erreurs typiques d'un francophone, voir _ipaFautives).
+const _ERREURS_VOYELLES = [["ʌ", "uː"], ["ʌ", "ʊ"], ["ʊ", "uː"], ["ɪ", "iː"], ["iː", "ɪ"], ["æ", "e"], ["e", "iː"],
+  ["əʊ", "ɒ"], ["ɒ", "əʊ"], ["eɪ", "e"], ["aɪ", "iː"], ["ɜː", "ɔː"], ["ɔː", "əʊ"], ["uː", "ʌ"], ["ə", "e"], ["ɑː", "æ"]];
+function _ipaFautives(mot, ipa) {
+  const m = String(mot).toLowerCase(), v = new Set();
+  // lettres muettes prononcées : mustn't -> /ˈmʌstənt/, should -> /ʃʊld/, know -> /knəʊ/...
+  if (/stn/.test(m)) v.add(ipa.replace(/s(ə?n)/, "st$1"));
+  if (/[ouw]uld|ould/.test(m)) v.add(ipa.replace(/ʊd/, "ʊld"));
+  if (/^kn/.test(m)) v.add("k" + ipa);
+  if (/^wr/.test(m)) v.add("w" + ipa);
+  if (/mb$/.test(m)) v.add(ipa + "b");
+  if (/^h/.test(m) && /^ˈ?h/.test(ipa)) v.add(ipa.replace("h", ""));
+  if (/ed$/.test(m) && /[td]$/.test(ipa) && !/ɪd$/.test(ipa)) v.add(ipa.replace(/[td]$/, "ɪd"));
+  v.add(ipa.replace("θ", "s")); v.add(ipa.replace("ð", "z")); v.add(ipa.replace("h", ""));
+  // jamais à l'intérieur d'une diphtongue (aɪ -> « aiː » n'existe pas) : on les met de côté
+  const DIPH = ["aɪ", "eɪ", "ɔɪ", "aʊ", "əʊ", "ɪə", "eə", "ʊə"];
+  const prot = DIPH.reduce((t, d, i) => t.split(d).join(String.fromCharCode(0xE000 + i)), ipa);
+  const rendre = t => DIPH.reduce((x, d, i) => x.split(String.fromCharCode(0xE000 + i)).join(d), t);
+  melanger(_ERREURS_VOYELLES).forEach(([a, b]) => {
+    const k = DIPH.indexOf(a), src = k >= 0 ? String.fromCharCode(0xE000 + k) : a;
+    if (prot.includes(src)) v.add(rendre(prot.replace(src, b)));
+  });
+  v.delete(ipa);
+  return [...v].filter(x => x && x.replace(/[ˈˌ]/g, "") !== ipa.replace(/[ˈˌ]/g, ""));
+}
+function _questionsGram(n) {
+  const qs = (_partiesActives() || []).filter(p => p.type === "gram").flatMap(p => p.questions);
+  if (!qs.length) return [];
+  const phrases = melanger(qs).map(q => {
+    const remplir = (j, mot) => q.morceaux.map((m, i) => m + (i < q.reponses.length ? (i === j ? mot : q.reponses[i]) : "")).join("").replace(/\s+/g, " ").trim();
+    const fausses = new Set();
+    // Seulement de vraies fautes de FORME (ate / eating / tidied pour eat / tidy) : un autre
+    // modal (have to, should) ou la négation (mustn't) donnerait une phrase correcte.
+    const negation = (a, b) => [a + "n't", a + " not"].includes(b) || [b + "n't", b + " not"].includes(a);
+    const forme = (x, rep) => { x = x.toLowerCase(); rep = rep.toLowerCase();
+      return x !== rep && x.slice(0, 3) === rep.slice(0, 3) && !negation(x, rep); };
+    melanger(q.reponses.map((_, j) => j)).forEach(j => {
+      melanger((q.pieges[j] || []).filter(x => forme(x, q.reponses[j]))).forEach(x => {
+        if (fausses.size < 2 && x.toLowerCase() !== q.reponses[j].toLowerCase()) {
+          const f = remplir(j, x);
+          if (f.toLowerCase() !== q.complete.toLowerCase()) fausses.add(f);
+        }
+      });
+    });
+    if (fausses.size < 2) return null;
+    return { format: "phrase", mot: "", sous: "", consigne: "Le policier te montre son rapport. Quelle phrase est correcte ?",
+             ipa: q.complete, options: melanger([q.complete, ...fausses]),
+             jouer: () => jouerSons(["voc/" + _cleVoc(q.complete)], () => _direSynthese(q.complete)) };
+  }).filter(Boolean);
+  const vus = new Set();
+  const prononce = melanger(qs.flatMap(q => q.reponses.flatMap(r => r.split(/\s+/)).map(w => ({ w, q }))))
+    .filter(({ w }) => { const k = _cleVoc(w); if (vus.has(k) || !VOC_API[k]) return false; vus.add(k); return true; })
+    .map(({ w, q }) => {
+      const ipa = VOC_API[_cleVoc(w)];
+      const fausses = melanger(_ipaFautives(w, ipa)).slice(0, 2);
+      const toutes = [...new Set(Object.values(VOC_API))].filter(x => x !== ipa && !fausses.includes(x))
+        .sort((a, b) => _distance(a, ipa) - _distance(b, ipa));
+      while (fausses.length < 2 && toutes.length) fausses.push(toutes.shift());
+      return { mot: w, sous: `dans « ${q.complete} »`, ipa, options: melanger([ipa, ...fausses]),
+               jouer: () => jouerSons(["voc/" + _cleVoc(q.complete)], () => _direSynthese(q.complete)) };
+    });
+  const sortie = [];
+  for (let i = 0; sortie.length < n && (phrases.length || prononce.length); i++) {
+    const source = (i % 2 === 0 && phrases.length) || !prononce.length ? phrases : prononce;
+    sortie.push(source.shift());
+  }
+  return sortie;
+}
 function _questionsPrononciation(n) {
   const actifs = _partiesActives();
   const verbesActifs = actifs ? actifs.flatMap(p => p.verbes || []) : VERBES;
   // Parcours sans verbes : prononciation du vocabulaire ; mélangé : un peu des deux.
-  const voc = actifs ? _questionsVocab(n) : [];
+  const voc = actifs ? [..._questionsVocab(n), ..._questionsGram(n)] : [];
   let verbes = verbesActifs.filter(v => PHONETIQUE[_cleBase(v)]);
-  if (!verbes.length && voc.length) return voc;
+  if (!verbes.length && voc.length) return voc.slice(0, n);
   // Jamais de verbes hors de la liste de la classe (27/12) : on élargit au parcours entier,
   // la table complète ne sert qu'en mode démo.
   if (!verbes.length) verbes = VERBES.filter(v => PHONETIQUE[_cleBase(v)]);
@@ -1165,7 +1304,8 @@ function demarrerArrestation() {
   }
   arrestation = { questions, i: 0, justes: 0, repondu: false };
   document.getElementById("overlay").style.display = "flex";
-  document.getElementById("titreJeu").textContent = "🚔 Arrêté ! Prononce bien pour être libéré";
+  document.getElementById("titreJeu").textContent = questions.some(q => q.format === "phrase")
+    ? "🚔 Arrêté ! Réponds bien pour être libéré" : "🚔 Arrêté ! Prononce bien pour être libéré";
   _questionArrestation();
 }
 
@@ -1175,12 +1315,12 @@ function _questionArrestation() {
   const ecoute = `<button class="bouton btn-ecoute" onclick="arrestation.questions[arrestation.i].jouer()">🔊 Écouter</button>`;
   document.getElementById("zoneJeu").innerHTML =
     `<p class="consigne">Question ${a.i + 1}/${a.questions.length} — il faut ${ARRESTATION_REQUIS} bonnes réponses.</p>
-     <p class="arrest-mot">${q.mot}</p>
+     ${q.format === "phrase" ? `<p class="consigne">${q.consigne}</p>` : `<p class="arrest-mot">${q.mot}</p>
      <p class="arrest-role">${q.sous}</p>
      ${ecoute}
-     <p class="consigne">Quelle est la bonne prononciation ?</p>
-     <div class="arrest-options">${q.options.map(o =>
-       `<button class="bouton arrest-option" data-ipa="${o}" onclick="repondreArrestation(this)">/${o}/</button>`).join("")}</div>`;
+     <p class="consigne">Quelle est la bonne prononciation ?</p>`}
+     <div class="arrest-options${q.format === "phrase" ? " arrest-phrases" : ""}">${q.options.map(o =>
+       `<button class="bouton arrest-option" data-ipa="${String(o).replace(/"/g, "&quot;")}" onclick="repondreArrestation(this)">${q.format === "phrase" ? _html(o) : `/${o}/`}</button>`).join("")}</div>`;
   document.getElementById("feedbackJeu").textContent = "";
 }
 
@@ -1198,6 +1338,7 @@ function repondreArrestation(btn) {
   });
   document.getElementById("feedbackJeu").innerHTML = juste
     ? '<span class="ok">✅ Bien prononcé !</span>'
+    : q.format === "phrase" ? `<span class="ko">❌ La bonne phrase : « ${_html(q.ipa)} ».</span>`
     : `<span class="ko">❌ On dit /${q.ipa}/.</span>`;
   q.jouer();
   setTimeout(() => {
@@ -1805,7 +1946,7 @@ function demarrerFoule() {
     `🌀 The Crowd — interpelle ${epreuveCourante.cible}`;
   document.getElementById("panneau").classList.add("panneau-large");
   document.getElementById("zoneJeu").innerHTML =
-    `<canvas id="foule-canvas" width="${FOULE_L}" height="${FOULE_H}" style="max-width:100%;"></canvas>
+    `${epreuveCourante.enonce || ""}<canvas id="foule-canvas" width="${FOULE_L}" height="${FOULE_H}" style="max-width:100%;"></canvas>
      <p class="aide">Flèches/ZQSD pour te déplacer, Entrée à côté d'un passant pour l'interpeller.
        Bonne forme : +${POINTS_FOULE_OK} · mauvaise : −${POINTS_FOULE_KO}.</p>`;
   document.getElementById("feedbackJeu").textContent = "";
@@ -2193,10 +2334,12 @@ function _premiereVariante(texte) {
 // Indice affiché pour une réponse : « Prétérit de TO GO » ou « la bande annonce ».
 const _ARTICLES_FORMES = { base: "la base verbale", preterit: "le prétérit", participe: "le participe passé" };
 function _indiceReponse(r) {
+  if (r.type === "gram") return `le mot manquant de « ${r.label} »`;
   return r.type === "voc" ? `« ${r.label} »` : `${_ARTICLES_FORMES[r.type] || r.label} de ${epreuveCourante.titre}`;
 }
 // Fait entendre une réponse (banque de sons, repli synthèse vocale).
 function _jouerReponse(r) {
+  if (r.type === "gram") { jouerSons(["voc/" + _cleVoc(r.son)], () => _direSynthese(r.son)); return; }
   if (r.type === "voc") _jouerVoc(r.value);
   else direMot(epreuveCourante.sujet.toLowerCase(), r.type, r.value);
 }
@@ -2216,7 +2359,8 @@ function _prochainRoleBombe() {
                          lettres: new Set(), rates: 0, max: BOMBE_ESSAIS[difficulte] || 6, bloque: false });
   document.getElementById("titreJeu").textContent = `💣 The Bomb — ${epreuveCourante.titre}`;
   document.getElementById("zoneJeu").innerHTML =
-    `<p class="consigne">Désamorce la bombe : trouve ${r.type === "voc" ? "la traduction de " : ""}<b>${_indiceReponse(r)}</b></p>
+    `<p class="consigne">${r.type === "gram" ? `Désamorce la bombe : trouve le mot manquant<br><b>${r.html}</b>`
+       : `Désamorce la bombe : trouve ${r.type === "voc" ? "la traduction de " : ""}<b>${_indiceReponse(r)}</b>`}</p>
      <div class="bombe-scene" id="bombeScene">
        <div class="bombe-c4">
          <div class="bombe-led" id="bombeLed"></div>
@@ -2280,7 +2424,8 @@ function _prochainRoleScanner() {
   const canal = `${10 + Math.floor(Math.random() * 89)}`, freq = (150 + Math.random() * 20).toFixed(3);
   document.getElementById("titreJeu").textContent = `📻 Police Scanner — ${epreuveCourante.titre}`;
   document.getElementById("zoneJeu").innerHTML =
-    `<p class="consigne">Écoute le message intercepté et tape le mot entendu.</p>
+    `<p class="consigne">${r.type === "gram" ? `Écoute le message intercepté et tape le mot manquant :<br><b>${r.html}</b>`
+       : "Écoute le message intercepté et tape le mot entendu."}</p>
      <div class="scanner">
        <div class="scanner-ecran">
          <div class="scanner-info">CH ${canal} · ${freq} MHz · <span class="scanner-rec">● REC</span></div>
@@ -2308,7 +2453,10 @@ function ecouterScanner() {
 }
 function indiceScanner() {
   const el = document.getElementById("scannerIndice");
-  if (el && scanner && scanner.r) el.innerHTML = `Indice : ${_indiceReponse(scanner.r)}`;
+  const r = scanner && scanner.r;
+  if (el && r) el.innerHTML = r.type === "gram"
+    ? `Indice : ça commence par « ${_html(r.value.charAt(0))} » (${r.value.replace(/[^A-Za-z]/g, "").length} lettres)`
+    : `Indice : ${_indiceReponse(r)}`;
 }
 function validerScanner() {
   const champ = document.getElementById("saisieScanner");
@@ -2324,6 +2472,84 @@ function validerScanner() {
     document.getElementById("feedbackJeu").innerHTML = '<span class="ko">❌ Message mal reçu, réécoute.</span>';
     indiceScanner();
     if (!partieTerminee) setTimeout(ecouterScanner, 500);
+  }
+}
+
+// ===== THE HEIST PLAN (grammaire, 31/12) : remettre les mots du plan du casse dans l'ordre =====
+// Une phrase de l'épreuve après l'autre ; mauvais ordre = une vie, et les mots déjà bien
+// placés au début restent posés (en jaune) pour aider.
+let heist = null;
+function demarrerHeist() {
+  if (!(epreuveCourante.questions && epreuveCourante.questions.length)) { demarrerCoffre(); return; }
+  heist = { qs: epreuveCourante.questions, i: 0 };
+  _phraseHeist();
+}
+function _phraseHeist() {
+  const h = heist;
+  if (!h) return;
+  if (h.i >= h.qs.length) { heist = null; finMiniJeu(); return; }
+  const q = h.qs[h.i];
+  h.mots = q.complete.split(/\s+/).filter(Boolean);
+  let ordre = h.mots.map((_, k) => k);
+  for (let essai = 0; essai < 20 && h.mots.length > 1 && ordre.every((x, k) => h.mots[x] === h.mots[k]); essai++) ordre = melanger(ordre);
+  Object.assign(h, { tuiles: ordre, pose: [], fixes: 0, bloque: false });
+  document.getElementById("titreJeu").textContent = `🗺️ The Heist Plan — ${epreuveCourante.titre}`;
+  document.getElementById("panneau").classList.add("panneau-large");
+  document.getElementById("zoneJeu").innerHTML =
+    `<p class="consigne">Plan ${h.i + 1}/${h.qs.length} : remets les mots dans l'ordre (touche-les un par un).</p>
+     ${difficulte === "facile" && q.indice ? `<p class="aide">Indice : ${_html(q.indice)}</p>` : ""}
+     <div class="heist-carte"><div class="heist-plan" id="heistPlan"></div><div class="heist-tuiles" id="heistTuiles"></div></div>
+     <div class="heist-outils"><button class="bouton bouton-second" onclick="annulerHeist()">↩ Retirer</button>
+       <button class="bouton" onclick="validerHeist()">✅ Lancer le casse</button></div>`;
+  document.getElementById("feedbackJeu").textContent = "";
+  _rendreHeist();
+}
+function _rendreHeist() {
+  const h = heist;
+  document.getElementById("heistPlan").innerHTML = h.pose.map((k, i) =>
+    `<button class="heist-tuile ${i < h.fixes ? "fixe" : "posee"}" onclick="retirerHeist(${i})">${_html(h.mots[k])}</button>`).join("");
+  document.getElementById("heistTuiles").innerHTML = h.tuiles.filter(k => !h.pose.includes(k)).map(k =>
+    `<button class="heist-tuile" onclick="poserHeist(${k})">${_html(h.mots[k])}</button>`).join("");
+}
+function poserHeist(k) {
+  const h = heist;
+  if (!h || h.bloque || h.pose.includes(k)) return;
+  h.pose.push(k);
+  _rendreHeist();
+  if (h.pose.length === h.mots.length) setTimeout(validerHeist, 250);
+}
+function retirerHeist(i) {
+  const h = heist;
+  if (!h || h.bloque || i < h.fixes) return;
+  h.pose.splice(i, 1);
+  _rendreHeist();
+}
+function annulerHeist() { if (heist && heist.pose.length > heist.fixes) retirerHeist(heist.pose.length - 1); }
+function validerHeist() {
+  const h = heist;
+  if (!h || h.bloque) return;
+  if (h.pose.length < h.mots.length) {
+    document.getElementById("feedbackJeu").innerHTML = '<span class="ko">Il manque des mots dans le plan.</span>';
+    return;
+  }
+  // deux mots identiques (« the ... the ») sont interchangeables : on compare les textes
+  const essai = h.pose.map(k => h.mots[k]);
+  if (essai.join(" ") === h.mots.join(" ")) {
+    h.bloque = true;
+    document.getElementById("feedbackJeu").innerHTML = '<span class="ok">✅ Plan parfait, le casse réussit !</span>';
+    jouerSons(["voc/" + _cleVoc(h.qs[h.i].complete)], () => {});
+    h.i++;
+    setTimeout(_phraseHeist, 1400);
+  } else {
+    perdreVie();
+    if (partieTerminee) return;
+    let bons = 0;
+    while (bons < essai.length && essai[bons] === h.mots[bons]) bons++;
+    h.pose = h.pose.slice(0, bons);
+    h.fixes = bons;
+    document.getElementById("feedbackJeu").innerHTML =
+      `<span class="ko">❌ Le plan ne tient pas${bons ? ` : les ${bons} premier${bons > 1 ? "s" : ""} mot${bons > 1 ? "s sont bons" : " est bon"}` : ""}.</span>`;
+    _rendreHeist();
   }
 }
 
@@ -2379,7 +2605,7 @@ function _questionCourse() {
   const valeurs = new Set(course.roles.map(x => x.value.toLowerCase()));
   const pieges = melanger([...new Set(r.decoys)].filter(d => !valeurs.has(String(d).toLowerCase()))).slice(0, 3);
   document.getElementById("courseQuestion").innerHTML =
-    r.type === "voc" ? epreuveCourante.question(r) : `Quel est <b>${_indiceReponse(r)}</b> ?`;
+    ROLES_ORDRE.includes(r.type) ? `Quel est <b>${_indiceReponse(r)}</b> ?` : epreuveCourante.question(r);
   document.getElementById("courseOptions").innerHTML = melanger([r.value, ...pieges]).map(o =>
     `<button class="bouton course-option" data-v="${String(o).replace(/"/g, "&quot;")}" onclick="repondreCourse(this.dataset.v)">${o}</button>`).join("");
 }
@@ -2439,7 +2665,7 @@ function demarrerPoursuite() {
     `🚨 The Chase — attrape ${epreuveCourante.cible}`;
   document.getElementById("panneau").classList.add("panneau-large");
   document.getElementById("zoneJeu").innerHTML =
-    `<canvas id="poursuite-canvas" width="${POURSUITE_LARGEUR}" height="${POURSUITE_HAUTEUR}" style="max-width:100%;"></canvas>
+    `${epreuveCourante.enonce || ""}<canvas id="poursuite-canvas" width="${POURSUITE_LARGEUR}" height="${POURSUITE_HAUTEUR}" style="max-width:100%;"></canvas>
      <p class="aide">Haut/Bas (Z/S) : changer de voie · Espace : sauter — mets-toi sur la voie de la bonne forme pour l'attraper, évite les pièges (change de voie ou saute) !</p>`;
   document.getElementById("feedbackJeu").textContent = "";
   _lancerRondePoursuite();
@@ -3088,7 +3314,14 @@ const REV_TRANCHE = 10;
 // Vocabulaire d'un parcours : un onglet par partie (« voc:<n> »), français -> anglais avec le son.
 function _partiesVocRev() { return PARCOURS ? PARCOURS.parties.filter(p => p.type === "voc") : []; }
 function _estVocRev() { return rev.vue.startsWith("voc:"); }
-function _rolesRev() { return _estVocRev() ? ["en"] : ROLES_ORDRE; }
+// Grammaire (31/12) : un onglet par partie, les phrases complètes à écouter (mots à trouver en jaune)
+function _partiesGramRev() { return PARCOURS ? PARCOURS.parties.filter(p => p.type === "gram") : []; }
+function _estGramRev() { return rev.vue.startsWith("gram:"); }
+function _rolesRev() { return _estGramRev() ? ["phrase"] : _estVocRev() ? ["en"] : ROLES_ORDRE; }
+function _htmlPhraseRev(q, cache) {
+  return q.morceaux.map((m, i) => _html(m) + (i < q.reponses.length
+    ? `<b class="rev-trou">${cache ? "____" : _html(q.reponses[i])}</b>` : "")).join("");
+}
 
 async function _chargerRevision() {
   if (_revision) return _revision;
@@ -3098,7 +3331,7 @@ async function _chargerRevision() {
     if (!r.ok) throw new Error("revision_vi.json " + r.status);
     d = await r.json();
   } catch (e) {
-    if (!_partiesVocRev().length) throw e;   // sans vocabulaire, rien à montrer
+    if (!_partiesVocRev().length && !_partiesGramRev().length) throw e;   // rien à montrer
   }
   let verbes = d.familles.flatMap(f => f.verbes.map(v => ({ ...v, famille: f.titre })));
   // Élève venu par le lien du professeur (?l= / ?p=) : seulement la sélection de sa classe
@@ -3119,6 +3352,10 @@ async function _chargerRevision() {
 
 function _selectionRevision() {
   const R = _revision;
+  if (_estGramRev()) {
+    const p = _partiesGramRev()[+rev.vue.slice(5)];
+    return p ? p.questions.map(q => ({ q, phrase: q.complete, sons: { phrase: ["voc/" + _cleVoc(q.complete)] } })) : [];
+  }
   if (_estVocRev()) {
     const p = _partiesVocRev()[+rev.vue.slice(4)];
     return p ? p.mots.map(m => ({ fr: m.fr, en: m.en, sons: { en: ["voc/" + _cleVoc(m.en)] } })) : [];
@@ -3152,8 +3389,9 @@ async function afficherRevisions(retour) {
   if (rev.vue === "jour") rev.vue = "az";
   if (rev.famille >= _revision.familles.length) rev.famille = 0;
   if (rev.tranche * REV_TRANCHE >= _revision.verbes.length) rev.tranche = 0;
-  if (!rev.vueChoisie && _partiesVocRev().length) rev.vue = "voc:0";
-  if (!_revision.verbes.length && !_estVocRev()) rev.vue = "voc:0";
+  const premier = _partiesVocRev().length ? "voc:0" : _partiesGramRev().length ? "gram:0" : "az";
+  if (!rev.vueChoisie && premier !== "az") rev.vue = premier;
+  if (!_revision.verbes.length && !_estVocRev() && !_estGramRev()) rev.vue = premier;
   rev.vueChoisie = true;
   _rendreRevisions();
 }
@@ -3189,8 +3427,15 @@ function _rendreRevisions() {
   };
   const voc = _estVocRev();
   const ongletsVI = R.verbes.length ? `${onglet("az", "🔤 Verbes A → Z")}${onglet("familles", "📚 Familles")}${onglet("tranches", "🎯 Par 10")}` : "";
-  const ongletsVoc = _partiesVocRev().map((p, i) => onglet("voc:" + i, "📘 " + p.titre)).join("");
-  const lignes = voc
+  const ongletsVoc = _partiesVocRev().map((p, i) => onglet("voc:" + i, "📘 " + p.titre)).join("")
+    + _partiesGramRev().map((p, i) => onglet("gram:" + i, "✏️ " + p.titre)).join("");
+  const gram = _estGramRev();
+  const lignes = gram
+    ? sel.map((v, i) => `<div class="rev-ligne rev-ligne-gram" id="revLigne${i}">
+        <button class="rev-play" onclick="_lireVerbe(${i})" aria-label="Écouter">🔊</button>
+        <div class="rev-forme rev-gram${rev.cache ? " cachee" : ""}" data-i="${i}" data-role="phrase" onclick="_toucherForme(this)">${_htmlPhraseRev(v.q, rev.cache)}</div>
+      </div>`).join("")
+    : voc
     ? sel.map((v, i) => `<div class="rev-ligne rev-ligne-voc" id="revLigne${i}">
         <button class="rev-play" onclick="_lireVerbe(${i})" aria-label="Écouter">🔊</button>
         <div class="rev-fr">${v.fr}</div>${cellule(v, i, "en")}
@@ -3206,19 +3451,25 @@ function _rendreRevisions() {
     <div class="rev-outils">
       <button class="rev-outil" onclick="_lireListe()">▶ Tout écouter</button>
       <button class="rev-outil${rev.cache ? " actif" : ""}" onclick="rev.cache = !rev.cache; _rendreRevisions()">${rev.cache ? "👀 Montrer tout" : "🙈 Me tester"}</button>
-      <button class="rev-outil defi" onclick="_demarrerDefi()">🎧 Défi écoute${record ? ` · record ${record}/10` : ""}</button>
+      ${gram ? "" : `<button class="rev-outil defi" onclick="_demarrerDefi()">🎧 Défi écoute${record ? ` · record ${record}/10` : ""}</button>`}
     </div></div>
     ${sous}
-    ${voc ? `<div class="rev-ligne rev-ligne-voc rev-entete"><span></span><span>Français</span><span>Anglais</span></div>`
+    ${gram ? `<div class="rev-ligne rev-ligne-gram rev-entete"><span></span><span>Phrase (les mots à trouver en jaune)</span></div>`
+     : voc ? `<div class="rev-ligne rev-ligne-voc rev-entete"><span></span><span>Français</span><span>Anglais</span></div>`
           : `<div class="rev-ligne rev-entete"><span></span><span>Base verbale</span><span>Prétérit</span><span>Participe passé</span></div>`}
     <div class="rev-liste" id="revListe">${lignes}</div>
-    <p class="aide">${rev.cache ? (voc ? "Dis le mot anglais à voix haute, puis touche ❓ pour vérifier." : "Dis la forme à voix haute, puis touche ❓ pour vérifier.")
-      : (voc ? "Touche un mot anglais pour l'écouter." : "Touche une forme pour l'écouter, 🔊 pour les trois.")} ${sel.length} ${voc ? "mot" : "verbe"}${sel.length > 1 ? "s" : ""}.</p>
+    <p class="aide">${gram ? (rev.cache ? "Retrouve les mots manquants à voix haute, puis touche la phrase pour vérifier." : "Touche une phrase pour l'écouter.") + ` ${sel.length} phrase${sel.length > 1 ? "s" : ""}.` : ""}${gram ? "" : rev.cache ? (voc ? "Dis le mot anglais à voix haute, puis touche ❓ pour vérifier." : "Dis la forme à voix haute, puis touche ❓ pour vérifier.")
+      : (voc ? "Touche un mot anglais pour l'écouter." : "Touche une forme pour l'écouter, 🔊 pour les trois.")}${gram ? "" : ` ${sel.length} ${voc ? "mot" : "verbe"}${sel.length > 1 ? "s" : ""}.`}</p>
     <button class="bouton" onclick="quitterRevisions()">⬅ Retour</button>`;
 }
 
 function _toucherForme(el) {
   const v = _selectionRevision()[+el.dataset.i], role = el.dataset.role;
+  if (role === "phrase") {
+    if (el.classList.contains("cachee")) { el.classList.remove("cachee"); el.innerHTML = _htmlPhraseRev(v.q, false); }
+    _jouerForme(v, role, el);
+    return;
+  }
   if (el.classList.contains("cachee")) {
     el.classList.remove("cachee");
     const ipa = _ipaRevision(v, role);
