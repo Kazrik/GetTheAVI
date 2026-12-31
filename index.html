@@ -578,6 +578,9 @@ const SPRITES = {"heros": {"assomme": "assets/heros_assomme.png", "attraper": "a
 ["heros", "heroine"].forEach(p => { SPRITES[p].marche_milieu = `assets/${p}_marche_milieu.png`; });
 // Planche du 31/12 : méchants et policiers ont aussi leurs 3 images de marche
 // (pied gauche / pieds joints / pied droit) -> clés "<nom>_left/_milieu/_right".
+// Listes des personnages relevées AVANT d'ajouter ces clés (sinon un passant pouvait être
+// tiré sur "mobster1_right" et rester figé sur une seule image).
+const TYPES_MECHANTS = Object.keys(SPRITES.mechants), TYPES_POLICIERS = Object.keys(SPRITES.policiers);
 ["mechants", "policiers"].forEach(g => Object.keys(SPRITES[g]).forEach(n => {
   ["left", "milieu", "right"].forEach(v => { SPRITES[g][`${n}_${v}`] = `assets/${n}_marche_${v}.png`; });
 }));
@@ -701,7 +704,7 @@ function poseAnimee(perso, base, phase) {
   const sp = SPRITES[perso] || {};
   const gauche = sp[base + "_left"], droite = sp[base + "_right"];
   if (gauche && droite && _spriteDispo(perso, base + "_milieu")) {
-    return [base + "_left", base + "_milieu", base + "_right", base + "_milieu"][Math.floor((_tempsAnim + phase) / 8) % 4];
+    return [base + "_left", base + "_milieu", base + "_right", base + "_milieu"][Math.floor((_tempsAnim + phase) / 12) % 4];
   }
   if (gauche && droite) {
     return (Math.floor((_tempsAnim + phase) / 14) % 2 === 0) ? base + "_right" : base + "_left";
@@ -2019,7 +2022,7 @@ function demarrerFoule() {
   decoys = melanger([...new Set(decoys)].filter(d => !valeursUniques.includes(d))).slice(0, 7);
   const tousLesMots = melanger([...formes.map(f => f.value.toLowerCase()), ...decoys]);
 
-  const types = melanger(Object.keys(SPRITES.mechants || {}));
+  const types = melanger([...TYPES_MECHANTS]);
   const multVitesse = difficulte === "difficile" ? 1.8 : 1;
   // Placement sur une grille lâche pour éviter que deux passants démarrent l'un sur l'autre.
   const cases = melanger(Array.from({ length: 20 }, (_, i) => i));
@@ -2142,7 +2145,7 @@ function dessinerFoule() {
       _ombre(c, foule.cursor.x, foule.cursor.y, 20 * k);
       // Sprites dessinés centrés : on remonte de 0.4*h pour poser les pieds (≈90 % du cadre) sur y.
       if (!dessinerPersonnage(c, foule.cursor.x, foule.cursor.y - 0.4 * h, personnage,
-          poseAnimee(personnage, "marche", foule.cursor.x), foule.faceGauche, h)) {
+          foule.enMouvement ? poseAnimee(personnage, "marche", 0) : "repos", foule.faceGauche, h)) {
         c.fillStyle = "#ff2d78";
         c.beginPath(); c.arc(foule.cursor.x, foule.cursor.y - 20, 12, 0, Math.PI * 2); c.fill();
       }
@@ -2788,7 +2791,7 @@ function _voieLibre() {
 }
 
 function _nouveauMechant(xDepart) {
-  const typesMechantsDispo = Object.keys(SPRITES.mechants || {});
+  const typesMechantsDispo = [...TYPES_MECHANTS];
   return {
     ..._prochaineForme(),
     x: xDepart ?? (POURSUITE_LARGEUR + 60 + Math.random() * 140),
@@ -2803,7 +2806,7 @@ function _lancerRondePoursuite() {
   const valeursUniques = [...new Set(formes.map(f => f.value.toLowerCase()))];
   let decoys = _decoysEpreuve();
   decoys = melanger([...new Set(decoys)].filter(d => !valeursUniques.includes(d))).slice(0, 4);
-  const typesPolicier = Object.keys(SPRITES.policiers || {});
+  const typesPolicier = [...TYPES_POLICIERS];
   const tireType = (liste) => liste.length ? liste[Math.floor(Math.random() * liste.length)] : null;
   // Objets ramassables (demande explicite 2026-11-18, esprit Double Dragon : "des éléments
   // interactifs pour récupérer des bonus de vie") -- plus espacés que les méchants pour rester
@@ -3272,6 +3275,7 @@ function boucle() {
     }
     if (mapActive) dessinerMap();
   } else if (miniJeuActif === "foule" && foule) {
+    foule.enMouvement = !!(dx || dy);
     if (dx || dy) {
       foule.cursor.x = Math.min(FOULE_L - 30, Math.max(30, foule.cursor.x + (dx / norme) * 4));
       foule.cursor.y = Math.min(FOULE_H - 12, Math.max(FOULE_HAUT_PLACE + 10, foule.cursor.y + (dy / norme) * 3));
