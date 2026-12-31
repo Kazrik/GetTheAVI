@@ -2750,6 +2750,12 @@ let poursuite = null;
 const POURSUITE_LARGEUR = 960, POURSUITE_HAUTEUR = 540;
 const POURSUITE_HERO_X = 230;
 const POURSUITE_GRAVITE = 1.0;
+// Policier (31/12) : écart derrière le héros (px à l'échelle 1). Chaque mauvais ennemi le
+// rapproche d'un cran ; quand il te rattrape -> arrêté (une vie). Les baskets ailées (speed)
+// te font regagner du terrain.
+const POLICE_ECART_MAX = 135;
+const POLICE_CRANS = { facile: 4, normal: 3, difficile: 2 };
+function _cranPolice() { return POLICE_ECART_MAX / (POLICE_CRANS[difficulte] || 3); }
 const POURSUITE_SEUIL_SAUT = 40; // hauteur de saut (px, à l'échelle 1) = "sauté par-dessus"
 // Faux 3D (refonte 2026-12-24 : "la fausse 3D est mal gérée, le personnage principal est
 // démesurément grand") : 3 voies de profondeur, chacune avec la hauteur à l'écran de ses PIEDS
@@ -2770,7 +2776,7 @@ function demarrerPoursuite() {
   document.getElementById("panneau").classList.add("panneau-large");
   document.getElementById("zoneJeu").innerHTML =
     `${epreuveCourante.enonce || ""}<canvas id="poursuite-canvas" width="${POURSUITE_LARGEUR}" height="${POURSUITE_HAUTEUR}" style="max-width:100%;"></canvas>
-     <p class="aide">Haut/Bas (Z/S) : changer de voie · Espace : sauter — mets-toi sur la voie de la bonne forme pour l'attraper, évite les pièges (change de voie ou saute) !</p>`;
+     <p class="aide">Haut/Bas (Z/S) : changer de voie · Espace : sauter — mets-toi sur la voie de la bonne forme pour l'attraper, évite les pièges (change de voie ou saute) : chaque erreur rapproche le policier !</p>`;
   document.getElementById("feedbackJeu").textContent = "";
   _lancerRondePoursuite();
 }
@@ -2826,6 +2832,8 @@ function _lancerRondePoursuite() {
     defilement: 0,
     buffVitesse: 0,
     buffSaut: 0,
+    ecartPolice: POLICE_ECART_MAX,   // écart visé
+    ecartPoliceAffiche: POLICE_ECART_MAX, // écart dessiné (glisse vers l'écart visé)
     decoys: decoys.length ? decoys : ["xxx"], // garde-fou si jamais aucun piège fourni
     file: melanger(formes.map(f => f.value.toLowerCase())),
     mechants: [],
@@ -2902,8 +2910,12 @@ function tirerTypeObjetPoursuite() {
 
 // Applique l'effet d'un objet ramassé -- durées de buff en frames (~6s à 60 img/s).
 function appliquerEffetObjetPoursuite(type) {
-  if (type === "coeur") {
-    if (vies < VIES_DEPART) { vies++; majHud(); }
+  // Vies déjà au maximum : le cœur / la seringue rapportent des points plutôt qu'un faux « +1 vie ».
+  if ((type === "coeur" || type === "full_life") && vies >= VIES_DEPART) {
+    score += 10; majHud();
+    document.getElementById("feedbackJeu").innerHTML = `<span class="ok">${type === "coeur" ? "❤️" : "💉"} Vies déjà au max : +10</span>`;
+  } else if (type === "coeur") {
+    vies++; majHud();
     document.getElementById("feedbackJeu").innerHTML = '<span class="ok">❤️ +1 vie !</span>';
   } else if (type === "full_life") {
     vies = VIES_DEPART;
@@ -2911,7 +2923,7 @@ function appliquerEffetObjetPoursuite(type) {
     document.getElementById("feedbackJeu").innerHTML = '<span class="ok">💉 Vies complètes !</span>';
   } else if (type === "speed") {
     poursuite.buffVitesse = 360;
-    document.getElementById("feedbackJeu").innerHTML = '<span class="ok">⚡ Plus de temps pour réagir !</span>';
+    document.getElementById("feedbackJeu").innerHTML = '<span class="ok">⚡ Baskets ailées : tu sèmes le policier !</span>';
   } else if (type === "jump") {
     poursuite.buffSaut = 360;
     document.getElementById("feedbackJeu").innerHTML = '<span class="ok">🦘 Saut amélioré !</span>';
@@ -3001,10 +3013,12 @@ function dessinerPoursuite() {
   if (!cv) return;
   const c = cv.getContext("2d");
 
-  // Bonus "speed" : ralentit temporairement le défilement (plus de temps pour réagir).
-  const vitesseBase = difficulte === "difficile" ? 3.8 : 2.6;
-  const vitesse = vitesseBase * (poursuite.buffVitesse > 0 ? 0.5 : 1);
+  // Défilement constant ; le bonus "speed" (baskets ailées) n'y touche plus : c'est le héros
+  // qui accélère et distance le policier (demande du 31/12).
+  const vitesse = difficulte === "difficile" ? 3.8 : 2.6;
   poursuite.defilement += vitesse;
+  if (poursuite.buffVitesse > 0) poursuite.ecartPolice = Math.min(POLICE_ECART_MAX, poursuite.ecartPolice + 0.35);
+  poursuite.ecartPoliceAffiche += (poursuite.ecartPolice - poursuite.ecartPoliceAffiche) * 0.06;
   if (poursuite.buffVitesse > 0) poursuite.buffVitesse--;
   if (poursuite.buffSaut > 0) poursuite.buffSaut--;
 
@@ -3029,9 +3043,18 @@ function dessinerPoursuite() {
       m.traitee = true;
       if (poursuite.sautY > POURSUITE_SEUIL_SAUT) continue; // sauté par-dessus : ni gain ni perte
       if (!m.estCorrect) {
-        _arreterHeros(`🚨 « ${m.val} » ${epreuveCourante.faute} — il fallait l'éviter ! Arrêté, on recommence.`);
-        interrompue = true;
-        break;
+        // Mauvais ennemi : le policier se rapproche d'un cran ; rattrapé -> arrêté.
+        poursuite.ecartPolice -= _cranPolice();
+        if (poursuite.ecartPolice <= 1) {
+          _arreterHeros(`🚨 « ${m.val} » ${epreuveCourante.faute} — le policier t'a rattrapé ! Arrêté, on recommence.`);
+          interrompue = true;
+          break;
+        }
+        const crans = Math.round(poursuite.ecartPolice / _cranPolice());
+        document.getElementById("feedbackJeu").innerHTML =
+          `<span class="ko">🚨 « ${m.val} » ${epreuveCourante.faute} — le policier se rapproche ! (encore ${crans} erreur${crans > 1 ? "s" : ""} et il t'attrape)</span>`;
+        Object.assign(m, _nouveauMechant());
+        continue;
       }
       poursuite.animAttraper = 16;
       const f1 = formesEpreuve().find(f => f.value.toLowerCase() === m.val && poursuite.rolesRestants.has(f.role));
@@ -3086,7 +3109,8 @@ function dessinerPoursuite() {
   const eH = poursuite.echelleHero, hH = POURSUITE_HAUTEUR_PERSO * eH, yH = poursuite.yVoieHero;
   // Policier qui poursuit le héros, sur sa voie, un peu derrière.
   scene.push({ y: yH - 0.2, dessiner: () => {
-    const xP = POURSUITE_HERO_X - 135 * eH;
+    // Rattrapé visuellement jusqu'à ~45 px (il colle au héros sans le recouvrir).
+    const xP = POURSUITE_HERO_X - (45 + poursuite.ecartPoliceAffiche * (90 / POLICE_ECART_MAX)) * eH;
     _ombre(c, xP, yH, 22 * eH);
     const tP = poursuite.policierType, animeP = aAnimationReelle("policiers", tP);
     if (!_dessinerPiedsSur(c, xP, yH + (animeP ? 0 : _rebondMarche(500) * 0.5 * eH), "policiers", poseAnimee("policiers", tP, 4), false, hH)) {
@@ -3097,7 +3121,9 @@ function dessinerPoursuite() {
   scene.push({ y: yH + 0.1, dessiner: () => {
     // Ombre au sol qui rétrécit pendant le saut.
     _ombre(c, POURSUITE_HERO_X, yH, 22 * eH * (1 - Math.min(0.5, poursuite.sautY / 300)));
-    const pose = poursuite.animAttraper > 0 ? "attraper" : poseAnimee(personnage, "course", 0);
+    // Baskets ailées : jambes deux fois plus rapides.
+    const pose = poursuite.animAttraper > 0 ? "attraper"
+      : poseAnimee(personnage, "course", poursuite.buffVitesse > 0 ? _tempsAnim : 0);
     const rebond = !aAnimationReelle(personnage, "course") && !poursuite.enSaut && poursuite.animAttraper === 0
       ? _rebondMarche(0) * 0.5 : 0;
     const yPieds = yH - poursuite.sautY * eH + rebond * eH;
