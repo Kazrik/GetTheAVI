@@ -17,7 +17,10 @@ on conflict (cle) do update set valeur = excluded.valeur;
 create or replace function public.connexion_teacher(p_code text)
 returns json language plpgsql security definer set search_path = public as $$
 begin
-  if p_code is distinct from (select valeur from config_privee where cle = 'code_teacher') then
+  -- on ne compare que les chiffres : une espace ou des guillemets copiés avec le code ne gênent plus
+  if coalesce(regexp_replace(p_code, '\D', '', 'g'), '') = ''
+     or regexp_replace(p_code, '\D', '', 'g') is distinct from
+        (select regexp_replace(valeur, '\D', '', 'g') from config_privee where cle = 'code_teacher') then
     perform pg_sleep(1);
     return null;
   end if;
