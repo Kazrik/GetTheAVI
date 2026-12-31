@@ -576,6 +576,11 @@ const SPRITES = {"heros": {"assomme": "assets/heros_assomme.png", "attraper": "a
 // devant -> pieds collés. L'image « pieds collés » est facultative : si
 // assets/<perso>_marche_milieu.png n'existe pas, on garde l'alternance à 2 images.
 ["heros", "heroine"].forEach(p => { SPRITES[p].marche_milieu = `assets/${p}_marche_milieu.png`; });
+// Planche du 31/12 : méchants et policiers ont aussi leurs 3 images de marche
+// (pied gauche / pieds joints / pied droit) -> clés "<nom>_left/_milieu/_right".
+["mechants", "policiers"].forEach(g => Object.keys(SPRITES[g]).forEach(n => {
+  ["left", "milieu", "right"].forEach(v => { SPRITES[g][`${n}_${v}`] = `assets/${n}_marche_${v}.png`; });
+}));
 const IMAGES = {};
 // Boîte englobante du personnage dans l'image (pixels opaques) : sert à recaler les images
 // de marche, dessinées à des tailles un peu différentes (le personnage « grandissait » d'une
@@ -2148,9 +2153,11 @@ function dessinerFoule() {
     if (m.capture) c.globalAlpha = Math.max(0, 1 - m.sortie / 30);
     _ombre(c, m.x, m.y, 18 * k);
     const enMarche = m.pause === 0 && !m.capture;
-    const yCorps = m.y - 0.4 * h + (enMarche ? _rebondMarche(m.phase) * 0.6 * k : 0);
+    const anime = aAnimationReelle("mechants", m.type);
+    const yCorps = m.y - 0.4 * h + (enMarche && !anime ? _rebondMarche(m.phase) * 0.6 * k : 0);
+    const poseM = enMarche ? poseAnimee("mechants", m.type, Math.floor(m.phase)) : m.type;
     // Sprites "méchants" tournés à droite nativement : on les retourne quand ils vont à gauche.
-    if (!dessinerPersonnage(c, m.x, yCorps, "mechants", m.type, m.vx < 0, h)) {
+    if (!dessinerPersonnage(c, m.x, yCorps, "mechants", poseM, m.vx < 0, h)) {
       c.fillStyle = "#6b2b5a";
       c.beginPath(); c.ellipse(m.x, m.y - 30 * k, 16 * k, 30 * k, 0, 0, Math.PI * 2); c.fill();
     }
@@ -2937,8 +2944,9 @@ function dessinerMechant(c, m) {
   const voie = POURSUITE_VOIES[m.voie], e = voie.echelle;
   const h = POURSUITE_HAUTEUR_PERSO * e;
   _ombre(c, m.x, voie.y, 22 * e);
-  const yPieds = voie.y + _rebondMarche(m.x * 2) * 0.5 * e;
-  if (!_dessinerPiedsSur(c, m.x, yPieds, "mechants", m.type, true, h)) {
+  const anime = aAnimationReelle("mechants", m.type);
+  const yPieds = voie.y + (anime ? 0 : _rebondMarche(m.x * 2) * 0.5 * e);
+  if (!_dessinerPiedsSur(c, m.x, yPieds, "mechants", poseAnimee("mechants", m.type, m.voie * 5), true, h)) {
     c.fillStyle = "#6b2b5a";
     c.beginPath(); c.ellipse(m.x, voie.y - 40 * e, 20 * e, 40 * e, 0, 0, Math.PI * 2); c.fill();
   }
@@ -3077,7 +3085,8 @@ function dessinerPoursuite() {
   scene.push({ y: yH - 0.2, dessiner: () => {
     const xP = POURSUITE_HERO_X - 135 * eH;
     _ombre(c, xP, yH, 22 * eH);
-    if (!_dessinerPiedsSur(c, xP, yH + _rebondMarche(500) * 0.5 * eH, "policiers", poursuite.policierType, false, hH)) {
+    const tP = poursuite.policierType, animeP = aAnimationReelle("policiers", tP);
+    if (!_dessinerPiedsSur(c, xP, yH + (animeP ? 0 : _rebondMarche(500) * 0.5 * eH), "policiers", poseAnimee("policiers", tP, 4), false, hH)) {
       c.fillStyle = Math.floor(Date.now() / 250) % 2 === 0 ? "#ff2d2d" : "#2d6bff";
       c.fillRect(xP - 12, yH - 50, 24, 50);
     }
