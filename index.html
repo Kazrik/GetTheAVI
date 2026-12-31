@@ -837,7 +837,13 @@ function construireEpreuves() {
   else {
     EPREUVES = parties.flatMap(p => p.type === "vi" ? p.verbes.map(_epreuveVerbe)
       : p.type === "gram" ? _epreuvesGram(p) : _epreuvesVocab(p));
-    if (parties.length > 1) EPREUVES = melanger(EPREUVES);   // mélangé : les lieux alternent les types
+    // Plusieurs thèmes (31/12 : « réviser les trois thèmes en alternance ») : on prend une
+    // épreuve de chaque thème à tour de rôle (voc, gram, VI, voc, gram, VI...).
+    if (parties.length > 1) {
+      const piles = parties.map(p => melanger(EPREUVES.filter(e => (ELEMENTS[e.elements[0]] || {}).partie === p)));
+      EPREUVES = [];
+      while (piles.some(x => x.length)) piles.forEach(x => { if (x.length) EPREUVES.push(x.shift()); });
+    }
   }
   N_TOTAL = new Set(EPREUVES.flatMap(e => e.elements)).size;
   if (PARCOURS) LISTE_ID = `p:${PARCOURS.code}:${_clePartie()}`;
@@ -1575,6 +1581,16 @@ function tenterEntrer() {
   const s = stationProche();
   if (!s || s.queue.length === 0) return;
   if (joueur.vehicule) descendreVehicule(); // on se gare devant et on entre
+  // The Heist Plan ne sait remettre en ordre que des phrases : en mode alternance, il prend
+  // une épreuve de grammaire (la sienne plus loin dans sa file, sinon échangée avec un autre lieu).
+  if (s.id === "heist" && !s.queue[0].questions) {
+    const k = s.queue.findIndex(e => e.questions);
+    if (k > 0) [s.queue[0], s.queue[k]] = [s.queue[k], s.queue[0]];
+    else {
+      const autre = stations.find(x => x !== s && x.id !== "heist" && x.queue.some(e => e.questions));
+      if (autre) { const j = autre.queue.findIndex(e => e.questions); [s.queue[0], autre.queue[j]] = [autre.queue[j], s.queue[0]]; }
+    }
+  }
   epreuveCourante = s.queue.shift();
   if (POLICE.enAlerte) _eloignerPolice();   // refuge : la poursuite s'arrête à la porte
   mapActive = false;
@@ -3819,7 +3835,10 @@ function _htmlParcours() {
     const titres = PARCOURS.parties.map(p => `${ICONES_PARTIE[p.type] || ""} ${p.titre}`).join(" · ");
     return carte("tout", `🎲 Tout le parcours<br><small>${titres}</small>`, _idsPartie(null));
   }
-  return PARCOURS.parties.map((p, i) => carte(String(i), `${ICONES_PARTIE[p.type] || ""} ${p.titre}`, _idsPartie(p))).join("");
+  const separees = PARCOURS.parties.map((p, i) => carte(String(i), `${ICONES_PARTIE[p.type] || ""} ${p.titre}`, _idsPartie(p))).join("");
+  if (PARCOURS.parties.length < 2) return separees;
+  const titres = PARCOURS.parties.map(p => `${ICONES_PARTIE[p.type] || ""} ${p.titre}`).join(" · ");
+  return separees + carte("tout", `🔀 Tout réviser en alternance<br><small>${titres}</small>`, _idsPartie(null));
 }
 function lancerPartie(cle, reprendre) {
   PARTIE_CHOISIE = cle === "tout" ? "tout" : +cle;
